@@ -109,6 +109,25 @@ select:disabled{opacity:.4}
 .qsvg{display:none;background:#fff;border:1px solid var(--b1);border-radius:10px;padding:10px;margin:0 0 14px;text-align:center;overflow-x:auto}
 .qsvg.on{display:block}
 .qsvg svg{max-width:100%;height:auto;display:block;margin:0 auto}
+/* 長文読解：本文ペイン */
+.psg{display:none}
+.psg.on{display:block}
+.psgc{background:var(--card);border:1px solid var(--b1);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.psgt{font-size:15px;font-weight:700;margin-bottom:2px}
+.psgth{font-size:11px;color:var(--mt);margin-bottom:10px}
+.psgx{font-size:16px;line-height:2;white-space:pre-wrap;word-break:break-word;letter-spacing:.02em}
+.psgx .mk{color:#b8322a;font-weight:700}
+.psgx .bl{background:#fff3cd;border:1px solid #e0b84b;border-radius:4px;padding:0 3px;font-weight:700}
+.psgx .ul{text-decoration:underline;text-decoration-color:#b8322a;text-underline-offset:4px}
+.psgsum{cursor:pointer;font-size:13px;font-weight:700;color:var(--bl);padding:4px 0;list-style:none}
+.psgsum::-webkit-details-marker{display:none}
+.psgn .psgx{max-height:55vh;overflow-y:auto;padding-right:4px}
+@media (min-width:768px){
+  #PG1.psg2.on{display:flex;gap:14px;align-items:stretch;height:var(--psgh,70vh)}
+  #PG1.psg2 #PSG{flex:0 0 55%;max-width:55%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #PG1.psg2 #QPANE{flex:0 0 calc(45% - 14px);max-width:calc(45% - 14px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px}
+  #PG1.psg2 .psgc{margin-bottom:0;min-height:100%}
+}
 .rbl{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 .rbi{display:flex;align-items:flex-start;gap:8px;background:var(--card);border:1.5px solid var(--b2);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.6;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .rbi.on{border-color:var(--gn);background:var(--gnbg);color:var(--gntx)}
@@ -271,6 +290,8 @@ select:disabled{opacity:.4}
     </div><!-- /HOME_CONTENT -->
   </div>
   <div class="pg" id="PG1">
+    <div class="psg" id="PSG"></div>
+    <div id="QPANE">
     <div class="ph"><div class="pp" id="PP">1/3問</div><div class="pd" id="PD"></div></div>
     <div class="tw"><div><div class="tn" id="TN">-:--</div><div class="ti" id="TI"></div></div><div class="tk"><div class="tf" id="TF"></div></div></div>
     <div class="card">
@@ -280,6 +301,7 @@ select:disabled{opacity:.4}
       <div id="QI"></div>
       <div class="ar"><button class="ckbtn" id="CKBTN">答え合わせ</button><button class="htbtn" id="HTBTN">ヒント</button></div>
       <div id="HA"></div><div id="RA"></div>
+    </div>
     </div>
   </div>
   <div class="pg" id="PG2">
@@ -1176,6 +1198,69 @@ function gmSample(pool){
   }
   return shArr(out);
 }
+/* ===== 長文読解：1つの長文の設問（問1〜問5）をまとめて順番に出す ===== */
+function psgPick(p,cnt,keep){
+  var units=[],grp={};
+  for(var i=0;i<p.length;i++){
+    var q=p[i];
+    if(q.passage_id){if(!grp[q.passage_id]){grp[q.passage_id]=[];units.push(grp[q.passage_id]);}grp[q.passage_id].push(q);}
+    else units.push([q]);
+  }
+  for(var k in grp)grp[k].sort(function(a,b){return (a.qno||0)-(b.qno||0);});
+  if(!keep)units=shArr(units);
+  var out=[];
+  for(var j=0;j<units.length;j++){
+    if(cnt>0&&out.length>=cnt)break;
+    out=out.concat(units[j]);
+  }
+  return out;
+}
+function psgEsc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function psgFmt(t){
+  var h=psgEsc(t);
+  h=h.replace(/(【[0-9０-９]+段落】|【文章[ＡＢAB]】)/g,'<span class="bl">$1</span>');
+  h=h.replace(/(［[アイウエ]］)/g,'<span class="bl">$1</span>');
+  h=h.replace(/([①-⑨ⒶⒷ])/g,'<span class="mk">$1</span>');
+  return h;
+}
+function psgWide(){return (window.innerWidth||document.documentElement.clientWidth)>=768;}
+function psgSize(){
+  var pg=ge('PG1'),mn=ge('MAIN');if(!pg||!mn)return;
+  var h=mn.clientHeight-28;if(h<300)h=300;
+  pg.style.setProperty('--psgh',h+'px');
+}
+var PSG_CUR=null;
+function psgRender(q){
+  var box=ge('PSG'),pg=ge('PG1');if(!box||!pg)return;
+  if(!q||!q.passage){box.classList.remove('on');box.innerHTML='';pg.classList.remove('psg2');PSG_CUR=null;return;}
+  var wide=psgWide();
+  pg.classList.toggle('psg2',wide);
+  box.classList.add('on');
+  var same=(PSG_CUR===q.passage_id&&box.getAttribute('data-w')===(wide?'1':'0'));
+  if(!same){
+    var head='<div class="psgt">&#128214; '+psgEsc(q.passage_title||'本文')+'</div>'+(q.passage_theme?'<div class="psgth">'+psgEsc(q.passage_theme)+'</div>':'');
+    if(wide){
+      box.innerHTML='<div class="psgc">'+head+'<div class="psgx">'+psgFmt(q.passage)+'</div></div>';
+    }else{
+      box.innerHTML='<details class="psgc psgn"'+((q.qno||1)===1?' open':'')+'><summary class="psgsum">&#128214; 本文を'+((q.qno||1)===1?'とじる／ひらく':'ひらいて読む')+'（'+psgEsc(q.passage_title||'')+'）</summary>'
+        +'<div class="psgth">'+psgEsc(q.passage_theme||'')+'</div><div class="psgx">'+psgFmt(q.passage)+'</div></details>';
+    }
+    box.setAttribute('data-w',wide?'1':'0');
+    box.scrollTop=0;
+    PSG_CUR=q.passage_id;
+  }
+  var qp=ge('QPANE');if(qp)qp.scrollTop=0;
+  psgSize();
+  if(!wide&&(q.qno||1)>1){try{ge('MAIN').scrollTop=0;}catch(e){}}
+}
+window.addEventListener('resize',function(){
+  if(!ge('PG1')||!ge('PG1').classList.contains('on'))return;
+  var q=(typeof SE!=='undefined'&&SE&&SE.qs)?SE.qs[SE.idx]:null;
+  if(!q||!q.passage)return;
+  var box=ge('PSG');
+  if(box&&box.getAttribute('data-w')!==(psgWide()?'1':'0')){PSG_CUR=null;psgRender(q);}  /* 縦横が切りかわったときだけ作り直す */
+  else psgSize();
+});
 function stS(){
   var gm=ge('FGM')&&ge('FGM').checked;
   var kjm=ge('FKJ')&&ge('FKJ').checked;
@@ -1200,9 +1285,13 @@ function stS(){
     if(!qs.length){alert('条件に合う問題がありません');return;}
   }else{
     // 模試は本番と同じ順（大問1から）で出す。それ以外はシャッフル
-    var sh=(ge('FSER').value==='模試')?p.slice():shArr(p);
     var cnt=parseInt(ge('FC').value,10);if(isNaN(cnt))cnt=3;
-    qs=cnt>0?sh.slice(0,cnt):sh;
+    if(p.some(function(x){return x.passage_id;})){
+      qs=psgPick(p,cnt,ge('FSER').value==='模試');
+    }else{
+      var sh=(ge('FSER').value==='模試')?p.slice():shArr(p);
+      qs=cnt>0?sh.slice(0,cnt):sh;
+    }
   }
   SE={qs:qs,idx:0,res:[],done:false,sel:null,subs:null};
   var cs=document.querySelectorAll('.wc');for(var i=0;i<cs.length;i++)cs[i].classList.remove('on');
@@ -1236,7 +1325,7 @@ function lbMap(t,mp){if(!t||!mp)return t;return String(t).replace(RX_LB,function
 function chPrep(q){
   var n=q.choices.length,orig=[],i;
   for(i=0;i<n;i++)orig.push(lbOf(q.choices[i],i));
-  var ok=!hasLbRef(q.question);
+  var ok=!hasLbRef(q.question)&&!q.passage_id;
   for(i=0;i<n&&ok;i++)if(hasLbRef(trC(q.choices[i])))ok=false;
   var idx=[];for(i=0;i<n;i++)idx.push(i);
   if(ok)idx=shArr(idx);
@@ -1300,6 +1389,7 @@ function rnQ(){
   var qsv=ge('QSVG');
   if(qsv){if(q.svg){qsv.innerHTML=sanitizeSvg(q.svg);qsv.classList.add('on');}else{qsv.innerHTML='';qsv.classList.remove('on');}}
   ge('HA').innerHTML='';ge('RA').innerHTML='';
+  psgRender(q);
   var qi=ge('QI');
   if(q.fmt==='choice'&&q.choices&&q.choices.length){
     var cp=chPrep(q),h='<div class="cs">';SE.cmap=cp.map;

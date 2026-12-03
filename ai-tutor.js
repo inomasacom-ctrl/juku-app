@@ -30,6 +30,7 @@ function buildSystemPrompt(mode, q, extra) {
   const qBlock = q ? [
     '【いま取り組んでいる問題（カンペ・子どもには丸写しで出さない）】',
     `科目：${q.subject || ''}／単元：${q.unit || ''}／難易度：${q.diff || ''}`,
+    q.passage ? `【長文の本文${q.passage_title ? '「' + q.passage_title + '」' : ''}】（子どもも同じ本文を見ている。ヒントでは「何段落目」「傍線のすぐ前」など本文の場所を示してよいが、答えになる部分を丸写しで出さない）\n${String(q.passage).slice(0, 8000)}` : '',
     `問題文：\n${q.question || ''}`,
     `正解：${q.answer || ''}`,
     q.hints && q.hints.length ? `3段階ヒント：\n${q.hints.map((h, i) => `(${i+1}) ${h}`).join('\n')}` : (q.hint ? `ヒント：${q.hint}` : ''),

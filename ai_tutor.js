@@ -392,7 +392,9 @@
       hints: q.hints || [],
       explanation: q.explanation || '',
       point: q.point || '',
-      rubric: q.rubric || []
+      rubric: q.rubric || [],
+      passage: q.passage || '',
+      passage_title: q.passage_title || ''
     };
 
     callTutorApi({
