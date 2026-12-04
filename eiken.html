@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>英検 問題アプリ</title>
+<style>
+:root{--bg:#f5f4f0;--card:#fff;--b1:#e5e3dc;--b2:#ccc9be;--tx:#1a1917;--mt:#6b6860;--ht:#9b9890;--bl:#2558c8;--blbg:#eaf0fd;--bltx:#1a3a8f;--gn:#1e7a3c;--gnbg:#eaf5ee;--gntx:#155228;--rd:#c0392b;--rdbg:#fdf0ee;--rdtx:#7a1a12;--am:#b06a00;--ambg:#fdf4e3;--amtx:#6b4000;--pu:#6a3fb5;--pubg:#f1ebfb}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,"Hiragino Sans",sans-serif;background:var(--bg);color:var(--tx);font-size:15px}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+.hdr{background:var(--card);border-bottom:1px solid var(--b1);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hdr h1{font-size:16px;font-weight:700}
+.hbg{font-size:10px;background:var(--pubg);color:var(--pu);padding:2px 8px;border-radius:20px;font-weight:600}
+.back{margin-left:auto;font-size:12px;color:var(--bl);text-decoration:none;border:1px solid var(--b2);border-radius:8px;padding:6px 10px;white-space:nowrap}
+.main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 90px}
+.pg{display:none}.pg.on{display:block}
+.card{background:var(--card);border:1px solid var(--b1);border-radius:12px;padding:14px;margin-bottom:12px}
+.lbl{font-size:11px;font-weight:600;color:var(--mt);letter-spacing:.05em;margin-bottom:10px}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sc{background:var(--card);border:1px solid var(--b1);border-radius:8px;padding:11px;text-align:center}
+.sn{font-size:22px;font-weight:700;line-height:1.1}.sl{font-size:10px;color:var(--ht);margin-top:2px}
+.today{display:flex;align-items:center;gap:8px;background:var(--gnbg);color:var(--gntx);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;font-weight:600}
+.today.zero{background:var(--ambg);color:var(--amtx)}
+.prf{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.prf button{flex:1;padding:8px 10px;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;background:#e8eef5;color:#55606e;font-family:inherit}
+.prf button.on{background:#2563eb;color:#fff}
+.opt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.opt button{flex:1 1 calc(50% - 6px);min-height:44px;border:1.5px solid var(--b2);background:var(--card);color:var(--tx);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;padding:6px 4px;touch-action:manipulation}
+.opt button.on{border-color:var(--bl);background:var(--blbg);color:var(--bltx)}
+.opt button small{display:block;font-size:10px;font-weight:400;color:var(--ht)}
+.mc{font-size:12px;color:var(--mt);padding:6px 10px;background:var(--bg);border-radius:8px;margin-bottom:8px}
+.stbtn{background:var(--bl);color:#fff;border:none;border-radius:8px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;width:100%;font-family:inherit;min-height:50px;touch-action:manipulation}
+.stbtn:disabled{opacity:.4}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pp{font-size:13px;color:var(--mt)}.pd{display:flex;gap:5px}
+.dt{width:10px;height:10px;border-radius:50%;background:var(--b2)}.dt.cr{background:var(--bl)}.dt.ok{background:var(--gn)}.dt.ng{background:var(--rd)}
+.qm{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tg{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;background:var(--bg);color:var(--mt)}
+.tg-vocab{background:var(--blbg);color:var(--bltx)}.tg-reorder{background:var(--ambg);color:var(--amtx)}.tg-dialogue{background:var(--gnbg);color:var(--gntx)}
+.qen{font-size:19px;line-height:1.8;margin-bottom:6px;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.qja{font-size:13px;color:var(--mt);margin-bottom:14px;line-height:1.7}
+.dl{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.dln{display:flex;gap:8px;align-items:flex-start;font-size:17px;line-height:1.7;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.dsp{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--bl);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.dsp.b{background:var(--am)}
+.blank{display:inline-block;min-width:4em;border-bottom:2px solid var(--tx);margin:0 .2em}
+.cs{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.cb{border:1.5px solid var(--b2);border-radius:8px;padding:12px 14px;font-size:16px;display:flex;gap:10px;align-items:center;background:var(--card);color:var(--tx);text-align:left;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;width:100%;min-height:50px;cursor:pointer;touch-action:manipulation}
+.cb .cl{font-weight:700;min-width:18px;color:var(--mt)}
+.cb.ok{border-color:var(--gn);background:var(--gnbg);color:var(--gntx)}.cb.ng{border-color:var(--rd);background:var(--rdbg);color:var(--rdtx)}
+.cb:disabled{cursor:default}
+/* 並べ替え */
+.ro{font-size:18px;line-height:2.4;margin-bottom:10px;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.fx{color:var(--tx);font-weight:600;margin:0 .15em}
+.slot{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px;min-width:60%;border:2px dashed var(--b2);border-radius:10px;padding:4px 6px;vertical-align:middle;background:#fafaf7}
+.slot.full{border-style:solid;border-color:var(--bl)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px;min-height:46px}
+.chip{border:1.5px solid var(--bl);background:var(--card);color:var(--bltx);border-radius:8px;padding:8px 12px;font-size:17px;font-weight:600;cursor:pointer;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;line-height:1.2}
+.slot .chip{background:var(--blbg)}
+.chip.ok{border-color:var(--gn);background:var(--gnbg);color:var(--gntx)}.chip.ng{border-color:var(--rd);background:var(--rdbg);color:var(--rdtx)}
+.chip .no{font-size:10px;color:var(--ht);margin-right:4px;font-weight:400}
+.ar{display:flex;gap:8px;margin-top:6px}
+.ckbtn{flex:1;background:var(--gn);color:#fff;border:none;border-radius:8px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;min-height:48px;touch-action:manipulation}
+.ckbtn:disabled{opacity:.35}
+.sbtn{background:var(--card);color:var(--mt);border:1.5px solid var(--b2);border-radius:8px;padding:12px 14px;font-size:13px;cursor:pointer;font-family:inherit;min-height:48px}
+.exp{border-radius:0 8px 8px 0;padding:14px;margin-top:12px;font-size:14px;line-height:1.85}
+.exp.ok{border-left:4px solid var(--gn);background:var(--gnbg)}.exp.ng{border-left:4px solid var(--rd);background:var(--rdbg)}
+.exh{font-weight:700;margin-bottom:6px;font-size:15px}
+.en{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:16px;font-weight:600;margin:4px 0}
+.pt{background:var(--card);border-radius:6px;padding:8px 12px;margin-top:10px;font-size:13px;color:var(--mt)}
+.ewb{margin-top:8px;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:700;background:var(--blbg);color:var(--bltx)}
+.ewb.grad{background:var(--ambg);color:var(--amtx)}
+.exam{margin-top:8px;font-size:12px;color:var(--amtx);background:var(--ambg);border-radius:6px;padding:7px 10px}
+.tts{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--pu);color:var(--pu);background:var(--pubg);border-radius:20px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin:6px 6px 0 0;touch-action:manipulation}
+.nosp .tts,.nosp .spd{display:none!important}
+.spd{display:inline-flex;border:1px solid var(--b2);border-radius:20px;overflow:hidden;vertical-align:middle;margin-top:6px}
+.spd button{border:none;background:var(--card);color:var(--mt);font-size:12px;padding:6px 10px;cursor:pointer;font-family:inherit}
+.spd button.on{background:var(--pu);color:#fff}
+.nxbtn{background:var(--mt);color:#fff;border:none;border-radius:8px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px;font-family:inherit;min-height:48px;width:100%}
+.rc{text-align:center;padding:20px 0}
+.rscore{font-size:44px;font-weight:800;line-height:1;margin-bottom:6px}
+.rpb{background:var(--bl);color:#fff;border:none;border-radius:8px;padding:13px 24px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;min-height:48px;margin:4px}
+.rpb.sub{background:var(--card);color:var(--bl);border:1.5px solid var(--bl)}
+.wl{text-align:left;margin:14px 0 4px;font-size:13px;line-height:1.7}
+.wl div{padding:6px 8px;border-bottom:1px solid var(--b1)}
+.bnv{flex-shrink:0;background:var(--card);border-top:1px solid var(--b1);display:flex;padding-bottom:env(safe-area-inset-bottom,0)}
+.nb{flex:1;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;font-size:10px;color:var(--ht);font-family:inherit;min-height:50px}
+.nb span{font-size:22px;line-height:1.3}
+.nb.on{color:var(--bl)}
+.hlr{background:var(--card);border:1px solid var(--b1);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px}
+.em{text-align:center;padding:40px;color:var(--ht);font-size:14px}
+.loading{text-align:center;padding:60px 20px;color:var(--mt)}
+textarea{width:100%;height:70px;font-size:11px;border:1px solid var(--b2);border-radius:8px;padding:6px}
+.catrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.catrow div{background:var(--card);border:1px solid var(--b1);border-radius:8px;padding:8px 4px;text-align:center;font-size:11px;color:var(--mt)}
+.catrow b{display:block;font-size:13px;color:var(--tx)}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="hdr">
+  <h1>&#128292; 英検 問題アプリ</h1>
+  <span class="hbg" id="GRB">4級</span>
+  <a class="back" href="index.html">&#8592; 中学受験アプリ</a>
+</div>
+<div class="main" id="MAIN">
+  <!-- ホーム -->
+  <div class="pg on" id="PG0">
+    <div id="LOADING" class="loading">&#128292; 問題を読み込み中...</div>
+    <div id="HOME" style="display:none">
+      <div class="prf"><span style="font-size:13px;color:var(--mt);white-space:nowrap">学習者</span>
+        <button id="PRF1" type="button">① 1人目</button><button id="PRF2" type="button">② 2人目</button></div>
+      <div class="today" id="TODAY">今日はまだです。5問だけやってみよう</div>
+      <div class="sg">
+        <div class="sc"><div class="sn" id="H1" style="color:var(--bl)">0</div><div class="sl">累計</div></div>
+        <div class="sc"><div class="sn" id="H2" style="color:var(--gn)">0</div><div class="sl">正解</div></div>
+        <div class="sc"><div class="sn" id="H3" style="color:var(--am)">--</div><div class="sl">正答率</div></div>
+      </div>
+      <div class="catrow" id="CATROW"></div>
+      <div class="card">
+        <div class="lbl">なにをやる？</div>
+        <div class="opt" id="OM">
+          <button data-v="mix" class="on">すべて<small>ミックス</small></button>
+          <button data-v="vocab">単語・熟語<small>4択</small></button>
+          <button data-v="reorder">並べ替え<small>タップで並べる</small></button>
+          <button data-v="dialogue">会話応答<small>会話の（　）</small></button>
+        </div>
+        <div class="lbl">どれだけやる？</div>
+        <div class="opt" id="OC">
+          <button data-v="5" class="on">5問<small>おすすめ</small></button>
+          <button data-v="10">10問</button>
+          <button data-v="rev">復習<small>×だけ</small></button>
+          <button data-v="grad">卒業チャレンジ<small>一度まちがえた問題</small></button>
+        </div>
+        <div class="mc" id="MC">---</div>
+        <button class="stbtn" id="STBTN">スタート &#9654;</button>
+      </div>
+    </div>
+  </div>
+  <!-- 出題 -->
+  <div class="pg" id="PG1">
+    <div class="ph"><div class="pp" id="PP">1/5問</div><div class="pd" id="PD"></div></div>
+    <div class="card">
+      <div class="qm" id="QM"></div>
+      <div id="QB"></div>
+      <div id="RA"></div>
+    </div>
+  </div>
+  <!-- 結果 -->
+  <div class="pg" id="PG2">
+    <div class="card rc">
+      <div class="rscore" id="RS">-</div>
+      <div style="font-size:14px;color:var(--mt);margin-bottom:10px" id="RL">問正解</div>
+      <div style="font-size:16px;font-weight:600;margin-bottom:6px" id="RM">-</div>
+      <div style="font-size:13px;color:var(--gntx);margin-bottom:14px" id="RT"></div>
+      <div id="RB"></div>
+      <div class="wl" id="RW"></div>
+    </div>
+  </div>
+  <!-- 履歴 -->
+  <div class="pg" id="PG3"><div class="lbl">学習履歴</div><div id="HL"></div></div>
+  <!-- 設定 -->
+  <div class="pg" id="PG4">
+    <div class="card">
+      <div class="lbl">読み上げ（🔊）</div>
+      <div id="TTSST" style="font-size:13px;color:var(--mt);margin-bottom:8px"></div>
+      <div class="spd" id="SPD2"><button data-r="1">ふつう</button><button data-r="0.8">ゆっくり</button></div>
+      <div><button class="tts" id="TTSTEST" type="button">&#128264; ためしに聞く</button></div>
+    </div>
+    <div class="card">
+      <div class="lbl">問題データ</div>
+      <div id="DI" style="font-size:13px;color:var(--mt)"></div>
+      <div id="THI" style="font-size:12px;color:var(--ht);margin-top:6px;line-height:1.6"></div>
+    </div>
+    <div class="card">
+      <div class="lbl">バックアップ（英検のデータだけ）</div>
+      <div style="font-size:12px;color:var(--mt);margin-bottom:8px">中学受験アプリのバックアップには英検のデータは入りません。端末を変えるときは、こちらでも「書き出し」をしてください。</div>
+      <textarea id="BKTA" placeholder="ここにコードが出ます／貼り付けます"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="stbtn" id="BKEXP" style="flex:1">書き出し</button>
+        <button class="stbtn" id="BKIMP" style="flex:1;background:var(--gn)">読み込み</button>
+      </div>
+    </div>
+    <div class="card"><div class="lbl">成績リセット（英検のみ）</div><button class="stbtn" id="RSTBTN" style="background:var(--rd)">英検の成績をリセット</button></div>
+  </div>
+</div>
+<nav class="bnv">
+  <button class="nb on" id="NB0" type="button"><span>&#127968;</span>ホーム</button>
+  <button class="nb" id="NB1" type="button"><span>&#128202;</span>履歴</button>
+  <button class="nb" id="NB2" type="button"><span>&#9881;</span>設定</button>
+</nav>
+</div>
+<script>
+/* ===== 英検モード（eiken.html） =====
+   ・問題は eiken.json（grade/cat/fmt で拡張可能）
+   ・学習者番号 jprof は中学受験アプリと共有（読み書き）
+   ・卒業のしきい値 jth3 / 別日カウント jdd3 は中学受験アプリの設定を読み取るだけ
+   ・英検の成績は ek_ で始まる専用キーに保存（既存キーには書き込まない） */
+var EQ=[],GRADE='4',PROF=1,TH=3,DD=true;
+var ST={total:0,correct:0,cat:{}},WR={},EW={},HS=[],DAY={d:'',n:0};
+var CFG={rate:1};
+var MODE='mix',CNT='5';
+var SE={qs:[],idx:0,res:[],done:false,wrong:[]};
+var CATN={vocab:'単語・熟語',reorder:'並べ替え',dialogue:'会話応答'};
+var LBS=['1','2','3','4'];
+function ge(id){return document.getElementById(id);}
+function escH(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function shArr(a){var s=a.slice();for(var i=s.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=s[i];s[i]=s[j];s[j]=t;}return s;}
+function lsGet(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+/* ---- 保存キー（学習者ごと） ---- */
+function K(n){return 'ek_'+n+'_'+PROF;}
+function freshST(){return {total:0,correct:0,cat:{}};}
+function loadProf(){
+  ST=lsGet(K('st'),null)||freshST();if(!ST.cat)ST.cat={};
+  WR=lsGet(K('wr'),{})||{};EW=lsGet(K('ew'),{})||{};HS=lsGet(K('hi'),[])||[];
+  DAY=lsGet(K('day'),{d:'',n:0})||{d:'',n:0};
+}
+function svAll(){lsSet(K('st'),ST);lsSet(K('wr'),WR);lsSet(K('ew'),EW);lsSet(K('hi'),HS.slice(-60));lsSet(K('day'),DAY);}
+function loadShared(){
+  try{var p=localStorage.getItem('jprof');PROF=p?parseInt(p,10):1;}catch(e){PROF=1;}if(PROF!==2)PROF=1;
+  try{var t=localStorage.getItem('jth3');TH=t?parseInt(t,10):3;}catch(e){TH=3;}if(isNaN(TH)||TH<1)TH=3;
+  try{var d=localStorage.getItem('jdd3');DD=(d===null)?true:(d==='1');}catch(e){DD=true;}
+  CFG=lsGet('ek_cfg',{rate:1})||{rate:1};if(CFG.rate!==0.8)CFG.rate=1;
+}
+function setProf(p){PROF=p;try{localStorage.setItem('jprof',String(p));}catch(e){}loadProf();upHome();}
+
+/* ---- 卒業カウント（中学受験アプリの ewApply と同じ考え方） ---- */
+function ewCnt(v){return typeof v==='number'?v:(v&&typeof v.c==='number'?v.c:0);}
+function ewDate(v){return (v&&typeof v==='object'&&v.d)?String(v.d):'';}
+function ewApply(id,ok){
+  if(!ok){EW[id]={c:0,d:''};return 'reset';}
+  if(!(id in EW))return 'none';
+  var c=ewCnt(EW[id]),d=ewDate(EW[id]),td=todayStr();
+  if(DD&&d===td)return 'same_day';
+  EW[id]={c:c+1,d:td};
+  return (c+1>=TH)?'graduated':'inc';
+}
+
+/* ---- 読み上げ（Web Speech API） ---- */
+var TTS_OK=('speechSynthesis' in window)&&(typeof window.SpeechSynthesisUtterance==='function');
+var VOICE=null;
+function pickVoice(){
+  if(!TTS_OK)return;
+  try{
+    var vs=window.speechSynthesis.getVoices()||[],best=null;
+    for(var i=0;i<vs.length;i++){var l=(vs[i].lang||'').replace('_','-');if(l==='en-US'){best=vs[i];if(/Samantha|Google US English|Aria|Jenny/i.test(vs[i].name))break;}}
+    if(!best)for(var j=0;j<vs.length;j++){if(/^en/i.test(vs[j].lang||'')){best=vs[j];break;}}
+    VOICE=best;
+  }catch(e){VOICE=null;}
+}
+function speak(txt){
+  if(!TTS_OK||!txt)return;
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(String(txt));
+    u.lang='en-US';u.rate=CFG.rate;if(VOICE)u.voice=VOICE;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){if(TTS_OK){try{window.speechSynthesis.cancel();}catch(e){}}}
+function ttsBtn(txt,label){return '<button class="tts" type="button" data-say="'+escH(txt)+'">&#128264; '+(label||'聞く')+'</button>';}
+function spdHtml(){return '<span class="spd"><button data-r="1" class="'+(CFG.rate===1?'on':'')+'">ふつう</button><button data-r="0.8" class="'+(CFG.rate===0.8?'on':'')+'">ゆっくり</button></span>';}
+function setRate(r){CFG.rate=(r===0.8)?0.8:1;lsSet('ek_cfg',CFG);var bs=document.querySelectorAll('.spd button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',parseFloat(bs[i].getAttribute('data-r'))===CFG.rate);}
+document.addEventListener('click',function(e){
+  var t=e.target;while(t&&t!==document){
+    if(t.classList&&t.classList.contains('tts')&&t.hasAttribute('data-say')){speak(t.getAttribute('data-say'));return;}
+    if(t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('spd')&&t.hasAttribute('data-r')){setRate(parseFloat(t.getAttribute('data-r')));return;}
+    t=t.parentNode;
+  }
+});
+
+/* ---- 出題の母集団 ---- */
+function pool(){
+  var r=[];
+  for(var i=0;i<EQ.length;i++){
+    var q=EQ[i];
+    if(String(q.grade||'4')!==GRADE)continue;
+    if(MODE!=='mix'&&q.cat!==MODE)continue;
+    if(CNT==='rev'&&!WR[q.id])continue;
+    if(CNT==='grad'){if(!(q.id in EW))continue;if(ewCnt(EW[q.id])>=TH)continue;}
+    r.push(q);
+  }
+  return r;
+}
+function nOf(){return CNT==='10'?10:(CNT==='5'?5:10);}  /* 復習・卒業チャレンジは最大10問 */
+/* ミックスのときは3種類が順番にまざるようにする */
+function pick(p){
+  var n=nOf();
+  if(MODE!=='mix')return shArr(p).slice(0,n);
+  var by={},cats=[];
+  for(var i=0;i<p.length;i++){var c=p[i].cat;if(!by[c]){by[c]=[];cats.push(c);}by[c].push(p[i]);}
+  for(var k in by)by[k]=shArr(by[k]);
+  cats=shArr(cats);
+  var out=[],r=0,added=true;
+  while(out.length<n&&added){added=false;for(var j=0;j<cats.length&&out.length<n;j++){if(r<by[cats[j]].length){out.push(by[cats[j]][r]);added=true;}}r++;}
+  return shArr(out);
+}
+
+/* ---- ホーム ---- */
+function upHome(){
+  ge('PRF1').classList.toggle('on',PROF===1);ge('PRF2').classList.toggle('on',PROF===2);
+  ge('H1').textContent=ST.total;ge('H2').textContent=ST.correct;
+  ge('H3').textContent=ST.total?Math.round(ST.correct/ST.total*100)+'%':'--';
+  var h='';for(var c in CATN){var d=ST.cat[c]||{t:0,c:0};h+='<div>'+CATN[c]+'<b>'+d.c+'/'+d.t+'</b></div>';}
+  ge('CATROW').innerHTML=h;
+  var td=ge('TODAY'),n=(DAY.d===todayStr())?DAY.n:0;
+  if(n>0){td.className='today';td.innerHTML='&#9989; 今日は '+n+'問 やりました。'+(n>=5?'今日はここまででOK！':'あと少しで5問！');}
+  else{td.className='today zero';td.textContent='今日はまだです。5問だけやってみよう';}
+  upMC();
+}
+function upMC(){
+  var p=pool(),el=ge('MC'),n=Math.min(nOf(),p.length);
+  var wr=0;for(var k in WR)wr++;
+  var lbl=CNT==='rev'?'復習（×の問題）':CNT==='grad'?('卒業チャレンジ（'+(DD?'別の日に':'')+'連続'+TH+'回正解で卒業）'):'出題';
+  el.textContent=lbl+'：'+n+'問（該当 '+p.length+'問）　×リスト '+wr+'問';
+  el.style.color=n?'var(--mt)':'var(--rd)';
+  ge('STBTN').disabled=!n;
+}
+function bindOpt(id,setter){
+  var bs=ge(id).querySelectorAll('button');
+  for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){
+    for(var j=0;j<bs.length;j++)bs[j].classList.toggle('on',bs[j]===this);
+    setter(this.getAttribute('data-v'));upMC();
+  });
+}
+
+/* ---- ページ切り替え ---- */
+function shP(n){
+  for(var i=0;i<5;i++){var e=ge('PG'+i);if(e)e.classList.toggle('on',i===n);}
+  ge('NB0').classList.toggle('on',n<=2);ge('NB1').classList.toggle('on',n===3);ge('NB2').classList.toggle('on',n===4);
+  try{ge('MAIN').scrollTop=0;}catch(e){}
+}
+function gH(){stopSpeak();shP(0);upHome();}
+
+/* ---- 出題 ---- */
+function start(qs){
+  if(!qs.length)return;
+  SE={qs:qs,idx:0,res:[],done:false,wrong:[]};
+  shP(1);rnQ();
+}
+function rnQ(){
+  stopSpeak();
+  var q=SE.qs[SE.idx];SE.done=false;SE.sel=null;
+  ge('PP').textContent=(SE.idx+1)+'/'+SE.qs.length+'問';
+  var dh='';for(var i=0;i<SE.qs.length;i++){var c='dt';if(i<SE.idx)c+=' '+(SE.res[i]?'ok':'ng');else if(i===SE.idx)c+=' cr';dh+='<div class="'+c+'"></div>';}
+  ge('PD').innerHTML=dh;
+  ge('QM').innerHTML='<span class="tg tg-'+q.cat+'">'+(CATN[q.cat]||q.cat)+'</span><span class="tg">'+escH(q.topic||'')+'</span>'+(WR[q.id]?'<span class="tg" style="background:var(--rdbg);color:var(--rdtx)">前回×</span>':'');
+  ge('RA').innerHTML='';
+  if(q.fmt==='reorder')rnReorder(q);
+  else if(q.fmt==='dialogue')rnDialogue(q);
+  else rnChoice(q);
+  try{ge('MAIN').scrollTop=0;}catch(e){}
+}
+function blankHtml(s){return escH(s).replace(/\(\s*\)/g,'<span class="blank">&nbsp;</span>');}
+function choicesHtml(q){
+  SE.order=shArr(q.choices.slice());
+  var h='<div class="cs" id="CS">';
+  for(var i=0;i<SE.order.length;i++)h+='<button class="cb" type="button" data-i="'+i+'"><span class="cl">'+LBS[i]+'</span><span>'+escH(SE.order[i])+'</span></button>';
+  return h+'</div>';
+}
+function bindChoices(q){
+  var bs=ge('CS').querySelectorAll('.cb');
+  for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){
+    if(SE.done)return;
+    var pickd=SE.order[parseInt(this.getAttribute('data-i'),10)],ok=(pickd===q.answer);
+    for(var j=0;j<bs.length;j++){bs[j].disabled=true;var v=SE.order[j];if(v===q.answer)bs[j].classList.add('ok');else if(bs[j]===this)bs[j].classList.add('ng');}
+    finish(q,ok,pickd);
+  });
+}
+function rnChoice(q){
+  /* 回答前は読み上げなし（完成文を読むと答えがわかってしまうため） */
+  ge('QB').innerHTML='<div class="qen">'+blankHtml(q.question)+'</div><div class="qja">'+escH(q.ja||'')+'</div>'+choicesHtml(q);
+  bindChoices(q);
+}
+function rnDialogue(q){
+  var h='<div class="dl">',pre=[];
+  for(var i=0;i<q.lines.length;i++){
+    var s=q.lines[i][0],t=q.lines[i][1];
+    h+='<div class="dln"><span class="dsp'+(s==='B'?' b':'')+'">'+escH(s)+'</span><span>'+blankHtml(t)+'</span></div>';
+    if(!/\(\s*\)/.test(t))pre.push(t);
+  }
+  h+='</div>';
+  /* 回答前は空所のない行だけ読み上げ可（リスニング練習） */
+  if(pre.length)h+='<div style="margin:-6px 0 12px">'+ttsBtn(pre.join(' '),'会話を聞く')+spdHtml()+'</div>';
+  ge('QB').innerHTML=h+choicesHtml(q);
+  bindChoices(q);
+}
+function rnReorder(q){
+  var idx=[];for(var i=0;i<q.tokens.length;i++)idx.push(i);
+  var sh=shArr(idx),same=true;for(var k=0;k<sh.length;k++)if(sh[k]!==k){same=false;break;}
+  if(same&&sh.length>1){var t=sh[0];sh[0]=sh[1];sh[1]=t;}   /* 最初から正解の並びにならないように */
+  SE.ro={pool:sh,ans:[]};
+  ge('QB').innerHTML='<div class="qja" style="font-size:15px;color:var(--tx);font-weight:600">'+escH(q.ja)+'</div>'
+    +'<div class="ro">'+(q.prefix?'<span class="fx">'+escH(q.prefix)+'</span>':'')+'<span class="slot" id="SLOT"></span><span class="fx">'+escH(q.suffix||'')+'</span></div>'
+    +'<div style="font-size:11px;color:var(--ht)">↓ 語句をタップして上にならべよう（上の語句をタップすると戻せます）</div>'
+    +'<div class="pool" id="POOL"></div>'
+    +'<div class="ar"><button class="sbtn" id="ROCLR" type="button">ぜんぶ戻す</button><button class="ckbtn" id="ROCK" type="button" disabled>答え合わせ</button></div>';
+  ge('ROCLR').addEventListener('click',function(){if(SE.done)return;SE.ro.pool=SE.ro.pool.concat(SE.ro.ans);SE.ro.ans=[];roDraw(q);});
+  ge('ROCK').addEventListener('click',function(){roCheck(q);});
+  roDraw(q);
+}
+function roDraw(q){
+  var sl=ge('SLOT'),pl=ge('POOL');sl.innerHTML='';pl.innerHTML='';
+  SE.ro.ans.forEach(function(ti,pos){
+    var b=document.createElement('button');b.type='button';b.className='chip';
+    b.innerHTML='<span class="no">'+(pos+1)+'</span>'+escH(q.tokens[ti]);
+    b.addEventListener('click',function(){if(SE.done)return;SE.ro.ans.splice(pos,1);SE.ro.pool.push(ti);roDraw(q);});
+    sl.appendChild(b);
+  });
+  SE.ro.pool.forEach(function(ti,pos){
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=q.tokens[ti];
+    b.addEventListener('click',function(){if(SE.done)return;SE.ro.pool.splice(pos,1);SE.ro.ans.push(ti);roDraw(q);});
+    pl.appendChild(b);
+  });
+  var full=SE.ro.ans.length===q.tokens.length;
+  sl.classList.toggle('full',full);
+  ge('ROCK').disabled=!full;
+}
+function roCheck(q){
+  if(SE.done||SE.ro.ans.length!==q.tokens.length)return;
+  var user=SE.ro.ans.map(function(i){return q.tokens[i];}).join(' ');
+  var ok=(user===q.tokens.join(' '));   /* 同じ語句が2つある場合にも対応するため、文字列で比べる */
+  var cs=ge('SLOT').querySelectorAll('.chip');
+  for(var i=0;i<cs.length;i++)cs[i].classList.add(q.tokens[SE.ro.ans[i]]===q.tokens[i]?'ok':'ng');
+  ge('ROCLR').style.display='none';ge('ROCK').style.display='none';ge('POOL').style.display='none';
+  finish(q,ok,user);
+}
+
+/* ---- 採点・解説 ---- */
+function finish(q,ok,userAns){
+  SE.done=true;
+  ST.total++;ST.cat[q.cat]=ST.cat[q.cat]||{t:0,c:0};ST.cat[q.cat].t++;
+  var ews;
+  if(ok){ST.correct++;ST.cat[q.cat].c++;delete WR[q.id];ews=ewApply(q.id,true);}
+  else{WR[q.id]=1;ews=ewApply(q.id,false);SE.wrong.push(q);}
+  var td=todayStr();if(DAY.d!==td)DAY={d:td,n:0};DAY.n++;
+  SE.res[SE.idx]=ok;svAll();
+  var full=q.tts||'',h='<div class="exp '+(ok?'ok':'ng')+'">';
+  h+='<div class="exh">'+(ok?'&#9989; 正解！':'&#10060; ざんねん')+'</div>';
+  if(q.fmt==='reorder'){
+    h+='<div class="en">'+escH(full)+'</div>';
+    if(!ok)h+='<div style="font-size:12px;color:var(--rdtx)">あなた：'+escH((q.prefix?q.prefix+' ':'')+userAns+' '+(q.suffix||''))+'</div>';
+  }else if(q.fmt==='dialogue'){
+    h+='<div class="en">'+q.lines.map(function(l){return escH(l[0])+': '+escH(l[1].replace(/\(\s*\)/,q.answer));}).join('<br>')+'</div>';
+  }else{
+    h+='<div class="en">'+escH(full)+'</div><div style="font-size:13px;color:var(--mt)">'+escH(q.ja||'')+'</div>';
+  }
+  /* 読み上げは回答後に出す */
+  if(full)h+='<div>'+ttsBtn(full,'英文を聞く')+spdHtml()+'</div>';
+  h+='<div style="margin-top:8px">'+escH(q.explanation||'')+'</div>';
+  if(q.point)h+='<div class="pt">&#128204; '+escH(q.point)+'</div>';
+  if(q.fmt==='reorder'&&q.tokens.length===5)h+='<div class="exam">&#128221; 本番の形式では「2番目（'+escH(q.tokens[1])+'）」と「4番目（'+escH(q.tokens[3])+'）」の組み合わせを選びます。</div>';
+  if(ok&&ews&&ews!=='none'){
+    var cc=ewCnt(EW[q.id]);
+    if(ews==='graduated')h+='<div class="ewb grad">&#127891; 連続'+TH+'回正解！卒業しました！</div>';
+    else if(ews==='inc')h+='<div class="ewb">&#128200; 卒業まであと'+(TH-cc)+'回（'+cc+'/'+TH+'）</div>';
+    else if(ews==='same_day')h+='<div class="ewb">&#128197; 今日はもうカウント済み。別の日に正解すると卒業に近づきます（'+cc+'/'+TH+'）</div>';
+  }
+  h+='</div>';
+  var last=SE.idx>=SE.qs.length-1;
+  h+='<button class="nxbtn" id="NX" type="button">'+(last?'結果を見る &#8594;':'次の問題へ &#8594;')+'</button>';
+  ge('RA').innerHTML=h;
+  ge('NX').addEventListener('click',function(){if(last)showResult();else{SE.idx++;rnQ();}});
+}
+function showResult(){
+  stopSpeak();
+  var c=0;for(var i=0;i<SE.res.length;i++)if(SE.res[i])c++;
+  var t=SE.qs.length,p=t?Math.round(c/t*100):0;
+  var rs=ge('RS');rs.textContent=c+'/'+t;rs.style.color=p>=80?'var(--gn)':p>=50?'var(--am)':'var(--rd)';
+  ge('RL').textContent='問正解（'+p+'%）';
+  ge('RM').textContent=p===100?'🎉 パーフェクト！':p>=80?'🌟 すばらしい！':p>=60?'👍 よくできました':'💪 まちがえた問題をもう一度見ておこう';
+  var n=(DAY.d===todayStr())?DAY.n:0;
+  ge('RT').textContent=n>=5?'今日は '+n+'問。英語は今日はここまででOK！':'今日は '+n+'問。';
+  var rb='';
+  if(SE.wrong.length)rb+='<button class="rpb" id="RETRY" type="button">まちがえた'+SE.wrong.length+'問をもう一度</button>';
+  rb+='<button class="rpb'+(SE.wrong.length?' sub':'')+'" id="HBTN" type="button">ホームへ</button>';
+  ge('RB').innerHTML=rb;
+  var wl='';
+  for(var j=0;j<SE.wrong.length;j++){var q=SE.wrong[j];wl+='<div>&#10060; '+escH(q.tts||'')+'<br><span style="color:var(--mt)">'+escH(q.point||'')+'</span></div>';}
+  ge('RW').innerHTML=wl;
+  if(ge('RETRY')){var w=SE.wrong.slice();ge('RETRY').addEventListener('click',function(){start(shArr(w));});}
+  ge('HBTN').addEventListener('click',gH);
+  HS.push({d:new Date().toLocaleDateString('ja-JP'),s:c+'/'+t,p:p,m:(MODE==='mix'?'ミックス':CATN[MODE])});svAll();
+  shP(2);
+}
+
+/* ---- 履歴・設定 ---- */
+function rnH(){
+  var el=ge('HL');
+  if(!HS.length){el.innerHTML='<div class="em">まだ履歴がありません</div>';return;}
+  var h='';for(var i=HS.length-1;i>=0;i--){var x=HS[i];h+='<div class="hlr"><div>'+escH(x.d)+'<br><span style="font-size:11px;color:var(--ht)">'+escH(x.m||'')+'</span></div><div style="font-size:15px;font-weight:700;color:'+(x.p>=80?'var(--gn)':'var(--rd)')+'">'+escH(x.s)+'（'+x.p+'%）</div></div>';}
+  el.innerHTML=h;
+}
+function upCfg(){
+  ge('TTSST').textContent=TTS_OK?('このブラウザは読み上げに対応しています'+(VOICE?'（声：'+VOICE.name+'）':'')):'このブラウザは読み上げに対応していないため、🔊ボタンは表示されません';
+  setRate(CFG.rate);
+  var by={};for(var i=0;i<EQ.length;i++){var k=(EQ[i].grade||'4')+'級 '+(CATN[EQ[i].cat]||EQ[i].cat);by[k]=(by[k]||0)+1;}
+  var ps=[];for(var k2 in by)ps.push(k2+'：'+by[k2]);
+  ge('DI').textContent='読込済 '+EQ.length+'問 — '+ps.join(' / ');
+  ge('THI').textContent='卒業のルールは中学受験アプリの設定と共通です（いま：'+(DD?'別の日に':'')+'連続'+TH+'回正解で卒業）。';
+}
+function bkExport(){
+  var data={app:'eiken',v:1,p:PROF,st:ST,wr:WR,ew:EW,hi:HS,day:DAY},code='';
+  try{code=btoa(unescape(encodeURIComponent(JSON.stringify(data))));}catch(e){}
+  var ta=ge('BKTA');ta.value=code;ta.focus();ta.select();
+  alert('このコードをコピーして、新しい端末の英検アプリの設定画面に貼り付け、「読み込み」を押してください。');
+}
+function bkImport(){
+  var ta=ge('BKTA');if(!ta.value.trim()){alert('コードを貼り付けてください');return;}
+  var d;try{d=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));}catch(e){alert('コードが正しくありません');return;}
+  if(d.app!=='eiken'){alert('これは英検アプリのコードではありません（中学受験アプリのコードは、中学受験アプリの設定画面で読み込んでください）');return;}
+  if(!confirm('学習者'+PROF+'の英検データに読み込みます。今のデータは上書きされます。よろしいですか？'))return;
+  ST=d.st||freshST();if(!ST.cat)ST.cat={};WR=d.wr||{};EW=d.ew||{};HS=d.hi||[];DAY=d.day||{d:'',n:0};
+  svAll();upHome();alert('読み込みました');
+}
+function rstA(){
+  if(!confirm('学習者'+PROF+'の英検の成績・×リスト・卒業カウントをリセットしますか？（中学受験アプリの成績には影響しません）'))return;
+  ST=freshST();WR={};EW={};HS=[];DAY={d:'',n:0};svAll();upHome();alert('リセットしました');
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  loadShared();loadProf();
+  if(!TTS_OK)document.body.classList.add('nosp');
+  else{pickVoice();try{window.speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}}
+  ge('NB0').addEventListener('click',gH);
+  ge('NB1').addEventListener('click',function(){stopSpeak();shP(3);rnH();});
+  ge('NB2').addEventListener('click',function(){stopSpeak();shP(4);upCfg();});
+  ge('PRF1').addEventListener('click',function(){setProf(1);});
+  ge('PRF2').addEventListener('click',function(){setProf(2);});
+  bindOpt('OM',function(v){MODE=v;});
+  bindOpt('OC',function(v){CNT=v;});
+  ge('STBTN').addEventListener('click',function(){var p=pool();if(!p.length){alert('条件に合う問題がありません');return;}start(pick(p));});
+  ge('TTSTEST').addEventListener('click',function(){speak('Hello! Let\'s study English together.');});
+  ge('BKEXP').addEventListener('click',bkExport);
+  ge('BKIMP').addEventListener('click',bkImport);
+  ge('RSTBTN').addEventListener('click',rstA);
+  fetch('eiken.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
+    EQ=Array.isArray(d)?d:(d.questions||[]);
+    ge('GRB').textContent=GRADE+'級';
+    ge('LOADING').style.display='none';ge('HOME').style.display='block';upHome();
+  }).catch(function(e){ge('LOADING').textContent='読み込みエラー: '+e.message;});
+});
+</script>
+</body>
+</html>
