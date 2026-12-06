@@ -34,6 +34,9 @@
   function spd(){return typeof window.spdHtml==='function'?window.spdHtml():'';}
   function wtts(txt,label){return '<button class="tts wtts" type="button" data-wsay="'+esc(txt)+'">&#128264; '+label+'</button>';}
 
+  // 学習ログ（study_logger.js）向けの合図。受け取る側がいなくても何も起きない
+  function emit(name,detail){try{document.dispatchEvent(new CustomEvent(name,{detail:detail}));}catch(e){}}
+
   /* ---------- 保存 ---------- */
   function wLoad(){
     WS=lg(K('st'),null)||{total:0,correct:0};
@@ -250,6 +253,7 @@
   function wJudge(ok){
     var w=WSE.ws[WSE.i];if(!w)return;
     var r=wApply(w.id,ok);
+    emit('ekw:judge',{sess:WSE,index:WSE.i,word:w,ok:!!ok,course:WSEL.course});
     WS.total++;if(ok){WS.correct++;WSE.ok++;}else{WSE.ng++;WSE.wrong.push(w);}
     if(r==='graduated')WSE.grad=(WSE.grad||0)+1;
     var td=today();if(WDAY.d!==td)WDAY={d:td,n:0};WDAY.n++;
@@ -258,6 +262,7 @@
   }
   function wFinish(){
     if(typeof window.stopSpeak==='function')window.stopSpeak();
+    emit('ekw:finish',{sess:WSE,complete:WSE.i>=WSE.ws.length});
     var news=checkUnlock(),n=WSE.ok+WSE.ng,p=n?Math.round(WSE.ok/n*100):0,tn=todayN();
     var h='<div class="card rc"><div class="rscore" style="color:'+(p>=80?'var(--gn)':p>=50?'var(--am)':'var(--rd)')+'">'+WSE.ok+'/'+n+'</div>'
       +'<div style="font-size:14px;color:var(--mt);margin-bottom:8px">語 言えました</div>';
