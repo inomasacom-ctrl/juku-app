@@ -134,7 +134,8 @@
     var tab=document.createElement('div');tab.className='wtab';tab.id='WTAB';
     tab.innerHTML='<button type="button" data-t="q">&#128221; 問題</button><button type="button" data-t="w">&#128292; 単語</button>';
     var wcard=document.createElement('div');wcard.className='card';wcard.id='WCARD';wcard.style.display='none';
-    if(qcard){qcard.parentNode.insertBefore(menu,qcard);qcard.parentNode.insertBefore(tab,qcard);qcard.parentNode.insertBefore(wcard,qcard.nextSibling);}
+    var lc=$('LCARD');   // リスニングのカードがあれば、その上にメニューを置く
+    if(qcard){qcard.parentNode.insertBefore(menu,lc||qcard);qcard.parentNode.insertBefore(tab,qcard);qcard.parentNode.insertBefore(wcard,qcard.nextSibling);}
     else{home.appendChild(menu);home.appendChild(tab);home.appendChild(wcard);}
     tab.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;WCFG.tab=b.getAttribute('data-t');wSaveCfg();renderHome();});
     // 単語のページ
@@ -158,10 +159,12 @@
   function todayQ(){var d=window.DAY;return (d&&d.d===today())?(d.n||0):0;}
   function renderMenu(){
     var m=$('WMENU');if(!m)return;var w=todayN(),q=todayQ();
-    var all=w>=DAILY_WORDS&&q>=DAILY_Q;
+    var hasL=typeof window.lsTodayN==='function',l=hasL?window.lsTodayN():0,DL=window.LS_DAILY||1;
+    var all=w>=DAILY_WORDS&&q>=DAILY_Q&&(!hasL||l>=DL);
     m.innerHTML='<b>今日のメニュー</b>　'+(all?'<span class="dn">&#127881; ぜんぶできた！今日の英語はおしまい</span>':'')
       +'<br>① 単語 '+DAILY_WORDS+'語：'+(w>=DAILY_WORDS?'<span class="dn">&#9989; '+w+'語</span>':'<span class="td">'+w+' / '+DAILY_WORDS+'</span>')
-      +'<br>② 問題 '+DAILY_Q+'問：'+(q>=DAILY_Q?'<span class="dn">&#9989; '+q+'問</span>':'<span class="td">'+q+' / '+DAILY_Q+'</span>');
+      +'<br>② 問題 '+DAILY_Q+'問：'+(q>=DAILY_Q?'<span class="dn">&#9989; '+q+'問</span>':'<span class="td">'+q+' / '+DAILY_Q+'</span>')
+      +(hasL?'<br>③ リスニング '+DL+'問：'+(l>=DL?'<span class="dn">&#9989; '+l+'問</span>':'<span class="td">'+l+' / '+DL+'</span>'):'');
   }
   function renderHome(){
     if(!$('WTAB'))return;

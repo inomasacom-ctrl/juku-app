@@ -97,7 +97,7 @@
   function qsOf(s){return s.order.map(function(k){return s.items[k].q;}).filter(Boolean);}
   function modeOf(s){
     var m=s.mk,qs=qsOf(s);
-    if(s.kind==='ek')return m.label||'英検';
+    if(s.kind==='ek'||s.kind==='el')return m.label||'英検';
     if(s.kind==='ew'){var st=uniq(qs.map(function(w){return (w.grade||'4')+'級 Stage'+(w.stage||1);}));return '単語スピード '+(st.length>2?st.slice(0,2).join('・')+' ほか':st.join('・'))+(m.course?'（'+m.course+'）':'');}
     var subs=uniq(qs.map(function(q){return q.subject;})),rg=rangeOf(qs);
     var sub=subs.length>=4?'全科目':subs.join('・');
@@ -177,6 +177,13 @@
       rec(s,SE.idx,{q:q,ok:!!ok,w:cut(txt,120)});
     });
     wrap('showResult',function(){var SE=window.SE;if(CUR&&SE&&CUR.ref===SE.qs)close('完了');});
+    // リスニング（1問ずつ。答えたらすぐ「完了」で送る）
+    wrap('lsJudge',null,function(q,ok){
+      var LS=window.LS;if(!q||!LS)return;
+      var s=sess('el',LS.ref,{label:(q.grade||'4')+'級 リスニング'});
+      rec(s,0,{q:q,ok:!!ok,w:cut((q.grade||'4')+'級 リスニング ('+(q.topic||'')+')：'+cut(q.lines[0][1],40)+' → '+q.answer,120)});
+      close('完了');
+    });
     wrap('shP',function(n){if(n===0||n===3||n===4)close('途中終了');});
     // 単語スピード（eiken_words.js が出す合図を受け取る）
     document.addEventListener('ekw:judge',function(e){

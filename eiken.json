@@ -2098,5 +2098,4917 @@
   "tts": "May I borrow your eraser? Of course. Here you are.",
   "explanation": "May I 〜?（〜してもいいですか）に「もちろん、どうぞ」。Here you are. はものをわたすとき。",
   "point": "Here you are. ＝ はい、どうぞ"
+ },
+ {
+  "id": "ek4-voc-031",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "動詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Can you (    ) me your eraser? I forgot mine.",
+  "ja": "消しゴムを貸してくれる？忘れちゃった。",
+  "choices": [
+   "lend",
+   "borrow",
+   "sell",
+   "catch"
+  ],
+  "answer": "lend",
+  "tts": "Can you lend me your eraser? I forgot mine.",
+  "explanation": "lend 人 もの で「人にものを貸す」。borrow は「借りる」なので、ここでは合いません。",
+  "point": "lend＝貸す ⇔ borrow＝借りる"
+ },
+ {
+  "id": "ek4-voc-032",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "動詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "I (    ) my umbrella on the train yesterday.",
+  "ja": "きのう電車にかさを忘れて（なくして）しまいました。",
+  "choices": [
+   "lost",
+   "grew",
+   "taught",
+   "flew"
+  ],
+  "answer": "lost",
+  "tts": "I lost my umbrella on the train yesterday.",
+  "explanation": "lose（なくす）の過去形は lost。",
+  "point": "lose - lost（なくす）"
+ },
+ {
+  "id": "ek4-voc-033",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "動詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "We (    ) at the hotel at five in the evening.",
+  "ja": "私たちは夕方5時にホテルに着きました。",
+  "choices": [
+   "arrived",
+   "carried",
+   "answered",
+   "invited"
+  ],
+  "answer": "arrived",
+  "tts": "We arrived at the hotel at five in the evening.",
+  "explanation": "arrive at 〜 で「〜に着く」。",
+  "point": "arrive at ＋ 場所 ＝ 〜に着く"
+ },
+ {
+  "id": "ek4-voc-034",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "動詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Please (    ) this book to the library by Friday.",
+  "ja": "金曜日までにこの本を図書館に返してください。",
+  "choices": [
+   "return",
+   "hear",
+   "feel",
+   "sleep"
+  ],
+  "answer": "return",
+  "tts": "Please return this book to the library by Friday.",
+  "explanation": "return は「返す、もどる」。",
+  "point": "return ＝ 返す"
+ },
+ {
+  "id": "ek4-voc-035",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "動詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "My grandmother (    ) me a nice sweater for my birthday.",
+  "ja": "祖母が誕生日にすてきなセーターをくれました。",
+  "choices": [
+   "gave",
+   "took",
+   "spoke",
+   "ran"
+  ],
+  "answer": "gave",
+  "tts": "My grandmother gave me a nice sweater for my birthday.",
+  "explanation": "give 人 もの で「人にものをあげる」。過去形は gave。",
+  "point": "give - gave（あたえる）"
+ },
+ {
+  "id": "ek4-voc-036",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "It's very hot. Let's (    ) a break under the tree.",
+  "ja": "とても暑いね。木の下でひと休みしよう。",
+  "choices": [
+   "take",
+   "give",
+   "put",
+   "cut"
+  ],
+  "answer": "take",
+  "tts": "It's very hot. Let's take a break under the tree.",
+  "explanation": "take a break で「ひと休みする」。",
+  "point": "take a break ＝ ひと休みする"
+ },
+ {
+  "id": "ek4-voc-037",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "Kenta is (    ) in science. He reads many books about stars.",
+  "ja": "ケンタは理科に興味があります。星の本をたくさん読んでいます。",
+  "choices": [
+   "interested",
+   "interesting",
+   "famous",
+   "different"
+  ],
+  "answer": "interested",
+  "tts": "Kenta is interested in science. He reads many books about stars.",
+  "explanation": "be interested in 〜 で「〜に興味がある」。人の気持ちは interested。",
+  "point": "interested（人が興味をもった）⇔ interesting（ものがおもしろい）"
+ },
+ {
+  "id": "ek4-voc-038",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "形容詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "This movie is very (    ). Everyone in my class likes it.",
+  "ja": "この映画はとても人気があります。クラスのみんなが好きです。",
+  "choices": [
+   "popular",
+   "hungry",
+   "sleepy",
+   "thirsty"
+  ],
+  "answer": "popular",
+  "tts": "This movie is very popular. Everyone in my class likes it.",
+  "explanation": "みんなが好き＝popular（人気のある）。",
+  "point": "popular ＝ 人気のある"
+ },
+ {
+  "id": "ek4-voc-039",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "形容詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Don't run here. It's (    ).",
+  "ja": "ここで走ってはいけません。危ないよ。",
+  "choices": [
+   "dangerous",
+   "delicious",
+   "cheap",
+   "thirsty"
+  ],
+  "answer": "dangerous",
+  "tts": "Don't run here. It's dangerous.",
+  "explanation": "走ると危ない＝dangerous（危険な）。",
+  "point": "dangerous ＝ 危険な"
+ },
+ {
+  "id": "ek4-voc-040",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "疑問詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "How (    ) is this bag? — It's 3,000 yen.",
+  "ja": "このかばんはいくらですか。― 3,000円です。",
+  "choices": [
+   "much",
+   "many",
+   "long",
+   "old"
+  ],
+  "answer": "much",
+  "tts": "How much is this bag? It's 3,000 yen.",
+  "explanation": "値段は How much でたずねます。",
+  "point": "How much ＝ いくら"
+ },
+ {
+  "id": "ek4-voc-041",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "形容詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "I'm (    ). Can I have some water?",
+  "ja": "のどがかわいた。水をもらえる？",
+  "choices": [
+   "thirsty",
+   "sleepy",
+   "quiet",
+   "careful"
+  ],
+  "answer": "thirsty",
+  "tts": "I'm thirsty. Can I have some water?",
+  "explanation": "水がほしい＝thirsty（のどがかわいた）。",
+  "point": "thirsty ＝ のどがかわいた"
+ },
+ {
+  "id": "ek4-voc-042",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "前置詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "My brother is good (    ) playing the guitar.",
+  "ja": "兄はギターをひくのが得意です。",
+  "choices": [
+   "at",
+   "in",
+   "on",
+   "for"
+  ],
+  "answer": "at",
+  "tts": "My brother is good at playing the guitar.",
+  "explanation": "be good at 〜 で「〜が得意だ」。",
+  "point": "be good at 〜ing ＝ 〜するのが得意"
+ },
+ {
+  "id": "ek4-voc-043",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "前置詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Thank you (    ) helping me.",
+  "ja": "手伝ってくれてありがとう。",
+  "choices": [
+   "for",
+   "to",
+   "at",
+   "with"
+  ],
+  "answer": "for",
+  "tts": "Thank you for helping me.",
+  "explanation": "Thank you for 〜ing で「〜してくれてありがとう」。",
+  "point": "Thank you for 〜"
+ },
+ {
+  "id": "ek4-voc-044",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "前置詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "We went to Kyoto (    ) bus.",
+  "ja": "私たちはバスで京都へ行きました。",
+  "choices": [
+   "by",
+   "on",
+   "in",
+   "with"
+  ],
+  "answer": "by",
+  "tts": "We went to Kyoto by bus.",
+  "explanation": "乗り物で行くときは by ＋ 乗り物（a や the はつけない）。",
+  "point": "by bus / by train / by car"
+ },
+ {
+  "id": "ek4-voc-045",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "前置詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "School starts (    ) April in Japan.",
+  "ja": "日本では学校は4月に始まります。",
+  "choices": [
+   "in",
+   "on",
+   "at",
+   "by"
+  ],
+  "answer": "in",
+  "tts": "School starts in April in Japan.",
+  "explanation": "月の前には in。",
+  "point": "in ＋ 月・季節・年"
+ },
+ {
+  "id": "ek4-voc-046",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "前置詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "I was born (    ) May 5th.",
+  "ja": "私は5月5日に生まれました。",
+  "choices": [
+   "on",
+   "in",
+   "at",
+   "for"
+  ],
+  "answer": "on",
+  "tts": "I was born on May 5th.",
+  "explanation": "日付の前には on。",
+  "point": "on ＋ 日付・曜日"
+ },
+ {
+  "id": "ek4-voc-047",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "比較",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Lisa is the (    ) runner in our class.",
+  "ja": "リサはクラスでいちばん速く走る人です。",
+  "choices": [
+   "fastest",
+   "faster",
+   "fast",
+   "most fast"
+  ],
+  "answer": "fastest",
+  "tts": "Lisa is the fastest runner in our class.",
+  "explanation": "the と in our class があるので最上級。",
+  "point": "the ＋ 〜est ＋ in 〜"
+ },
+ {
+  "id": "ek4-voc-048",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "比較",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "This box is (    ) than that one.",
+  "ja": "この箱はあの箱より重いです。",
+  "choices": [
+   "heavier",
+   "heavy",
+   "heaviest",
+   "more heavy"
+  ],
+  "answer": "heavier",
+  "tts": "This box is heavier than that one.",
+  "explanation": "than があるので比較級。heavy → heavier（y を i にかえて er）。",
+  "point": "heavy - heavier - heaviest"
+ },
+ {
+  "id": "ek4-voc-049",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "比較",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "Which do you like (    ), summer or winter?",
+  "ja": "夏と冬では、どちらのほうが好きですか。",
+  "choices": [
+   "better",
+   "good",
+   "nice",
+   "many"
+  ],
+  "answer": "better",
+  "tts": "Which do you like better, summer or winter?",
+  "explanation": "2つをくらべて「どちらが好き？」は like 〜 better。",
+  "point": "like A better than B ＝ BよりAが好き"
+ },
+ {
+  "id": "ek4-voc-050",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "依頼",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "(    ) you help me carry these boxes?",
+  "ja": "この箱を運ぶのを手伝ってもらえますか。",
+  "choices": [
+   "Could",
+   "Are",
+   "Is",
+   "Have"
+  ],
+  "answer": "Could",
+  "tts": "Could you help me carry these boxes?",
+  "explanation": "Could you 〜? はていねいなお願い。",
+  "point": "Could you 〜? ＝ 〜していただけますか"
+ },
+ {
+  "id": "ek4-voc-051",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "助動詞 must",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "You (    ) do your homework before dinner.",
+  "ja": "夕食の前に宿題をしなければいけません。",
+  "choices": [
+   "must",
+   "are",
+   "were",
+   "is"
+  ],
+  "answer": "must",
+  "tts": "You must do your homework before dinner.",
+  "explanation": "must ＋ 動詞の原形で「〜しなければならない」。",
+  "point": "must ＋ 動詞の原形"
+ },
+ {
+  "id": "ek4-voc-052",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "There is / are",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "There (    ) a cat under the table now.",
+  "ja": "今、テーブルの下にねこが1ぴきいます。",
+  "choices": [
+   "is",
+   "are",
+   "were",
+   "be"
+  ],
+  "answer": "is",
+  "tts": "There is a cat under the table now.",
+  "explanation": "a cat（1ぴき）で now（今）なので is。",
+  "point": "There is ＋ 1つのもの"
+ },
+ {
+  "id": "ek4-voc-053",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "過去進行形",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "My father (    ) TV when I came home.",
+  "ja": "私が帰ってきたとき、父はテレビを見ていました。",
+  "choices": [
+   "was watching",
+   "is watching",
+   "watches",
+   "watch"
+  ],
+  "answer": "was watching",
+  "tts": "My father was watching TV when I came home.",
+  "explanation": "came（過去）のときにしていたこと＝過去進行形。",
+  "point": "was / were ＋ 〜ing ＝ 〜していた"
+ },
+ {
+  "id": "ek4-voc-054",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "未来（will）",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "I (    ) to the zoo next Sunday.",
+  "ja": "次の日曜日に動物園へ行くつもりです。",
+  "choices": [
+   "will go",
+   "went",
+   "goes",
+   "going"
+  ],
+  "answer": "will go",
+  "tts": "I will go to the zoo next Sunday.",
+  "explanation": "next Sunday（未来）なので will ＋ 動詞の原形。",
+  "point": "will ＋ 動詞の原形"
+ },
+ {
+  "id": "ek4-voc-055",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "助動詞 can",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "She can (    ) English and French.",
+  "ja": "彼女は英語とフランス語を話せます。",
+  "choices": [
+   "speak",
+   "speaks",
+   "spoke",
+   "speaking"
+  ],
+  "answer": "speak",
+  "tts": "She can speak English and French.",
+  "explanation": "can のあとは動詞の原形。",
+  "point": "can ＋ 動詞の原形"
+ },
+ {
+  "id": "ek4-voc-056",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "Let's",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Let's (    ) shopping this afternoon.",
+  "ja": "今日の午後、買い物に行こう。",
+  "choices": [
+   "go",
+   "goes",
+   "went",
+   "going"
+  ],
+  "answer": "go",
+  "tts": "Let's go shopping this afternoon.",
+  "explanation": "Let's のあとは動詞の原形。go shopping＝買い物に行く。",
+  "point": "Let's ＋ 動詞の原形"
+ },
+ {
+  "id": "ek4-voc-057",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "動名詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "I enjoyed (    ) with my friends.",
+  "ja": "友だちと泳いで楽しみました。",
+  "choices": [
+   "swimming",
+   "swim",
+   "to swim",
+   "swam"
+  ],
+  "answer": "swimming",
+  "tts": "I enjoyed swimming with my friends.",
+  "explanation": "enjoy のあとは 〜ing の形。",
+  "point": "enjoy 〜ing ＝ 〜して楽しむ"
+ },
+ {
+  "id": "ek4-voc-058",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "不定詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "Mom told me to (    ) up early.",
+  "ja": "母は私に早く起きるように言いました。",
+  "choices": [
+   "get",
+   "gets",
+   "got",
+   "getting"
+  ],
+  "answer": "get",
+  "tts": "Mom told me to get up early.",
+  "explanation": "to のあとは動詞の原形。",
+  "point": "to ＋ 動詞の原形"
+ },
+ {
+  "id": "ek4-voc-059",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "疑問詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "(    ) do you go to school? — By bike.",
+  "ja": "どうやって学校へ行きますか。― 自転車です。",
+  "choices": [
+   "How",
+   "What",
+   "Where",
+   "When"
+  ],
+  "answer": "How",
+  "tts": "How do you go to school? By bike.",
+  "explanation": "手段（どうやって）は How。",
+  "point": "How ＝ どうやって"
+ },
+ {
+  "id": "ek4-voc-060",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "疑問詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "(    ) bag is this? — It's mine.",
+  "ja": "これはだれのかばんですか。― 私のです。",
+  "choices": [
+   "Whose",
+   "Who",
+   "What",
+   "Where"
+  ],
+  "answer": "Whose",
+  "tts": "Whose bag is this? It's mine.",
+  "explanation": "持ち主をたずねるのは Whose。",
+  "point": "Whose ＋ 名詞 ＝ だれの〜"
+ },
+ {
+  "id": "ek4-voc-061",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "疑問詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "(    ) did you get up this morning? — At six.",
+  "ja": "今朝は何時に起きましたか。― 6時です。",
+  "choices": [
+   "What time",
+   "How many",
+   "Where",
+   "Who"
+  ],
+  "answer": "What time",
+  "tts": "What time did you get up this morning? At six.",
+  "explanation": "時刻をたずねるのは What time。",
+  "point": "What time ＝ 何時に"
+ },
+ {
+  "id": "ek4-voc-062",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "接続詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "Wash your hands (    ) you eat.",
+  "ja": "食べる前に手を洗いなさい。",
+  "choices": [
+   "before",
+   "between",
+   "during",
+   "about"
+  ],
+  "answer": "before",
+  "tts": "Wash your hands before you eat.",
+  "explanation": "before ＋ 主語 ＋ 動詞で「〜する前に」。",
+  "point": "before ＝ 〜する前に"
+ },
+ {
+  "id": "ek4-voc-063",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "接続詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "I stayed home (    ) it was raining.",
+  "ja": "雨が降っていたので家にいました。",
+  "choices": [
+   "because",
+   "but",
+   "or",
+   "than"
+  ],
+  "answer": "because",
+  "tts": "I stayed home because it was raining.",
+  "explanation": "理由をつなぐのは because。",
+  "point": "because ＝ 〜なので"
+ },
+ {
+  "id": "ek4-voc-064",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "接続詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "It was cold, (    ) I wore a coat.",
+  "ja": "寒かったので、コートを着ました。",
+  "choices": [
+   "so",
+   "because",
+   "than",
+   "or"
+  ],
+  "answer": "so",
+  "tts": "It was cold, so I wore a coat.",
+  "explanation": "「だから」と結果をつなぐのは so。",
+  "point": "A, so B ＝ Aだから B"
+ },
+ {
+  "id": "ek4-voc-065",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Please (    ) off your shoes here.",
+  "ja": "ここでくつをぬいでください。",
+  "choices": [
+   "take",
+   "put",
+   "turn",
+   "give"
+  ],
+  "answer": "take",
+  "tts": "Please take off your shoes here.",
+  "explanation": "take off 〜 で「〜をぬぐ」。",
+  "point": "take off ⇔ put on"
+ },
+ {
+  "id": "ek4-voc-066",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Can you (    ) on the light? It's dark.",
+  "ja": "電気をつけてくれる？暗いよ。",
+  "choices": [
+   "turn",
+   "take",
+   "get",
+   "stand"
+  ],
+  "answer": "turn",
+  "tts": "Can you turn on the light? It's dark.",
+  "explanation": "turn on 〜 で「（電気などを）つける」。",
+  "point": "turn on ⇔ turn off"
+ },
+ {
+  "id": "ek4-voc-067",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "I'm (    ) of dogs. They're scary.",
+  "ja": "私は犬がこわいです。こわいんです。",
+  "choices": [
+   "afraid",
+   "proud",
+   "full",
+   "kind"
+  ],
+  "answer": "afraid",
+  "tts": "I'm afraid of dogs. They're scary.",
+  "explanation": "be afraid of 〜 で「〜がこわい」。",
+  "point": "be afraid of 〜"
+ },
+ {
+  "id": "ek4-voc-068",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "名詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "We had a lot of (    ) at the party.",
+  "ja": "パーティーはとても楽しかったです。",
+  "choices": [
+   "fun",
+   "funny",
+   "happy",
+   "glad"
+  ],
+  "answer": "fun",
+  "tts": "We had a lot of fun at the party.",
+  "explanation": "have fun で「楽しむ」。名詞の fun が入ります。",
+  "point": "have a lot of fun ＝ とても楽しむ"
+ },
+ {
+  "id": "ek4-voc-069",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "名詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "My sister wants to be a (    ). She likes animals.",
+  "ja": "妹は獣医になりたいと思っています。動物が好きなのです。",
+  "choices": [
+   "vet",
+   "pilot",
+   "writer",
+   "police officer"
+  ],
+  "answer": "vet",
+  "tts": "My sister wants to be a vet. She likes animals.",
+  "explanation": "動物が好き→動物のお医者さん（vet）。",
+  "point": "vet ＝ 獣医"
+ },
+ {
+  "id": "ek4-voc-070",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "名詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "We bought some bread at the (    ).",
+  "ja": "パン屋でパンを買いました。",
+  "choices": [
+   "bakery",
+   "hospital",
+   "library",
+   "station"
+  ],
+  "answer": "bakery",
+  "tts": "We bought some bread at the bakery.",
+  "explanation": "パンを買う店＝bakery。",
+  "point": "bakery ＝ パン屋"
+ },
+ {
+  "id": "ek4-voc-071",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "名詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Look at the (    ). It's going to rain.",
+  "ja": "空を見て。雨が降りそうだよ。",
+  "choices": [
+   "sky",
+   "floor",
+   "wall",
+   "map"
+  ],
+  "answer": "sky",
+  "tts": "Look at the sky. It's going to rain.",
+  "explanation": "雨が降りそうかどうかは空を見てわかります。",
+  "point": "sky ＝ 空"
+ },
+ {
+  "id": "ek4-voc-072",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "名詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "I have a (    ). I can't go to school today.",
+  "ja": "熱があるので、今日は学校に行けません。",
+  "choices": [
+   "fever",
+   "prize",
+   "goal",
+   "secret"
+  ],
+  "answer": "fever",
+  "tts": "I have a fever. I can't go to school today.",
+  "explanation": "学校に行けない理由＝fever（熱）。",
+  "point": "have a fever ＝ 熱がある"
+ },
+ {
+  "id": "ek4-voc-073",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "名詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "My birthday is in (    ). It's always hot.",
+  "ja": "私の誕生日は夏です。いつも暑いです。",
+  "choices": [
+   "summer",
+   "winter",
+   "snow",
+   "morning"
+  ],
+  "answer": "summer",
+  "tts": "My birthday is in summer. It's always hot.",
+  "explanation": "いつも暑い季節＝summer。",
+  "point": "spring / summer / fall / winter"
+ },
+ {
+  "id": "ek4-voc-074",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "動詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Many people (    ) this temple every year.",
+  "ja": "毎年たくさんの人がこのお寺をおとずれます。",
+  "choices": [
+   "visit",
+   "arrive",
+   "live",
+   "stay"
+  ],
+  "answer": "visit",
+  "tts": "Many people visit this temple every year.",
+  "explanation": "visit ＋ 場所で「〜をおとずれる」。arrive は at が必要。",
+  "point": "visit ＝ おとずれる"
+ },
+ {
+  "id": "ek4-voc-075",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "be動詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "Please (    ) quiet in the library.",
+  "ja": "図書館では静かにしてください。",
+  "choices": [
+   "be",
+   "is",
+   "are",
+   "do"
+  ],
+  "answer": "be",
+  "tts": "Please be quiet in the library.",
+  "explanation": "命令文で形容詞を続けるときは Be 〜。",
+  "point": "Be quiet. ＝ 静かにしなさい"
+ },
+ {
+  "id": "ek4-voc-076",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "動詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "I'll (    ) you a picture of my dog.",
+  "ja": "あなたに私の犬の写真を見せるね。",
+  "choices": [
+   "show",
+   "look",
+   "see",
+   "watch"
+  ],
+  "answer": "show",
+  "tts": "I'll show you a picture of my dog.",
+  "explanation": "show 人 もの で「人にものを見せる」。",
+  "point": "show ＝ 見せる"
+ },
+ {
+  "id": "ek4-voc-077",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "動詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "He (    ) the window and looked outside.",
+  "ja": "彼は窓を開けて外を見ました。",
+  "choices": [
+   "opened",
+   "read",
+   "ate",
+   "sang"
+  ],
+  "answer": "opened",
+  "tts": "He opened the window and looked outside.",
+  "explanation": "窓を開けて外を見た。",
+  "point": "open ＝ 開ける"
+ },
+ {
+  "id": "ek4-voc-078",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "動詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "The concert will (    ) at seven.",
+  "ja": "コンサートは7時に始まります。",
+  "choices": [
+   "start",
+   "wake",
+   "fly",
+   "hurry"
+  ],
+  "answer": "start",
+  "tts": "The concert will start at seven.",
+  "explanation": "start は「始まる」。",
+  "point": "start ＝ 始まる"
+ },
+ {
+  "id": "ek4-voc-079",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "現在進行形",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "My mother is (    ) dinner in the kitchen.",
+  "ja": "母は台所で夕食を作っています。",
+  "choices": [
+   "cooking",
+   "sleeping",
+   "driving",
+   "swimming"
+  ],
+  "answer": "cooking",
+  "tts": "My mother is cooking dinner in the kitchen.",
+  "explanation": "台所で夕食を＝cooking（料理している）。",
+  "point": "is ＋ 〜ing ＝ 〜している"
+ },
+ {
+  "id": "ek4-voc-080",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "道案内",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Turn (    ) at the next corner.",
+  "ja": "次の角を左に曲がってください。",
+  "choices": [
+   "left",
+   "high",
+   "early",
+   "late"
+  ],
+  "answer": "left",
+  "tts": "Turn left at the next corner.",
+  "explanation": "turn left / turn right で「左に／右に曲がる」。",
+  "point": "turn left ＝ 左に曲がる"
+ },
+ {
+  "id": "ek4-voc-081",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "数量",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "We have (    ) time. Let's hurry.",
+  "ja": "時間がほとんどないよ。急ごう。",
+  "choices": [
+   "little",
+   "many",
+   "few",
+   "every"
+  ],
+  "answer": "little",
+  "tts": "We have little time. Let's hurry.",
+  "explanation": "time は数えられないので little（ほとんどない）。",
+  "point": "little ＋ 数えられない名詞"
+ },
+ {
+  "id": "ek4-voc-082",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "数量",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "I have (    ) friends in Canada.",
+  "ja": "カナダに何人か友だちがいます。",
+  "choices": [
+   "a few",
+   "a little",
+   "much",
+   "every"
+  ],
+  "answer": "a few",
+  "tts": "I have a few friends in Canada.",
+  "explanation": "friends（数えられる）には a few。",
+  "point": "a few ＋ 数えられる名詞の複数形"
+ },
+ {
+  "id": "ek4-voc-083",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "頻度",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "He (    ) comes to school late. He is always on time.",
+  "ja": "彼は一度も学校におくれたことがありません。いつも時間どおりです。",
+  "choices": [
+   "never",
+   "always",
+   "often",
+   "usually"
+  ],
+  "answer": "never",
+  "tts": "He never comes to school late. He is always on time.",
+  "explanation": "いつも時間どおり＝おくれることは never（決してない）。",
+  "point": "never ＝ 決して〜ない"
+ },
+ {
+  "id": "ek4-voc-084",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "形容詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "I go to the park (    ) Sunday.",
+  "ja": "私は毎週日曜日に公園へ行きます。",
+  "choices": [
+   "every",
+   "all",
+   "much",
+   "many"
+  ],
+  "answer": "every",
+  "tts": "I go to the park every Sunday.",
+  "explanation": "every ＋ 単数で「毎〜」。",
+  "point": "every Sunday ＝ 毎週日曜日"
+ },
+ {
+  "id": "ek4-voc-085",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "副詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "Come (    )! Dinner is ready.",
+  "ja": "下におりてきて！夕ごはんができたよ。",
+  "choices": [
+   "downstairs",
+   "ago",
+   "already",
+   "later"
+  ],
+  "answer": "downstairs",
+  "tts": "Come downstairs! Dinner is ready.",
+  "explanation": "下の階へ来て＝come downstairs。",
+  "point": "downstairs ⇔ upstairs"
+ },
+ {
+  "id": "ek4-voc-086",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "副詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "I finished my homework three hours (    ).",
+  "ja": "3時間前に宿題を終えました。",
+  "choices": [
+   "ago",
+   "soon",
+   "still",
+   "again"
+  ],
+  "answer": "ago",
+  "tts": "I finished my homework three hours ago.",
+  "explanation": "〜 ago で「〜前に」。",
+  "point": "three hours ago ＝ 3時間前"
+ },
+ {
+  "id": "ek4-voc-087",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "副詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "Is it (    ) raining? — Yes. Take your umbrella.",
+  "ja": "まだ雨は降っている？― うん。かさを持っていって。",
+  "choices": [
+   "still",
+   "ago",
+   "again",
+   "never"
+  ],
+  "answer": "still",
+  "tts": "Is it still raining? Yes. Take your umbrella.",
+  "explanation": "still は「まだ」。",
+  "point": "still ＝ まだ"
+ },
+ {
+  "id": "ek4-voc-088",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "副詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "My uncle lives (    ). He lives in America.",
+  "ja": "おじは外国に住んでいます。アメリカに住んでいます。",
+  "choices": [
+   "abroad",
+   "upstairs",
+   "together",
+   "early"
+  ],
+  "answer": "abroad",
+  "tts": "My uncle lives abroad. He lives in America.",
+  "explanation": "外国に＝abroad。",
+  "point": "abroad ＝ 外国に"
+ },
+ {
+  "id": "ek4-voc-089",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "Tom and I help each (    ).",
+  "ja": "トムと私はおたがいに助け合います。",
+  "choices": [
+   "other",
+   "another",
+   "one",
+   "all"
+  ],
+  "answer": "other",
+  "tts": "Tom and I help each other.",
+  "explanation": "each other で「おたがい」。",
+  "point": "each other ＝ おたがい"
+ },
+ {
+  "id": "ek4-voc-090",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "There are a (    ) of books in my room.",
+  "ja": "私の部屋にはたくさんの本があります。",
+  "choices": [
+   "lot",
+   "many",
+   "much",
+   "few"
+  ],
+  "answer": "lot",
+  "tts": "There are a lot of books in my room.",
+  "explanation": "a lot of 〜 で「たくさんの〜」。",
+  "point": "a lot of ＝ たくさんの"
+ },
+ {
+  "id": "ek4-voc-091",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Would you like a (    ) of tea?",
+  "ja": "紅茶を1杯いかがですか。",
+  "choices": [
+   "cup",
+   "piece",
+   "slice",
+   "sheet"
+  ],
+  "answer": "cup",
+  "tts": "Would you like a cup of tea?",
+  "explanation": "a cup of tea で「1杯の紅茶」。",
+  "point": "a cup of 〜 ＝ カップ1杯の〜"
+ },
+ {
+  "id": "ek4-voc-092",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Can I have a (    ) of paper?",
+  "ja": "紙を1枚もらえますか。",
+  "choices": [
+   "piece",
+   "cup",
+   "glass",
+   "bottle"
+  ],
+  "answer": "piece",
+  "tts": "Can I have a piece of paper?",
+  "explanation": "a piece of paper で「1枚の紙」。",
+  "point": "a piece of 〜 ＝ 1枚の〜、1切れの〜"
+ },
+ {
+  "id": "ek4-voc-093",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Let's meet in (    ) of the station.",
+  "ja": "駅の前で会おう。",
+  "choices": [
+   "front",
+   "next",
+   "near",
+   "top"
+  ],
+  "answer": "front",
+  "tts": "Let's meet in front of the station.",
+  "explanation": "in front of 〜 で「〜の前に」。",
+  "point": "in front of 〜 ＝ 〜の前に"
+ },
+ {
+  "id": "ek4-voc-094",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "The bank is next (    ) the post office.",
+  "ja": "銀行は郵便局のとなりです。",
+  "choices": [
+   "to",
+   "of",
+   "at",
+   "in"
+  ],
+  "answer": "to",
+  "tts": "The bank is next to the post office.",
+  "explanation": "next to 〜 で「〜のとなりに」。",
+  "point": "next to 〜 ＝ 〜のとなりに"
+ },
+ {
+  "id": "ek4-voc-095",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "At (    ), I didn't like natto. Now I love it.",
+  "ja": "最初は納豆が好きではありませんでした。今は大好きです。",
+  "choices": [
+   "first",
+   "last",
+   "home",
+   "time"
+  ],
+  "answer": "first",
+  "tts": "At first, I didn't like natto. Now I love it.",
+  "explanation": "at first で「最初は」。",
+  "point": "at first ＝ 最初は／at last ＝ ついに"
+ },
+ {
+  "id": "ek4-voc-096",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "I go to school (    ) foot.",
+  "ja": "私は歩いて学校に行きます。",
+  "choices": [
+   "on",
+   "by",
+   "in",
+   "at"
+  ],
+  "answer": "on",
+  "tts": "I go to school on foot.",
+  "explanation": "歩いて＝on foot（by ではない）。",
+  "point": "on foot ＝ 歩いて"
+ },
+ {
+  "id": "ek4-voc-097",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "動詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "Please (    ) me with my homework.",
+  "ja": "宿題を手伝ってください。",
+  "choices": [
+   "help",
+   "helps",
+   "helping",
+   "helped"
+  ],
+  "answer": "help",
+  "tts": "Please help me with my homework.",
+  "explanation": "Please のあとは動詞の原形。help 人 with 〜。",
+  "point": "help 人 with 〜 ＝ 人の〜を手伝う"
+ },
+ {
+  "id": "ek4-voc-098",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "未来（be going to）",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "I'm going to (    ) my grandparents this summer.",
+  "ja": "この夏、祖父母をたずねる予定です。",
+  "choices": [
+   "visit",
+   "visiting",
+   "visited",
+   "visits"
+  ],
+  "answer": "visit",
+  "tts": "I'm going to visit my grandparents this summer.",
+  "explanation": "be going to のあとは動詞の原形。",
+  "point": "be going to ＋ 動詞の原形"
+ },
+ {
+  "id": "ek4-voc-099",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "名詞",
+  "diff": "標準",
+  "fmt": "choice",
+  "question": "He became a famous (    ). His books are popular.",
+  "ja": "彼は有名な作家になりました。彼の本は人気があります。",
+  "choices": [
+   "writer",
+   "pilot",
+   "farmer",
+   "nurse"
+  ],
+  "answer": "writer",
+  "tts": "He became a famous writer. His books are popular.",
+  "explanation": "本を書く人＝writer。",
+  "point": "writer ＝ 作家"
+ },
+ {
+  "id": "ek4-voc-100",
+  "grade": "4",
+  "cat": "vocab",
+  "topic": "名詞",
+  "diff": "基本",
+  "fmt": "choice",
+  "question": "What (    ) do you like? — I like blue.",
+  "ja": "何色が好きですか。― 青が好きです。",
+  "choices": [
+   "color",
+   "size",
+   "price",
+   "sport"
+  ],
+  "answer": "color",
+  "tts": "What color do you like? I like blue.",
+  "explanation": "blue と答えているので color。",
+  "point": "What color 〜? ＝ 何色"
+ },
+ {
+  "id": "ek4-reo-031",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "過去形",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "私は今朝6時に起きました。",
+  "prefix": "I",
+  "tokens": [
+   "got",
+   "up",
+   "at",
+   "six",
+   "this morning"
+  ],
+  "suffix": ".",
+  "answer": "got up at six this morning",
+  "tts": "I got up at six this morning.",
+  "explanation": "get up（起きる）の過去形 got up。時刻 at six、時 this morning の順。",
+  "point": "「何をした」→「何時に」→「いつ」"
+ },
+ {
+  "id": "ek4-reo-032",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "現在進行形",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "母は台所で夕食を作っています。",
+  "prefix": "My mother",
+  "tokens": [
+   "is",
+   "making",
+   "dinner",
+   "in",
+   "the kitchen"
+  ],
+  "suffix": ".",
+  "answer": "is making dinner in the kitchen",
+  "tts": "My mother is making dinner in the kitchen.",
+  "explanation": "is making で「作っている」。",
+  "point": "be動詞 ＋ 〜ing"
+ },
+ {
+  "id": "ek4-reo-033",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "あなたのお父さんのお仕事は何ですか。",
+  "prefix": "What",
+  "tokens": [
+   "does",
+   "your",
+   "father",
+   "do",
+   "for"
+  ],
+  "suffix": "work?",
+  "answer": "does your father do for",
+  "tts": "What does your father do for work?",
+  "explanation": "What does 〜 do? で仕事をたずねます。",
+  "point": "What does your father do?"
+ },
+ {
+  "id": "ek4-reo-034",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "比較",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "このかばんはあのかばんより重いです。",
+  "prefix": "This bag",
+  "tokens": [
+   "is",
+   "heavier",
+   "than",
+   "that",
+   "one"
+  ],
+  "suffix": ".",
+  "answer": "is heavier than that one",
+  "tts": "This bag is heavier than that one.",
+  "explanation": "heavier than 〜 で「〜より重い」。one は bag のかわり。",
+  "point": "比較級 ＋ than"
+ },
+ {
+  "id": "ek4-reo-035",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "不定詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "私は英語を勉強するために図書館に行きました。",
+  "prefix": "I",
+  "tokens": [
+   "went",
+   "to the library",
+   "to",
+   "study",
+   "English"
+  ],
+  "suffix": ".",
+  "answer": "went to the library to study English",
+  "tts": "I went to the library to study English.",
+  "explanation": "to ＋ 動詞の原形で「〜するために」。",
+  "point": "to study ＝ 勉強するために"
+ },
+ {
+  "id": "ek4-reo-036",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "許可",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "ちょっとの間、辞書を使ってもいいですか。",
+  "prefix": "May",
+  "tokens": [
+   "I",
+   "use",
+   "your",
+   "dictionary",
+   "for"
+  ],
+  "suffix": "a minute?",
+  "answer": "I use your dictionary for",
+  "tts": "May I use your dictionary for a minute?",
+  "explanation": "May I 〜? で「〜してもいいですか」。",
+  "point": "May I 〜?"
+ },
+ {
+  "id": "ek4-reo-037",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "未来（be going to）",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "私たちは来週、祖父母をたずねる予定です。",
+  "prefix": "We",
+  "tokens": [
+   "are",
+   "going",
+   "to",
+   "visit",
+   "our grandparents"
+  ],
+  "suffix": "next week.",
+  "answer": "are going to visit our grandparents",
+  "tts": "We are going to visit our grandparents next week.",
+  "explanation": "be going to ＋ 動詞の原形。",
+  "point": "be going to ＋ 動詞の原形"
+ },
+ {
+  "id": "ek4-reo-038",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "助動詞 must",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "ろうかを走ってはいけません。",
+  "prefix": "You",
+  "tokens": [
+   "must",
+   "not",
+   "run",
+   "in",
+   "the hallway"
+  ],
+  "suffix": ".",
+  "answer": "must not run in the hallway",
+  "tts": "You must not run in the hallway.",
+  "explanation": "must not で「〜してはいけない」。",
+  "point": "must not ＝ 〜してはいけない"
+ },
+ {
+  "id": "ek4-reo-039",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "比較",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "ケンはクラスでいちばん背が高いです。",
+  "prefix": "Ken",
+  "tokens": [
+   "is",
+   "the",
+   "tallest",
+   "in",
+   "his class"
+  ],
+  "suffix": ".",
+  "answer": "is the tallest in his class",
+  "tts": "Ken is the tallest in his class.",
+  "explanation": "the tallest で「いちばん背が高い」。",
+  "point": "the ＋ 最上級 ＋ in 〜"
+ },
+ {
+  "id": "ek4-reo-040",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "too 〜",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "この問題は私には難しすぎます。",
+  "prefix": "This question",
+  "tokens": [
+   "is",
+   "too",
+   "difficult",
+   "for",
+   "me"
+  ],
+  "suffix": ".",
+  "answer": "is too difficult for me",
+  "tts": "This question is too difficult for me.",
+  "explanation": "too ＋ 形容詞で「〜すぎる」。for me＝私には。",
+  "point": "too 〜 for 人"
+ },
+ {
+  "id": "ek4-reo-041",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞（過去）",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "昨夜は何時に寝ましたか。",
+  "prefix": "What",
+  "tokens": [
+   "time",
+   "did",
+   "you",
+   "go",
+   "to bed"
+  ],
+  "suffix": "last night?",
+  "answer": "time did you go to bed",
+  "tts": "What time did you go to bed last night?",
+  "explanation": "What time did you 〜? で「何時に〜しましたか」。",
+  "point": "go to bed ＝ 寝る"
+ },
+ {
+  "id": "ek4-reo-042",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "動名詞",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "兄はサッカーをするのが得意です。",
+  "prefix": "My brother",
+  "tokens": [
+   "is",
+   "good",
+   "at",
+   "playing",
+   "soccer"
+  ],
+  "suffix": ".",
+  "answer": "is good at playing soccer",
+  "tts": "My brother is good at playing soccer.",
+  "explanation": "be good at 〜ing で「〜するのが得意」。",
+  "point": "be good at 〜ing"
+ },
+ {
+  "id": "ek4-reo-043",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "依頼",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "宿題を手伝ってくれませんか。",
+  "prefix": "Can",
+  "tokens": [
+   "you",
+   "help",
+   "me",
+   "with",
+   "my homework"
+  ],
+  "suffix": "?",
+  "answer": "you help me with my homework",
+  "tts": "Can you help me with my homework?",
+  "explanation": "help 人 with 〜 で「人の〜を手伝う」。",
+  "point": "Can you help me with 〜?"
+ },
+ {
+  "id": "ek4-reo-044",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "There were",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "公園にはたくさんの子どもがいました。",
+  "prefix": "There",
+  "tokens": [
+   "were",
+   "a lot of",
+   "children",
+   "in",
+   "the park"
+  ],
+  "suffix": ".",
+  "answer": "were a lot of children in the park",
+  "tts": "There were a lot of children in the park.",
+  "explanation": "過去で複数なので There were。",
+  "point": "There were ＋ 複数"
+ },
+ {
+  "id": "ek4-reo-045",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "前置詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "私は夏休みの間に北海道へ行きました。",
+  "prefix": "I",
+  "tokens": [
+   "went",
+   "to",
+   "Hokkaido",
+   "during",
+   "summer vacation"
+  ],
+  "suffix": ".",
+  "answer": "went to Hokkaido during summer vacation",
+  "tts": "I went to Hokkaido during summer vacation.",
+  "explanation": "during 〜 で「〜の間に」。",
+  "point": "during ＝ 〜の間に"
+ },
+ {
+  "id": "ek4-reo-046",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "パーティー用のこのケーキはだれが作ったのですか。",
+  "prefix": "Who",
+  "tokens": [
+   "made",
+   "this",
+   "cake",
+   "for",
+   "the party"
+  ],
+  "suffix": "?",
+  "answer": "made this cake for the party",
+  "tts": "Who made this cake for the party?",
+  "explanation": "Who が主語のときは、すぐ動詞が続きます。",
+  "point": "Who ＋ 動詞 〜?"
+ },
+ {
+  "id": "ek4-reo-047",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "頻度",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "父は毎朝、仕事の前にコーヒーを飲みます。",
+  "prefix": "My father",
+  "tokens": [
+   "drinks",
+   "coffee",
+   "every",
+   "morning",
+   "before"
+  ],
+  "suffix": "work.",
+  "answer": "drinks coffee every morning before",
+  "tts": "My father drinks coffee every morning before work.",
+  "explanation": "「何を」→「いつ」→「何の前に」の順。",
+  "point": "every morning ＝ 毎朝"
+ },
+ {
+  "id": "ek4-reo-048",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "依頼",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "私のためにドアを閉めてくれませんか。",
+  "prefix": "Will",
+  "tokens": [
+   "you",
+   "close",
+   "the",
+   "door",
+   "for"
+  ],
+  "suffix": "me?",
+  "answer": "you close the door for",
+  "tts": "Will you close the door for me?",
+  "explanation": "Will you 〜? で「〜してくれませんか」。",
+  "point": "Will you 〜?"
+ },
+ {
+  "id": "ek4-reo-049",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "比較",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "あなたはどの季節がいちばん好きですか。",
+  "prefix": "Which",
+  "tokens": [
+   "season",
+   "do",
+   "you",
+   "like",
+   "the best"
+  ],
+  "suffix": "?",
+  "answer": "season do you like the best",
+  "tts": "Which season do you like the best?",
+  "explanation": "Which ＋ 名詞で「どの〜」。the best＝いちばん。",
+  "point": "like 〜 the best"
+ },
+ {
+  "id": "ek4-reo-050",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "否定",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "私の家は駅から遠くありません。",
+  "prefix": "My house",
+  "tokens": [
+   "is",
+   "not",
+   "far",
+   "from",
+   "the station"
+  ],
+  "suffix": ".",
+  "answer": "is not far from the station",
+  "tts": "My house is not far from the station.",
+  "explanation": "far from 〜 で「〜から遠い」。",
+  "point": "far from 〜 ＝ 〜から遠い"
+ },
+ {
+  "id": "ek4-reo-051",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "不定詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "何か飲み物はいかがですか。",
+  "prefix": "Would",
+  "tokens": [
+   "you",
+   "like",
+   "something",
+   "to",
+   "drink"
+  ],
+  "suffix": "?",
+  "answer": "you like something to drink",
+  "tts": "Would you like something to drink?",
+  "explanation": "something to drink で「何か飲むもの」。",
+  "point": "something to drink"
+ },
+ {
+  "id": "ek4-reo-052",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "過去形",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "私はきのうの夕方、宿題を終えました。",
+  "prefix": "I",
+  "tokens": [
+   "finished",
+   "my",
+   "homework",
+   "yesterday",
+   "evening"
+  ],
+  "suffix": ".",
+  "answer": "finished my homework yesterday evening",
+  "tts": "I finished my homework yesterday evening.",
+  "explanation": "yesterday evening で「きのうの夕方」。",
+  "point": "yesterday evening ＝ きのうの夕方"
+ },
+ {
+  "id": "ek4-reo-053",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "動詞＋人＋もの",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "おじは旅行の写真を見せてくれました。",
+  "prefix": "My uncle",
+  "tokens": [
+   "showed",
+   "me",
+   "some",
+   "pictures",
+   "of"
+  ],
+  "suffix": "his trip.",
+  "answer": "showed me some pictures of",
+  "tts": "My uncle showed me some pictures of his trip.",
+  "explanation": "show 人 もの で「人にものを見せる」。",
+  "point": "show 人 もの"
+ },
+ {
+  "id": "ek4-reo-054",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "There is",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "この町には有名なお寺があります。",
+  "prefix": "There",
+  "tokens": [
+   "is",
+   "a",
+   "famous",
+   "temple",
+   "in"
+  ],
+  "suffix": "this town.",
+  "answer": "is a famous temple in",
+  "tts": "There is a famous temple in this town.",
+  "explanation": "There is ＋ 1つのもの ＋ 場所。",
+  "point": "There is 〜 in ＋ 場所"
+ },
+ {
+  "id": "ek4-reo-055",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "have to",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "私たちはおたがいに助け合わなければなりません。",
+  "prefix": "We",
+  "tokens": [
+   "have",
+   "to",
+   "help",
+   "each",
+   "other"
+  ],
+  "suffix": ".",
+  "answer": "have to help each other",
+  "tts": "We have to help each other.",
+  "explanation": "have to ＋ 動詞の原形。each other＝おたがい。",
+  "point": "have to ＝ 〜しなければならない"
+ },
+ {
+  "id": "ek4-reo-056",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "私は毎日、犬の世話をします。",
+  "prefix": "I",
+  "tokens": [
+   "take",
+   "care",
+   "of",
+   "my dog",
+   "every"
+  ],
+  "suffix": "day.",
+  "answer": "take care of my dog every",
+  "tts": "I take care of my dog every day.",
+  "explanation": "take care of 〜 で「〜の世話をする」。",
+  "point": "take care of 〜"
+ },
+ {
+  "id": "ek4-reo-057",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "許可",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "この部屋で写真をとってもいいですか。",
+  "prefix": "Can",
+  "tokens": [
+   "I",
+   "take",
+   "pictures",
+   "in",
+   "this room"
+  ],
+  "suffix": "?",
+  "answer": "I take pictures in this room",
+  "tts": "Can I take pictures in this room?",
+  "explanation": "Can I 〜? で「〜してもいいですか」。",
+  "point": "take pictures ＝ 写真をとる"
+ },
+ {
+  "id": "ek4-reo-058",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "接続詞 if",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "明日晴れたら、ピクニックに行こう。",
+  "prefix": "Let's",
+  "tokens": [
+   "go",
+   "on",
+   "a picnic",
+   "if",
+   "it's sunny"
+  ],
+  "suffix": "tomorrow.",
+  "answer": "go on a picnic if it's sunny",
+  "tts": "Let's go on a picnic if it's sunny tomorrow.",
+  "explanation": "if ＋ 主語 ＋ 動詞で「もし〜なら」。",
+  "point": "go on a picnic ＝ ピクニックに行く"
+ },
+ {
+  "id": "ek4-reo-059",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "過去進行形",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "その時、私は友だちと電話で話していました。",
+  "prefix": "I",
+  "tokens": [
+   "was",
+   "talking",
+   "with",
+   "my friend",
+   "on"
+  ],
+  "suffix": "the phone at that time.",
+  "answer": "was talking with my friend on",
+  "tts": "I was talking with my friend on the phone at that time.",
+  "explanation": "was talking で「話していた」。on the phone＝電話で。",
+  "point": "on the phone ＝ 電話で"
+ },
+ {
+  "id": "ek4-reo-060",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "許可",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "このいすにすわってもいいですか。",
+  "prefix": "May",
+  "tokens": [
+   "I",
+   "sit",
+   "on",
+   "this",
+   "chair"
+  ],
+  "suffix": "?",
+  "answer": "I sit on this chair",
+  "tts": "May I sit on this chair?",
+  "explanation": "sit on 〜 で「〜にすわる」。",
+  "point": "May I sit 〜?"
+ },
+ {
+  "id": "ek4-reo-061",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "不定詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "私の夢は世界中を旅行することです。",
+  "prefix": "My dream",
+  "tokens": [
+   "is",
+   "to",
+   "travel",
+   "around",
+   "the world"
+  ],
+  "suffix": ".",
+  "answer": "is to travel around the world",
+  "tts": "My dream is to travel around the world.",
+  "explanation": "to ＋ 動詞の原形で「〜すること」。",
+  "point": "My dream is to 〜"
+ },
+ {
+  "id": "ek4-reo-062",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "不定詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "何か食べるものを持っていますか。",
+  "prefix": "Do",
+  "tokens": [
+   "you",
+   "have",
+   "anything",
+   "to",
+   "eat"
+  ],
+  "suffix": "?",
+  "answer": "you have anything to eat",
+  "tts": "Do you have anything to eat?",
+  "explanation": "anything to eat で「何か食べるもの」（疑問文では anything）。",
+  "point": "anything to eat"
+ },
+ {
+  "id": "ek4-reo-063",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "比較",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "彼女はお兄さんより速く泳げます。",
+  "prefix": "She",
+  "tokens": [
+   "can",
+   "swim",
+   "faster",
+   "than",
+   "her brother"
+  ],
+  "suffix": ".",
+  "answer": "can swim faster than her brother",
+  "tts": "She can swim faster than her brother.",
+  "explanation": "faster than 〜 で「〜より速く」。",
+  "point": "比較級 ＋ than"
+ },
+ {
+  "id": "ek4-reo-064",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "今朝はどうして学校におくれたのですか。",
+  "prefix": "Why",
+  "tokens": [
+   "were",
+   "you",
+   "late",
+   "for",
+   "school"
+  ],
+  "suffix": "this morning?",
+  "answer": "were you late for school",
+  "tts": "Why were you late for school this morning?",
+  "explanation": "be late for 〜 で「〜におくれる」。",
+  "point": "Why were you late?"
+ },
+ {
+  "id": "ek4-reo-065",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "数量",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "私は昼食にピザを2切れ食べました。",
+  "prefix": "I",
+  "tokens": [
+   "ate",
+   "two",
+   "pieces",
+   "of",
+   "pizza"
+  ],
+  "suffix": "for lunch.",
+  "answer": "ate two pieces of pizza",
+  "tts": "I ate two pieces of pizza for lunch.",
+  "explanation": "two pieces of 〜 で「2切れの〜」。",
+  "point": "a piece of / two pieces of"
+ },
+ {
+  "id": "ek4-reo-066",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "動名詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "妹は動物の世話をするのが好きです。",
+  "prefix": "My sister",
+  "tokens": [
+   "likes",
+   "taking",
+   "care",
+   "of",
+   "animals"
+  ],
+  "suffix": ".",
+  "answer": "likes taking care of animals",
+  "tts": "My sister likes taking care of animals.",
+  "explanation": "like 〜ing で「〜するのが好き」。",
+  "point": "take care of 〜"
+ },
+ {
+  "id": "ek4-reo-067",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "熟語",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "電車は時間どおりに駅に着きました。",
+  "prefix": "The train",
+  "tokens": [
+   "arrived",
+   "at",
+   "the station",
+   "on",
+   "time"
+  ],
+  "suffix": ".",
+  "answer": "arrived at the station on time",
+  "tts": "The train arrived at the station on time.",
+  "explanation": "on time で「時間どおりに」。",
+  "point": "on time ＝ 時間どおりに"
+ },
+ {
+  "id": "ek4-reo-068",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "あなたの新しいかさは何色ですか。",
+  "prefix": "What",
+  "tokens": [
+   "color",
+   "is",
+   "your",
+   "new",
+   "umbrella"
+  ],
+  "suffix": "?",
+  "answer": "color is your new umbrella",
+  "tts": "What color is your new umbrella?",
+  "explanation": "What color ＋ 疑問文で「何色ですか」。",
+  "point": "What color is 〜?"
+ },
+ {
+  "id": "ek4-reo-069",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "日曜日はふだん何時に起きますか。",
+  "prefix": "What",
+  "tokens": [
+   "time",
+   "do",
+   "you",
+   "usually",
+   "get up"
+  ],
+  "suffix": "on Sundays?",
+  "answer": "time do you usually get up",
+  "tts": "What time do you usually get up on Sundays?",
+  "explanation": "usually（ふだん）は一般動詞の前。",
+  "point": "usually ＋ 動詞"
+ },
+ {
+  "id": "ek4-reo-070",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "依頼",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "もう少しゆっくり話してくれますか。",
+  "prefix": "Can",
+  "tokens": [
+   "you",
+   "speak",
+   "a little",
+   "more",
+   "slowly"
+  ],
+  "suffix": "?",
+  "answer": "you speak a little more slowly",
+  "tts": "Can you speak a little more slowly?",
+  "explanation": "more slowly で「もっとゆっくり」。",
+  "point": "a little more slowly"
+ },
+ {
+  "id": "ek4-reo-071",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "私たちは浜辺で楽しい時間を過ごしました。",
+  "prefix": "We",
+  "tokens": [
+   "had",
+   "a",
+   "good",
+   "time",
+   "at"
+  ],
+  "suffix": "the beach.",
+  "answer": "had a good time at",
+  "tts": "We had a good time at the beach.",
+  "explanation": "have a good time で「楽しい時間を過ごす」。",
+  "point": "have a good time"
+ },
+ {
+  "id": "ek4-reo-072",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "その店は10時から6時まで開いています。",
+  "prefix": "The shop",
+  "tokens": [
+   "is",
+   "open",
+   "from",
+   "ten",
+   "to"
+  ],
+  "suffix": "six.",
+  "answer": "is open from ten to",
+  "tts": "The shop is open from ten to six.",
+  "explanation": "from A to B で「AからBまで」。",
+  "point": "from A to B"
+ },
+ {
+  "id": "ek4-reo-073",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "接続詞 after",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "宿題を終えたあと、テレビを見ました。",
+  "prefix": "I",
+  "tokens": [
+   "watched",
+   "TV",
+   "after",
+   "I",
+   "finished"
+  ],
+  "suffix": "my homework.",
+  "answer": "watched TV after I finished",
+  "tts": "I watched TV after I finished my homework.",
+  "explanation": "after ＋ 主語 ＋ 動詞で「〜したあとで」。",
+  "point": "after ＝ 〜したあとで"
+ },
+ {
+  "id": "ek4-reo-074",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "あなたの学校には何人の生徒がいますか。",
+  "prefix": "How",
+  "tokens": [
+   "many",
+   "students",
+   "are",
+   "there",
+   "in"
+  ],
+  "suffix": "your school?",
+  "answer": "many students are there in",
+  "tts": "How many students are there in your school?",
+  "explanation": "How many 〜 are there? で「〜はいくつありますか」。",
+  "point": "How many 〜 are there?"
+ },
+ {
+  "id": "ek4-reo-075",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "現在進行形",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "兄は大学で歴史を勉強しています。",
+  "prefix": "My brother",
+  "tokens": [
+   "is",
+   "studying",
+   "history",
+   "at",
+   "college"
+  ],
+  "suffix": ".",
+  "answer": "is studying history at college",
+  "tts": "My brother is studying history at college.",
+  "explanation": "is studying で「勉強している」。",
+  "point": "at college ＝ 大学で"
+ },
+ {
+  "id": "ek4-reo-076",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "過去進行形",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "彼は自分の部屋で本を読んでいました。",
+  "prefix": "He",
+  "tokens": [
+   "was",
+   "reading",
+   "a",
+   "book",
+   "in"
+  ],
+  "suffix": "his room.",
+  "answer": "was reading a book in",
+  "tts": "He was reading a book in his room.",
+  "explanation": "was reading で「読んでいた」。",
+  "point": "was ＋ 〜ing"
+ },
+ {
+  "id": "ek4-reo-077",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "不定詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "このコンピューターの使い方を教えてください。",
+  "prefix": "Please",
+  "tokens": [
+   "tell",
+   "me",
+   "how",
+   "to",
+   "use"
+  ],
+  "suffix": "this computer.",
+  "answer": "tell me how to use",
+  "tts": "Please tell me how to use this computer.",
+  "explanation": "how to 〜 で「〜のしかた」。",
+  "point": "how to ＋ 動詞の原形"
+ },
+ {
+  "id": "ek4-reo-078",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "have to",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "私は夕食の前に宿題をしなければなりません。",
+  "prefix": "I",
+  "tokens": [
+   "have",
+   "to",
+   "do",
+   "my homework",
+   "before"
+  ],
+  "suffix": "dinner.",
+  "answer": "have to do my homework before",
+  "tts": "I have to do my homework before dinner.",
+  "explanation": "have to ＋ 動詞の原形。",
+  "point": "have to ＝ 〜しなければならない"
+ },
+ {
+  "id": "ek4-reo-079",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "接続詞 because",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "雪がたくさん降ったので、学校は休みでした。",
+  "prefix": "School",
+  "tokens": [
+   "was",
+   "closed",
+   "because",
+   "it",
+   "snowed"
+  ],
+  "suffix": "a lot.",
+  "answer": "was closed because it snowed",
+  "tts": "School was closed because it snowed a lot.",
+  "explanation": "because のあとに理由（主語＋動詞）。",
+  "point": "because ＋ 主語 ＋ 動詞"
+ },
+ {
+  "id": "ek4-reo-080",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "あそこにいるあの背の高い男の子はだれですか。",
+  "prefix": "Who",
+  "tokens": [
+   "is",
+   "that",
+   "tall",
+   "boy",
+   "over"
+  ],
+  "suffix": "there?",
+  "answer": "is that tall boy over",
+  "tts": "Who is that tall boy over there?",
+  "explanation": "over there で「あそこに」。",
+  "point": "over there ＝ あそこに"
+ },
+ {
+  "id": "ek4-reo-081",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "比較",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "今日はきのうより暖かいです。",
+  "prefix": "It's",
+  "tokens": [
+   "warmer",
+   "today",
+   "than",
+   "it",
+   "was"
+  ],
+  "suffix": "yesterday.",
+  "answer": "warmer today than it was",
+  "tts": "It's warmer today than it was yesterday.",
+  "explanation": "warmer than 〜 で「〜より暖かい」。",
+  "point": "比較級 ＋ than"
+ },
+ {
+  "id": "ek4-reo-082",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "比較",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "私はクラスでいちばん早く学校に来ました。",
+  "prefix": "I",
+  "tokens": [
+   "came",
+   "to",
+   "school",
+   "the",
+   "earliest"
+  ],
+  "suffix": "in my class.",
+  "answer": "came to school the earliest",
+  "tts": "I came to school the earliest in my class.",
+  "explanation": "the earliest で「いちばん早く」。",
+  "point": "early - earlier - earliest"
+ },
+ {
+  "id": "ek4-reo-083",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞（過去）",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "あなたはどこでそのぼうしを買いましたか。",
+  "prefix": "Where",
+  "tokens": [
+   "did",
+   "you",
+   "buy",
+   "that",
+   "cap"
+  ],
+  "suffix": "?",
+  "answer": "did you buy that cap",
+  "tts": "Where did you buy that cap?",
+  "explanation": "過去の疑問文は did ＋ 主語 ＋ 動詞の原形。",
+  "point": "Where did you 〜?"
+ },
+ {
+  "id": "ek4-reo-084",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "動詞＋もの＋for人",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "父は私たちみんなのために朝食を作ってくれました。",
+  "prefix": "My father",
+  "tokens": [
+   "made",
+   "breakfast",
+   "for",
+   "all",
+   "of us"
+  ],
+  "suffix": ".",
+  "answer": "made breakfast for all of us",
+  "tts": "My father made breakfast for all of us.",
+  "explanation": "make もの for 人 で「人のためにものを作る」。",
+  "point": "make 〜 for 人"
+ },
+ {
+  "id": "ek4-reo-085",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "主語が2人",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "ケンと私は同じクラスです。",
+  "prefix": "Ken",
+  "tokens": [
+   "and",
+   "I",
+   "are",
+   "in",
+   "the same class"
+  ],
+  "suffix": ".",
+  "answer": "and I are in the same class",
+  "tts": "Ken and I are in the same class.",
+  "explanation": "Ken and I は2人なので are。",
+  "point": "the same ＝ 同じ"
+ },
+ {
+  "id": "ek4-reo-086",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "熟語",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "祖父は毎朝、公園を散歩します。",
+  "prefix": "My grandfather",
+  "tokens": [
+   "takes",
+   "a",
+   "walk",
+   "in",
+   "the park"
+  ],
+  "suffix": "every morning.",
+  "answer": "takes a walk in the park",
+  "tts": "My grandfather takes a walk in the park every morning.",
+  "explanation": "take a walk で「散歩する」。",
+  "point": "take a walk ＝ 散歩する"
+ },
+ {
+  "id": "ek4-reo-087",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "接続詞 because",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "彼女はかぜをひいていたので家にいました。",
+  "prefix": "She",
+  "tokens": [
+   "stayed",
+   "home",
+   "because",
+   "she",
+   "had"
+  ],
+  "suffix": "a cold.",
+  "answer": "stayed home because she had",
+  "tts": "She stayed home because she had a cold.",
+  "explanation": "have a cold で「かぜをひいている」。",
+  "point": "have a cold"
+ },
+ {
+  "id": "ek4-reo-088",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "形容詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "この歌は日本の若い人たちの間で人気があります。",
+  "prefix": "This song",
+  "tokens": [
+   "is",
+   "popular",
+   "among",
+   "young",
+   "people"
+  ],
+  "suffix": "in Japan.",
+  "answer": "is popular among young people",
+  "tts": "This song is popular among young people in Japan.",
+  "explanation": "among 〜 で「〜の間で」。",
+  "point": "be popular among 〜"
+ },
+ {
+  "id": "ek4-reo-089",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "未来（進行形）",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "私たちは来月、新しい家に引っこします。",
+  "prefix": "We",
+  "tokens": [
+   "are",
+   "moving",
+   "to",
+   "a new house",
+   "next"
+  ],
+  "suffix": "month.",
+  "answer": "are moving to a new house next",
+  "tts": "We are moving to a new house next month.",
+  "explanation": "be ＋ 〜ing で近い未来の予定も表せます。",
+  "point": "be moving ＝ 引っこす予定"
+ },
+ {
+  "id": "ek4-reo-090",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "今夜、その映画は何時に始まりますか。",
+  "prefix": "What",
+  "tokens": [
+   "time",
+   "does",
+   "the movie",
+   "start",
+   "tonight"
+  ],
+  "suffix": "?",
+  "answer": "time does the movie start tonight",
+  "tts": "What time does the movie start tonight?",
+  "explanation": "What time does 〜 start? で「何時に始まりますか」。",
+  "point": "What time does 〜?"
+ },
+ {
+  "id": "ek4-reo-091",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "依頼",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "もう一度言ってくれますか。",
+  "prefix": "Can",
+  "tokens": [
+   "you",
+   "say",
+   "it",
+   "one",
+   "more time"
+  ],
+  "suffix": "?",
+  "answer": "you say it one more time",
+  "tts": "Can you say it one more time?",
+  "explanation": "one more time で「もう一度」。",
+  "point": "one more time ＝ もう一度"
+ },
+ {
+  "id": "ek4-reo-092",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "数量",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "冷たい水を1杯もらえますか。",
+  "prefix": "Can",
+  "tokens": [
+   "I",
+   "have",
+   "a",
+   "glass",
+   "of"
+  ],
+  "suffix": "cold water?",
+  "answer": "I have a glass of",
+  "tts": "Can I have a glass of cold water?",
+  "explanation": "a glass of 〜 で「コップ1杯の〜」。",
+  "point": "Can I have 〜?"
+ },
+ {
+  "id": "ek4-reo-093",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "前置詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "日本では学年は4月に始まります。",
+  "prefix": "In Japan,",
+  "tokens": [
+   "the",
+   "school year",
+   "starts",
+   "in",
+   "April"
+  ],
+  "suffix": ".",
+  "answer": "the school year starts in April",
+  "tts": "In Japan, the school year starts in April.",
+  "explanation": "in ＋ 月。",
+  "point": "in April ＝ 4月に"
+ },
+ {
+  "id": "ek4-reo-094",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "熟語",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "姉は母と買い物に行きました。",
+  "prefix": "My sister",
+  "tokens": [
+   "went",
+   "shopping",
+   "with",
+   "our",
+   "mother"
+  ],
+  "suffix": ".",
+  "answer": "went shopping with our mother",
+  "tts": "My sister went shopping with our mother.",
+  "explanation": "go shopping の過去は went shopping。",
+  "point": "go shopping ＝ 買い物に行く"
+ },
+ {
+  "id": "ek4-reo-095",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "あなたのいちばん好きな食べ物の種類は何ですか。",
+  "prefix": "What",
+  "tokens": [
+   "is",
+   "your",
+   "favorite",
+   "kind",
+   "of"
+  ],
+  "suffix": "food?",
+  "answer": "is your favorite kind of",
+  "tts": "What is your favorite kind of food?",
+  "explanation": "kind of 〜 で「〜の種類」。",
+  "point": "What kind of 〜?"
+ },
+ {
+  "id": "ek4-reo-096",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "疑問詞",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "そのレストランへはどうやって行けますか。",
+  "prefix": "How",
+  "tokens": [
+   "can",
+   "I",
+   "get",
+   "to",
+   "the restaurant"
+  ],
+  "suffix": "?",
+  "answer": "can I get to the restaurant",
+  "tts": "How can I get to the restaurant?",
+  "explanation": "get to 〜 で「〜に着く」。",
+  "point": "How can I get to 〜?"
+ },
+ {
+  "id": "ek4-reo-097",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "接続詞 because",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "今日は寒いので、家の中にいよう。",
+  "prefix": "Let's",
+  "tokens": [
+   "stay",
+   "inside",
+   "because",
+   "it's",
+   "cold"
+  ],
+  "suffix": "today.",
+  "answer": "stay inside because it's cold",
+  "tts": "Let's stay inside because it's cold today.",
+  "explanation": "because のあとに理由（主語＋動詞）。",
+  "point": "stay inside ＝ 家の中にいる"
+ },
+ {
+  "id": "ek4-reo-098",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "助動詞 can",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "私はあの歌の名前が思い出せません。",
+  "prefix": "I",
+  "tokens": [
+   "can't",
+   "remember",
+   "the",
+   "name",
+   "of"
+  ],
+  "suffix": "that song.",
+  "answer": "can't remember the name of",
+  "tts": "I can't remember the name of that song.",
+  "explanation": "can't ＋ 動詞の原形で「〜できない」。",
+  "point": "the name of 〜 ＝ 〜の名前"
+ },
+ {
+  "id": "ek4-reo-099",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "過去形",
+  "diff": "基本",
+  "fmt": "reorder",
+  "ja": "ベッドの下でへんな音が聞こえました。",
+  "prefix": "I",
+  "tokens": [
+   "heard",
+   "a",
+   "strange",
+   "sound",
+   "under"
+  ],
+  "suffix": "the bed.",
+  "answer": "heard a strange sound under",
+  "tts": "I heard a strange sound under the bed.",
+  "explanation": "heard は hear（聞こえる）の過去形。",
+  "point": "hear - heard"
+ },
+ {
+  "id": "ek4-reo-100",
+  "grade": "4",
+  "cat": "reorder",
+  "topic": "申し出",
+  "diff": "標準",
+  "fmt": "reorder",
+  "ja": "あなたのかばんを運びましょうか。",
+  "prefix": "Shall",
+  "tokens": [
+   "I",
+   "carry",
+   "your",
+   "bag",
+   "for"
+  ],
+  "suffix": "you?",
+  "answer": "I carry your bag for",
+  "tts": "Shall I carry your bag for you?",
+  "explanation": "Shall I 〜? で「（私が）〜しましょうか」。",
+  "point": "Shall I 〜?"
+ },
+ {
+  "id": "ek4-dlg-031",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "場所",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Where's my pencil case?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "It's on your desk.",
+   "It's blue.",
+   "Yes, it is.",
+   "I'm fine."
+  ],
+  "answer": "It's on your desk.",
+  "tts": "Where's my pencil case? It's on your desk.",
+  "explanation": "Where（どこ）には場所で答えます。",
+  "point": "Where 〜? ― It's on / in / under 〜."
+ },
+ {
+  "id": "ek4-dlg-032",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "過去の出来事",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "What did you do last weekend?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "I went fishing with my dad.",
+   "I'll go to the park.",
+   "It's Sunday.",
+   "Yes, I did."
+  ],
+  "answer": "I went fishing with my dad.",
+  "tts": "What did you do last weekend? I went fishing with my dad.",
+  "explanation": "last weekend（先週末）にしたことを過去形で答えます。",
+  "point": "What did you do? ― I 〜ed."
+ },
+ {
+  "id": "ek4-dlg-033",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "かかる時間",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "How long does it take to the station?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "About ten minutes.",
+   "At ten.",
+   "By bus.",
+   "Ten dollars."
+  ],
+  "answer": "About ten minutes.",
+  "tts": "How long does it take to the station? About ten minutes.",
+  "explanation": "How long は「どのくらいの時間」。",
+  "point": "How long does it take? ― About 〜 minutes."
+ },
+ {
+  "id": "ek4-dlg-034",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "許可",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Can I use your phone?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Sure. Here you are.",
+   "No, it isn't.",
+   "I'm sorry to hear that.",
+   "You're welcome."
+  ],
+  "answer": "Sure. Here you are.",
+  "tts": "Can I use your phone? Sure. Here you are.",
+  "explanation": "Can I 〜? に「いいよ、はいどうぞ」。",
+  "point": "Sure. / Of course."
+ },
+ {
+  "id": "ek4-dlg-035",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "はげまし",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "I have a math test tomorrow."
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Good luck!",
+   "Nice to meet you.",
+   "You're welcome.",
+   "Here you are."
+  ],
+  "answer": "Good luck!",
+  "tts": "I have a math test tomorrow. Good luck!",
+  "explanation": "テストの前の人には Good luck!（がんばってね）。",
+  "point": "Good luck! ＝ がんばって"
+ },
+ {
+  "id": "ek4-dlg-036",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "好み",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "What's your favorite subject?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Science.",
+   "Tomorrow.",
+   "On Monday.",
+   "Twice a week."
+  ],
+  "answer": "Science.",
+  "tts": "What's your favorite subject? Science.",
+  "explanation": "subject（教科）を答えます。",
+  "point": "What's your favorite 〜?"
+ },
+ {
+  "id": "ek4-dlg-037",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "Yes / No",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Is this your bike, Ken?"
+   ],
+   [
+    "B",
+    "(    ) It's my brother's."
+   ]
+  ],
+  "choices": [
+   "No, it isn't.",
+   "Yes, it is.",
+   "No, I don't.",
+   "Yes, I can."
+  ],
+  "answer": "No, it isn't.",
+  "tts": "Is this your bike, Ken? No, it isn't. It's my brother's.",
+  "explanation": "あとに「兄のだよ」とあるので No。Is 〜? には is で答えます。",
+  "point": "Is this 〜? ― Yes, it is. / No, it isn't."
+ },
+ {
+  "id": "ek4-dlg-038",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "人数",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "How many people are in your family?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "There are five.",
+   "I'm ten.",
+   "At home.",
+   "Every day."
+  ],
+  "answer": "There are five.",
+  "tts": "How many people are in your family? There are five.",
+  "explanation": "How many people（何人）なので人数を答えます。",
+  "point": "How many 〜? ― 数で答える"
+ },
+ {
+  "id": "ek4-dlg-039",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "人をたずねる",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Who is that girl by the door?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "She's my cousin.",
+   "She's fine.",
+   "It's mine.",
+   "At three."
+  ],
+  "answer": "She's my cousin.",
+  "tts": "Who is that girl by the door? She's my cousin.",
+  "explanation": "Who（だれ）には、その人がだれかを答えます。",
+  "point": "Who is 〜? ― She's my 〜."
+ },
+ {
+  "id": "ek4-dlg-040",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "さそい",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Let's have lunch in the park."
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "That's a good idea.",
+   "You're welcome.",
+   "Nice to meet you.",
+   "It's 500 yen."
+  ],
+  "answer": "That's a good idea.",
+  "tts": "Let's have lunch in the park. That's a good idea.",
+  "explanation": "Let's 〜. に賛成するときは That's a good idea.",
+  "point": "That's a good idea. ＝ いい考えだね"
+ },
+ {
+  "id": "ek4-dlg-041",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "あいさつ",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Mom, I'm home."
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Welcome back. How was school?",
+   "See you tomorrow.",
+   "Nice to meet you.",
+   "Here you are."
+  ],
+  "answer": "Welcome back. How was school?",
+  "tts": "Mom, I'm home. Welcome back. How was school?",
+  "explanation": "「ただいま」には Welcome back.（おかえり）。",
+  "point": "I'm home. ― Welcome back."
+ },
+ {
+  "id": "ek4-dlg-042",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "道案内",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Excuse me. Where is the library?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Go straight and turn left.",
+   "It's nine o'clock.",
+   "I'm a student.",
+   "I like books."
+  ],
+  "answer": "Go straight and turn left.",
+  "tts": "Excuse me. Where is the library? Go straight and turn left.",
+  "explanation": "場所をきかれたら道順を答えます。",
+  "point": "Go straight. / Turn left. / Turn right."
+ },
+ {
+  "id": "ek4-dlg-043",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "Yes / No",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Did you finish your homework?"
+   ],
+   [
+    "B",
+    "(    ) I'll do it after dinner."
+   ]
+  ],
+  "choices": [
+   "Not yet.",
+   "Yes, I did.",
+   "That's right.",
+   "Here you are."
+  ],
+  "answer": "Not yet.",
+  "tts": "Did you finish your homework? Not yet. I'll do it after dinner.",
+  "explanation": "あとに「夕食後にやる」とあるので「まだ」。",
+  "point": "Not yet. ＝ まだです"
+ },
+ {
+  "id": "ek4-dlg-044",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "どれ",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Which bus goes to the zoo?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Bus No. 5.",
+   "At the zoo.",
+   "Every day.",
+   "With my family."
+  ],
+  "answer": "Bus No. 5.",
+  "tts": "Which bus goes to the zoo? Bus No. 5.",
+  "explanation": "Which bus（どのバス）なので、バスの番号で答えます。",
+  "point": "Which 〜? ― どれかを答える"
+ },
+ {
+  "id": "ek4-dlg-045",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "感想",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "How was the weather in Okinawa?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "It was sunny and hot.",
+   "I went by plane.",
+   "For three days.",
+   "With my family."
+  ],
+  "answer": "It was sunny and hot.",
+  "tts": "How was the weather in Okinawa? It was sunny and hot.",
+  "explanation": "How was the weather? は天気をたずねています。",
+  "point": "How was 〜? ― It was 〜."
+ },
+ {
+  "id": "ek4-dlg-046",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "持ち主",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Whose birthday is it today?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "It's my sister's.",
+   "It's May 3rd.",
+   "She's ten.",
+   "It's a cake."
+  ],
+  "answer": "It's my sister's.",
+  "tts": "Whose birthday is it today? It's my sister's.",
+  "explanation": "Whose birthday（だれの誕生日）なので「〜の」で答えます。",
+  "point": "Whose 〜? ― It's my 〜's."
+ },
+ {
+  "id": "ek4-dlg-047",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "すすめる",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Would you like something to drink?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Yes, orange juice, please.",
+   "Yes, I do.",
+   "No, I'm not.",
+   "I'm a student."
+  ],
+  "answer": "Yes, orange juice, please.",
+  "tts": "Would you like something to drink? Yes, orange juice, please.",
+  "explanation": "Would you like 〜? には Yes, 〜, please. / No, thank you.",
+  "point": "Would you like 〜? ― Yes, please."
+ },
+ {
+  "id": "ek4-dlg-048",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "あやまる",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "I'm sorry I'm late."
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "That's OK.",
+   "You're welcome.",
+   "Good luck.",
+   "Nice to meet you."
+  ],
+  "answer": "That's OK.",
+  "tts": "I'm sorry I'm late. That's OK.",
+  "explanation": "あやまられたら That's OK.（いいよ）。",
+  "point": "I'm sorry. ― That's OK."
+ },
+ {
+  "id": "ek4-dlg-049",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "時刻",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "What time is it now?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "It's four thirty.",
+   "It's Tuesday.",
+   "It's sunny.",
+   "It's my watch."
+  ],
+  "answer": "It's four thirty.",
+  "tts": "What time is it now? It's four thirty.",
+  "explanation": "時刻をたずねているので「〜時」で答えます。",
+  "point": "What time is it? ― It's 〜."
+ },
+ {
+  "id": "ek4-dlg-050",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "さそい",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Do you want to play tennis with me?"
+   ],
+   [
+    "B",
+    "(    ) Let's go."
+   ]
+  ],
+  "choices": [
+   "Sure.",
+   "No, thank you.",
+   "I'm sorry.",
+   "That's too bad."
+  ],
+  "answer": "Sure.",
+  "tts": "Do you want to play tennis with me? Sure. Let's go.",
+  "explanation": "あとに Let's go. とあるので賛成の Sure.",
+  "point": "Sure. ＝ いいよ"
+ },
+ {
+  "id": "ek4-dlg-051",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "予定",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "What are you going to do this summer?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "I'm going to visit Canada.",
+   "I went to the sea.",
+   "I like summer.",
+   "It's hot."
+  ],
+  "answer": "I'm going to visit Canada.",
+  "tts": "What are you going to do this summer? I'm going to visit Canada.",
+  "explanation": "be going to の質問には、これからの予定で答えます。",
+  "point": "be going to ― 未来の予定"
+ },
+ {
+  "id": "ek4-dlg-052",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "手段",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "How did you get to school today?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "My father drove me.",
+   "At eight.",
+   "It was fun.",
+   "With my bag."
+  ],
+  "answer": "My father drove me.",
+  "tts": "How did you get to school today? My father drove me.",
+  "explanation": "How（どうやって）には手段を答えます。drove＝車で送った。",
+  "point": "How did you get to 〜?"
+ },
+ {
+  "id": "ek4-dlg-053",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "ほめられたとき",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "This cake is delicious!"
+   ],
+   [
+    "B",
+    "(    ) I made it myself."
+   ]
+  ],
+  "choices": [
+   "Thank you.",
+   "I'm sorry.",
+   "Good luck.",
+   "Here you are."
+  ],
+  "answer": "Thank you.",
+  "tts": "This cake is delicious! Thank you. I made it myself.",
+  "explanation": "ほめられたら Thank you.",
+  "point": "ほめられたら Thank you."
+ },
+ {
+  "id": "ek4-dlg-054",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "さそいをことわる",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Can you come to my party on Saturday?"
+   ],
+   [
+    "B",
+    "(    ) I have a piano lesson."
+   ]
+  ],
+  "choices": [
+   "Sorry, I can't.",
+   "Yes, I can.",
+   "That's great.",
+   "It's Saturday."
+  ],
+  "answer": "Sorry, I can't.",
+  "tts": "Can you come to my party on Saturday? Sorry, I can't. I have a piano lesson.",
+  "explanation": "あとに「ピアノのレッスンがある」とあるのでことわります。",
+  "point": "Sorry, I can't."
+ },
+ {
+  "id": "ek4-dlg-055",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "理由",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "What's wrong? You look sad."
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "I lost my favorite pen.",
+   "I'm happy.",
+   "It's a pen.",
+   "You're welcome."
+  ],
+  "answer": "I lost my favorite pen.",
+  "tts": "What's wrong? You look sad. I lost my favorite pen.",
+  "explanation": "悲しそうな理由を答えます。",
+  "point": "What's wrong? ― 困っていること"
+ },
+ {
+  "id": "ek4-dlg-056",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "場所",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Where did you buy that T-shirt?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "At the mall near the station.",
+   "Last Sunday.",
+   "It was 1,000 yen.",
+   "It's blue."
+  ],
+  "answer": "At the mall near the station.",
+  "tts": "Where did you buy that T-shirt? At the mall near the station.",
+  "explanation": "Where（どこで）なので場所を答えます。",
+  "point": "Where did you buy 〜?"
+ },
+ {
+  "id": "ek4-dlg-057",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "時",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "When will your father come home?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Around seven.",
+   "At the office.",
+   "By train.",
+   "He's a doctor."
+  ],
+  "answer": "Around seven.",
+  "tts": "When will your father come home? Around seven.",
+  "explanation": "When（いつ）には時を答えます。around＝〜ごろ。",
+  "point": "When 〜? ― 時で答える"
+ },
+ {
+  "id": "ek4-dlg-058",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "回数",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "How often do you practice the piano?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Every day.",
+   "For an hour.",
+   "At school.",
+   "Yes, I do."
+  ],
+  "answer": "Every day.",
+  "tts": "How often do you practice the piano? Every day.",
+  "explanation": "How often（どのくらいの頻度で）には回数で答えます。",
+  "point": "How often 〜? ― every day / twice a week"
+ },
+ {
+  "id": "ek4-dlg-059",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "申し出",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Shall I open the window?"
+   ],
+   [
+    "B",
+    "(    ) It's hot in here."
+   ]
+  ],
+  "choices": [
+   "Yes, please.",
+   "No, it isn't.",
+   "Yes, I am.",
+   "Here you are."
+  ],
+  "answer": "Yes, please.",
+  "tts": "Shall I open the window? Yes, please. It's hot in here.",
+  "explanation": "Shall I 〜?（〜しましょうか）には Yes, please.",
+  "point": "Shall I 〜? ― Yes, please. / No, thank you."
+ },
+ {
+  "id": "ek4-dlg-060",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "電話",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Hello, this is Mike. Is Ken there?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Sorry, he's out now.",
+   "Yes, I'm Mike.",
+   "Nice to meet you.",
+   "See you."
+  ],
+  "answer": "Sorry, he's out now.",
+  "tts": "Hello, this is Mike. Is Ken there? Sorry, he's out now.",
+  "explanation": "電話で「ケンはいますか」。いないときは he's out（出かけている）。",
+  "point": "Is 〜 there? ― Sorry, he's out."
+ },
+ {
+  "id": "ek4-dlg-061",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "順番",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Whose turn is it?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "It's yours.",
+   "It's at two.",
+   "It's a game.",
+   "It's fine."
+  ],
+  "answer": "It's yours.",
+  "tts": "Whose turn is it? It's yours.",
+  "explanation": "Whose turn（だれの番）には yours（あなたの番）。",
+  "point": "It's your turn. ＝ きみの番だよ"
+ },
+ {
+  "id": "ek4-dlg-062",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "買い物",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "How about this blue shirt?"
+   ],
+   [
+    "B",
+    "(    ) I'll take it."
+   ]
+  ],
+  "choices": [
+   "It looks nice.",
+   "It's mine.",
+   "I'm sorry.",
+   "It's raining."
+  ],
+  "answer": "It looks nice.",
+  "tts": "How about this blue shirt? It looks nice. I'll take it.",
+  "explanation": "あとに「これにします」とあるので気に入った返事。",
+  "point": "I'll take it. ＝ これにします"
+ },
+ {
+  "id": "ek4-dlg-063",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "出身",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Where are you from?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "I'm from Australia.",
+   "I'm ten.",
+   "I'm a student.",
+   "I'm fine."
+  ],
+  "answer": "I'm from Australia.",
+  "tts": "Where are you from? I'm from Australia.",
+  "explanation": "Where are you from? は出身をたずねます。",
+  "point": "I'm from 〜."
+ },
+ {
+  "id": "ek4-dlg-064",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "仕事",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "What does your mother do?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "She's a nurse.",
+   "She's tall.",
+   "She's fine.",
+   "She likes tea."
+  ],
+  "answer": "She's a nurse.",
+  "tts": "What does your mother do? She's a nurse.",
+  "explanation": "What does 〜 do? は仕事をたずねる表現。",
+  "point": "What does 〜 do? ― 職業"
+ },
+ {
+  "id": "ek4-dlg-065",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "Yes / No",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Do you have any brothers?"
+   ],
+   [
+    "B",
+    "(    ) His name is Tom."
+   ]
+  ],
+  "choices": [
+   "Yes, I have one.",
+   "No, I don't.",
+   "Yes, I am.",
+   "No, he isn't."
+  ],
+  "answer": "Yes, I have one.",
+  "tts": "Do you have any brothers? Yes, I have one. His name is Tom.",
+  "explanation": "あとに「名前はトム」とあるので Yes。",
+  "point": "Do you have 〜? ― Yes, I have one."
+ },
+ {
+  "id": "ek4-dlg-066",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "依頼",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Can you help me with my homework?"
+   ],
+   [
+    "B",
+    "(    ) What subject?"
+   ]
+  ],
+  "choices": [
+   "Of course.",
+   "No, I'm not.",
+   "That's too bad.",
+   "Thank you."
+  ],
+  "answer": "Of course.",
+  "tts": "Can you help me with my homework? Of course. What subject?",
+  "explanation": "あとに「何の教科？」とあるので引き受ける返事。",
+  "point": "Of course. ＝ もちろん"
+ },
+ {
+  "id": "ek4-dlg-067",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "年れい",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "How old is your dog?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "He's three years old.",
+   "He's big.",
+   "He's white.",
+   "He's my dog."
+  ],
+  "answer": "He's three years old.",
+  "tts": "How old is your dog? He's three years old.",
+  "explanation": "How old は年れいをたずねます。",
+  "point": "How old 〜? ― 〜 years old"
+ },
+ {
+  "id": "ek4-dlg-068",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "同意",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "I'm hungry."
+   ],
+   [
+    "B",
+    "(    ) Let's eat some cookies."
+   ]
+  ],
+  "choices": [
+   "Me, too.",
+   "Thank you.",
+   "You're welcome.",
+   "Good night."
+  ],
+  "answer": "Me, too.",
+  "tts": "I'm hungry. Me, too. Let's eat some cookies.",
+  "explanation": "「ぼくも」は Me, too.",
+  "point": "Me, too. ＝ 私も"
+ },
+ {
+  "id": "ek4-dlg-069",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "お礼",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Thank you for coming to my party."
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Thank you for inviting me.",
+   "Here you are.",
+   "I'm sorry.",
+   "That's too bad."
+  ],
+  "answer": "Thank you for inviting me.",
+  "tts": "Thank you for coming to my party. Thank you for inviting me.",
+  "explanation": "招待へのお礼を返します。",
+  "point": "Thank you for inviting me."
+ },
+ {
+  "id": "ek4-dlg-070",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "天気",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Is it going to rain tomorrow?"
+   ],
+   [
+    "B",
+    "(    ) Take your umbrella."
+   ]
+  ],
+  "choices": [
+   "I think so.",
+   "Yes, I am.",
+   "No, I don't.",
+   "Here you are."
+  ],
+  "answer": "I think so.",
+  "tts": "Is it going to rain tomorrow? I think so. Take your umbrella.",
+  "explanation": "あとに「かさを持っていって」とあるので「そう思う」。",
+  "point": "I think so. ＝ そう思う"
+ },
+ {
+  "id": "ek4-dlg-071",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "だれが",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Who made this salad?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "My father did.",
+   "Yes, I did.",
+   "It's tomato.",
+   "At home."
+  ],
+  "answer": "My father did.",
+  "tts": "Who made this salad? My father did.",
+  "explanation": "Who made 〜? には「〜 did.」で答えます。",
+  "point": "Who 〜? ― 人 did."
+ },
+ {
+  "id": "ek4-dlg-072",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "値段",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "How much is this cap?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "It's 2,000 yen.",
+   "It's red.",
+   "It's mine.",
+   "It's small."
+  ],
+  "answer": "It's 2,000 yen.",
+  "tts": "How much is this cap? It's 2,000 yen.",
+  "explanation": "How much は値段。",
+  "point": "How much 〜? ― It's 〜 yen."
+ },
+ {
+  "id": "ek4-dlg-073",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "好み",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "What sport do you like?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "I like basketball.",
+   "I like summer.",
+   "I'm good.",
+   "Yes, I do."
+  ],
+  "answer": "I like basketball.",
+  "tts": "What sport do you like? I like basketball.",
+  "explanation": "What sport（何のスポーツ）なのでスポーツ名を答えます。",
+  "point": "What 〜 do you like?"
+ },
+ {
+  "id": "ek4-dlg-074",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "あいさつ",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Have a nice weekend!"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Thanks. You, too.",
+   "Nice to meet you.",
+   "I'm sorry.",
+   "Here you are."
+  ],
+  "answer": "Thanks. You, too.",
+  "tts": "Have a nice weekend! Thanks. You, too.",
+  "explanation": "「よい週末を」には「ありがとう、きみもね」。",
+  "point": "You, too. ＝ あなたもね"
+ },
+ {
+  "id": "ek4-dlg-075",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "過去の出来事",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Where did you go yesterday?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "I went to the aquarium.",
+   "I'll go to the zoo.",
+   "I go every day.",
+   "Yes, I did."
+  ],
+  "answer": "I went to the aquarium.",
+  "tts": "Where did you go yesterday? I went to the aquarium.",
+  "explanation": "yesterday（きのう）のことは過去形で答えます。",
+  "point": "Where did you go? ― I went to 〜."
+ },
+ {
+  "id": "ek4-dlg-076",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "理由",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Why do you like spring?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Because I can see cherry blossoms.",
+   "In April.",
+   "Yes, I do.",
+   "It's spring."
+  ],
+  "answer": "Because I can see cherry blossoms.",
+  "tts": "Why do you like spring? Because I can see cherry blossoms.",
+  "explanation": "Why には Because 〜 で答えます。",
+  "point": "Why 〜? ― Because 〜."
+ },
+ {
+  "id": "ek4-dlg-077",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "電話",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "May I speak to Ms. Brown?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Speaking.",
+   "You're welcome.",
+   "Here you are.",
+   "Nice to meet you."
+  ],
+  "answer": "Speaking.",
+  "tts": "May I speak to Ms. Brown? Speaking.",
+  "explanation": "電話で本人が出たときは Speaking.（私です）。",
+  "point": "Speaking. ＝ （電話で）私です"
+ },
+ {
+  "id": "ek4-dlg-078",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "えらぶ",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Which do you want, tea or coffee?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Tea, please.",
+   "Yes, please.",
+   "No, thank you.",
+   "I'm fine."
+  ],
+  "answer": "Tea, please.",
+  "tts": "Which do you want, tea or coffee? Tea, please.",
+  "explanation": "A or B? にはどちらかを答えます。",
+  "point": "Which 〜, A or B? ― A, please."
+ },
+ {
+  "id": "ek4-dlg-079",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "感想",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "How was the movie?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "It was exciting.",
+   "I saw it yesterday.",
+   "With my friends.",
+   "At the theater."
+  ],
+  "answer": "It was exciting.",
+  "tts": "How was the movie? It was exciting.",
+  "explanation": "How was 〜? は感想をたずねます。",
+  "point": "How was 〜? ― It was 〜."
+ },
+ {
+  "id": "ek4-dlg-080",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "場所",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Do you know where my glasses are?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "They're on the table.",
+   "They're expensive.",
+   "I'm fine.",
+   "It's sunny."
+  ],
+  "answer": "They're on the table.",
+  "tts": "Do you know where my glasses are? They're on the table.",
+  "explanation": "めがねがある場所を答えます。glasses は複数なので They're。",
+  "point": "They're on 〜."
+ },
+ {
+  "id": "ek4-dlg-081",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "さそいをことわる",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Let's go swimming."
+   ],
+   [
+    "B",
+    "(    ) I can't swim well."
+   ]
+  ],
+  "choices": [
+   "Sorry, I don't want to.",
+   "Sure, let's go.",
+   "Thank you.",
+   "Here you are."
+  ],
+  "answer": "Sorry, I don't want to.",
+  "tts": "Let's go swimming. Sorry, I don't want to. I can't swim well.",
+  "explanation": "あとに「上手に泳げない」とあるのでことわります。",
+  "point": "I don't want to. ＝ したくない"
+ },
+ {
+  "id": "ek4-dlg-082",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "食事",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "What did you have for breakfast?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Rice and miso soup.",
+   "At seven.",
+   "In the kitchen.",
+   "With my sister."
+  ],
+  "answer": "Rice and miso soup.",
+  "tts": "What did you have for breakfast? Rice and miso soup.",
+  "explanation": "What（何を）なので食べたものを答えます。",
+  "point": "have 〜 for breakfast"
+ },
+ {
+  "id": "ek4-dlg-083",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "ものを借りる",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Can I borrow this book?"
+   ],
+   [
+    "B",
+    "(    ) Please return it next week."
+   ]
+  ],
+  "choices": [
+   "Sure.",
+   "No, it isn't.",
+   "You're welcome.",
+   "I'm sorry to hear that."
+  ],
+  "answer": "Sure.",
+  "tts": "Can I borrow this book? Sure. Please return it next week.",
+  "explanation": "あとに「来週返してね」とあるので OK の返事。",
+  "point": "Can I borrow 〜? ― Sure."
+ },
+ {
+  "id": "ek4-dlg-084",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "距離",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Is your school far from here?"
+   ],
+   [
+    "B",
+    "(    ) It's only five minutes on foot."
+   ]
+  ],
+  "choices": [
+   "No, it's near.",
+   "Yes, it is.",
+   "I like my school.",
+   "By bike."
+  ],
+  "answer": "No, it's near.",
+  "tts": "Is your school far from here? No, it's near. It's only five minutes on foot.",
+  "explanation": "あとに「歩いて5分」とあるので「近い」。",
+  "point": "far ⇔ near"
+ },
+ {
+  "id": "ek4-dlg-085",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "色",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "What color is your new bike?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "It's green.",
+   "It's new.",
+   "It's mine.",
+   "It's fast."
+  ],
+  "answer": "It's green.",
+  "tts": "What color is your new bike? It's green.",
+  "explanation": "What color（何色）なので色を答えます。",
+  "point": "What color 〜? ― It's 〜."
+ },
+ {
+  "id": "ek4-dlg-086",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "同意",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "It's so cold today."
+   ],
+   [
+    "B",
+    "(    ) Let's go inside."
+   ]
+  ],
+  "choices": [
+   "Yes, it is.",
+   "No, I'm not.",
+   "Here you are.",
+   "You're welcome."
+  ],
+  "answer": "Yes, it is.",
+  "tts": "It's so cold today. Yes, it is. Let's go inside.",
+  "explanation": "「寒いね」に「うん、寒いね」。It's 〜. には Yes, it is.",
+  "point": "Yes, it is. ＝ そうだね"
+ },
+ {
+  "id": "ek4-dlg-087",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "枚数",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "How many tickets do you need?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Two, please.",
+   "Ten dollars.",
+   "At six.",
+   "For the movie."
+  ],
+  "answer": "Two, please.",
+  "tts": "How many tickets do you need? Two, please.",
+  "explanation": "How many（いくつ）なので数で答えます。",
+  "point": "How many 〜? ― 数, please."
+ },
+ {
+  "id": "ek4-dlg-088",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "予定",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Are you free tomorrow afternoon?"
+   ],
+   [
+    "B",
+    "(    ) What's up?"
+   ]
+  ],
+  "choices": [
+   "Yes, I am.",
+   "Yes, I do.",
+   "No, it isn't.",
+   "Yes, please."
+  ],
+  "answer": "Yes, I am.",
+  "tts": "Are you free tomorrow afternoon? Yes, I am. What's up?",
+  "explanation": "Are you 〜? には am で答えます。",
+  "point": "Are you free? ― Yes, I am."
+ },
+ {
+  "id": "ek4-dlg-089",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "場所",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Where's Dad?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "He's in the garden.",
+   "He's a teacher.",
+   "He's tall.",
+   "He's fine."
+  ],
+  "answer": "He's in the garden.",
+  "tts": "Where's Dad? He's in the garden.",
+  "explanation": "Where（どこ）なので場所を答えます。",
+  "point": "Where's 〜? ― He's in 〜."
+ },
+ {
+  "id": "ek4-dlg-090",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "時",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "When does the store open?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "At ten in the morning.",
+   "Near the station.",
+   "On foot.",
+   "For two hours."
+  ],
+  "answer": "At ten in the morning.",
+  "tts": "When does the store open? At ten in the morning.",
+  "explanation": "When（いつ）なので時刻で答えます。",
+  "point": "When does 〜 open?"
+ },
+ {
+  "id": "ek4-dlg-091",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "おかわり",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Can I have some more rice?"
+   ],
+   [
+    "B",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "Sure. Here you are.",
+   "Yes, I am.",
+   "That's too bad.",
+   "Good luck."
+  ],
+  "answer": "Sure. Here you are.",
+  "tts": "Can I have some more rice? Sure. Here you are.",
+  "explanation": "おかわりをたのまれて「はい、どうぞ」。",
+  "point": "Here you are. ＝ はい、どうぞ"
+ },
+ {
+  "id": "ek4-dlg-092",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "質問をえらぶ",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "(    )"
+   ],
+   [
+    "B",
+    "I'm looking for a jacket."
+   ]
+  ],
+  "choices": [
+   "Can I help you?",
+   "How are you?",
+   "Where do you live?",
+   "What time is it?"
+  ],
+  "answer": "Can I help you?",
+  "tts": "Can I help you? I'm looking for a jacket.",
+  "explanation": "店員が客に声をかける Can I help you?（何かおさがしですか）。",
+  "point": "Can I help you? ― I'm looking for 〜."
+ },
+ {
+  "id": "ek4-dlg-093",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "質問をえらぶ",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "(    )"
+   ],
+   [
+    "B",
+    "It's 500 yen."
+   ]
+  ],
+  "choices": [
+   "How much is this book?",
+   "How many books do you have?",
+   "Whose book is this?",
+   "What's this book about?"
+  ],
+  "answer": "How much is this book?",
+  "tts": "How much is this book? It's 500 yen.",
+  "explanation": "答えが値段なので How much。",
+  "point": "How much is 〜?"
+ },
+ {
+  "id": "ek4-dlg-094",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "質問をえらぶ",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "(    )"
+   ],
+   [
+    "B",
+    "By train."
+   ]
+  ],
+  "choices": [
+   "How do you go to school?",
+   "When do you go to school?",
+   "Where is your school?",
+   "What time does school start?"
+  ],
+  "answer": "How do you go to school?",
+  "tts": "How do you go to school? By train.",
+  "explanation": "答えが手段なので How（どうやって）。",
+  "point": "How do you go to 〜?"
+ },
+ {
+  "id": "ek4-dlg-095",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "質問をえらぶ",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "(    )"
+   ],
+   [
+    "B",
+    "Twice a week."
+   ]
+  ],
+  "choices": [
+   "How often do you play soccer?",
+   "How long do you play soccer?",
+   "When did you play soccer?",
+   "Where do you play soccer?"
+  ],
+  "answer": "How often do you play soccer?",
+  "tts": "How often do you play soccer? Twice a week.",
+  "explanation": "答えが回数なので How often。",
+  "point": "How often 〜? ― twice a week"
+ },
+ {
+  "id": "ek4-dlg-096",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "質問をえらぶ",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "(    )"
+   ],
+   [
+    "B",
+    "For about two hours."
+   ]
+  ],
+  "choices": [
+   "How long did you study?",
+   "How often do you study?",
+   "When did you study?",
+   "What did you study?"
+  ],
+  "answer": "How long did you study?",
+  "tts": "How long did you study? For about two hours.",
+  "explanation": "答えが時間の長さなので How long。",
+  "point": "How long 〜? ― For 〜 hours."
+ },
+ {
+  "id": "ek4-dlg-097",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "質問をえらぶ",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "(    )"
+   ],
+   [
+    "B",
+    "It's my mother's."
+   ]
+  ],
+  "choices": [
+   "Whose car is this?",
+   "Where is your car?",
+   "What color is your car?",
+   "How old is your car?"
+  ],
+  "answer": "Whose car is this?",
+  "tts": "Whose car is this? It's my mother's.",
+  "explanation": "答えが持ち主なので Whose。",
+  "point": "Whose 〜 is this?"
+ },
+ {
+  "id": "ek4-dlg-098",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "提案",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Let's eat lunch."
+   ],
+   [
+    "B",
+    "OK. Where shall we eat?"
+   ],
+   [
+    "A",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "How about the park?",
+   "At twelve.",
+   "I like sandwiches.",
+   "By bus."
+  ],
+  "answer": "How about the park?",
+  "tts": "Let's eat lunch. OK. Where shall we eat? How about the park?",
+  "explanation": "Where（どこで）なので場所を提案します。",
+  "point": "How about 〜? ＝ 〜はどう？"
+ },
+ {
+  "id": "ek4-dlg-099",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "期間",
+  "diff": "標準",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "I'm going to Kyoto tomorrow."
+   ],
+   [
+    "B",
+    "Really? How long will you stay?"
+   ],
+   [
+    "A",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "For three days.",
+   "By train.",
+   "With my family.",
+   "Last week."
+  ],
+  "answer": "For three days.",
+  "tts": "I'm going to Kyoto tomorrow. Really? How long will you stay? For three days.",
+  "explanation": "How long（どのくらいの間）なので期間を答えます。",
+  "point": "For 〜 days."
+ },
+ {
+  "id": "ek4-dlg-100",
+  "grade": "4",
+  "cat": "dialogue",
+  "topic": "気持ちを伝える",
+  "diff": "基本",
+  "fmt": "dialogue",
+  "lines": [
+   [
+    "A",
+    "Hi, Lisa. You look happy."
+   ],
+   [
+    "B",
+    "I got a new puppy!"
+   ],
+   [
+    "A",
+    "(    )"
+   ]
+  ],
+  "choices": [
+   "That's great!",
+   "That's too bad.",
+   "I'm sorry.",
+   "No, thank you."
+  ],
+  "answer": "That's great!",
+  "tts": "Hi, Lisa. You look happy. I got a new puppy! That's great!",
+  "explanation": "うれしい知らせには That's great!（よかったね）。",
+  "point": "That's great! ⇔ That's too bad."
  }
 ]
