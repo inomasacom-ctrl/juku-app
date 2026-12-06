@@ -98,6 +98,23 @@ textarea{width:100%;height:70px;font-size:11px;border:1px solid var(--b2);border
 .catrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
 .catrow div{background:var(--card);border:1px solid var(--b1);border-radius:8px;padding:8px 4px;text-align:center;font-size:11px;color:var(--mt)}
 .catrow b{display:block;font-size:13px;color:var(--tx)}
+/* リスニング */
+.lcard{background:var(--pubg);border:1.5px solid var(--pu);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.lcard .lt{flex:1;font-size:14px;font-weight:700;color:var(--pu)}
+.lcard .ls{font-size:12px;font-weight:400;color:var(--mt);margin-top:2px}
+.lcard button{background:var(--pu);color:#fff;border:none;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.lcard button.sub{background:var(--card);color:var(--pu);border:1.5px solid var(--pu)}
+.lplay{width:100%;background:var(--pu);color:#fff;border:none;border-radius:12px;padding:18px;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit;margin:6px 0 4px}
+.lplay:disabled{opacity:.4}
+.lnote{font-size:12px;color:var(--mt);text-align:center;margin-bottom:12px}
+.lch{display:flex;gap:10px;margin:8px 0 4px}
+.lch button{flex:1;min-height:64px;border:2px solid var(--b2);background:var(--card);border-radius:12px;font-size:26px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--tx)}
+.lch button:disabled{opacity:.45}
+.lch button.ok{border-color:var(--gn);background:var(--gnbg);color:var(--gntx);opacity:1}
+.lch button.ng{border-color:var(--rd);background:var(--rdbg);color:var(--rdtx);opacity:1}
+.ltr{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.8}
+.ltr .c{display:block;padding:2px 0}
+.ltr .c.ok{color:var(--gntx);font-weight:700}
 </style>
 </head>
 <body>
@@ -121,6 +138,7 @@ textarea{width:100%;height:70px;font-size:11px;border:1px solid var(--b2);border
         <div class="sc"><div class="sn" id="H3" style="color:var(--am)">--</div><div class="sl">正答率</div></div>
       </div>
       <div class="catrow" id="CATROW"></div>
+      <div class="lcard" id="LCARD"></div>
       <div class="card">
         <div class="lbl">なにをやる？</div>
         <div class="opt" id="OM">
@@ -187,6 +205,8 @@ textarea{width:100%;height:70px;font-size:11px;border:1px solid var(--b2);border
     </div>
     <div class="card"><div class="lbl">成績リセット（英検のみ）</div><button class="stbtn" id="RSTBTN" style="background:var(--rd)">英検の成績をリセット</button></div>
   </div>
+  <!-- リスニング -->
+  <div class="pg" id="PG5"><div class="card" id="LSB"></div></div>
 </div>
 <nav class="bnv">
   <button class="nb on" id="NB0" type="button"><span>&#127968;</span>ホーム</button>
@@ -221,6 +241,7 @@ function loadProf(){
   ST=lsGet(K('st'),null)||freshST();if(!ST.cat)ST.cat={};
   WR=lsGet(K('wr'),{})||{};EW=lsGet(K('ew'),{})||{};HS=lsGet(K('hi'),[])||[];
   DAY=lsGet(K('day'),{d:'',n:0})||{d:'',n:0};
+  lsLoad();
 }
 function svAll(){lsSet(K('st'),ST);lsSet(K('wr'),WR);lsSet(K('ew'),EW);lsSet(K('hi'),HS.slice(-60));lsSet(K('day'),DAY);}
 function loadShared(){
@@ -313,6 +334,7 @@ function upHome(){
   var td=ge('TODAY'),n=(DAY.d===todayStr())?DAY.n:0;
   if(n>0){td.className='today';td.innerHTML='&#9989; 今日は '+n+'問 やりました。'+(n>=5?'今日はここまででOK！':'あと少しで5問！');}
   else{td.className='today zero';td.textContent='今日はまだです。5問だけやってみよう';}
+  lsCard();
   upMC();
 }
 function upMC(){
@@ -333,8 +355,8 @@ function bindOpt(id,setter){
 
 /* ---- ページ切り替え ---- */
 function shP(n){
-  for(var i=0;i<5;i++){var e=ge('PG'+i);if(e)e.classList.toggle('on',i===n);}
-  ge('NB0').classList.toggle('on',n<=2);ge('NB1').classList.toggle('on',n===3);ge('NB2').classList.toggle('on',n===4);
+  for(var i=0;i<6;i++){var e=ge('PG'+i);if(e)e.classList.toggle('on',i===n);}
+  ge('NB0').classList.toggle('on',n<=2||n===5);ge('NB1').classList.toggle('on',n===3);ge('NB2').classList.toggle('on',n===4);
   try{ge('MAIN').scrollTop=0;}catch(e){}
 }
 function gH(){stopSpeak();shP(0);upHome();}
@@ -507,7 +529,7 @@ function upCfg(){
   ge('THI').textContent='卒業のルールは中学受験アプリの設定と共通です（いま：'+(DD?'別の日に':'')+'連続'+TH+'回正解で卒業）。';
 }
 function bkExport(){
-  var data={app:'eiken',v:1,p:PROF,st:ST,wr:WR,ew:EW,hi:HS,day:DAY},code='';
+  var data={app:'eiken',v:1,p:PROF,st:ST,wr:WR,ew:EW,hi:HS,day:DAY,ls:LSD},code='';
   try{code=btoa(unescape(encodeURIComponent(JSON.stringify(data))));}catch(e){}
   var ta=ge('BKTA');ta.value=code;ta.focus();ta.select();
   alert('このコードをコピーして、新しい端末の英検アプリの設定画面に貼り付け、「読み込み」を押してください。');
@@ -517,12 +539,145 @@ function bkImport(){
   var d;try{d=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));}catch(e){alert('コードが正しくありません');return;}
   if(d.app!=='eiken'){alert('これは英検アプリのコードではありません（中学受験アプリのコードは、中学受験アプリの設定画面で読み込んでください）');return;}
   if(!confirm('学習者'+PROF+'の英検データに読み込みます。今のデータは上書きされます。よろしいですか？'))return;
-  ST=d.st||freshST();if(!ST.cat)ST.cat={};WR=d.wr||{};EW=d.ew||{};HS=d.hi||[];DAY=d.day||{d:'',n:0};
+  ST=d.st||freshST();if(!ST.cat)ST.cat={};WR=d.wr||{};EW=d.ew||{};HS=d.hi||[];DAY=d.day||{d:'',n:0};LSD=lsFresh(d.ls);lsSave();
   svAll();upHome();alert('読み込みました');
 }
 function rstA(){
   if(!confirm('学習者'+PROF+'の英検の成績・×リスト・卒業カウントをリセットしますか？（中学受験アプリの成績には影響しません）'))return;
-  ST=freshST();WR={};EW={};HS=[];DAY={d:'',n:0};svAll();upHome();alert('リセットしました');
+  ST=freshST();WR={};EW={};HS=[];DAY={d:'',n:0};LSD=lsFresh();lsSave();svAll();upHome();alert('リセットしました');
+}
+
+
+/* ===== リスニング（英検4級 第1部の形式） =====
+   会話を聞いて、最後の発言に合う応答を、読み上げられる3つの中から選ぶ。英文は答えたあとに表示。
+   1日1問が目安。再生は2回まで（本番と同じ）。
+   保存：ek_ls_{P} = {st:{t,c}, wr:{id:1}, seen:{id:回数}, day:{d,n}} */
+var LS_DAILY=1,LSD=null,LS=null;
+function lsFresh(o){o=(o&&typeof o==='object')?o:{};return {st:o.st||{t:0,c:0},wr:o.wr||{},seen:o.seen||{},day:o.day||{d:'',n:0}};}
+function lsLoad(){LSD=lsFresh(lsGet(K('ls'),null));}
+function lsSave(){lsSet(K('ls'),LSD);}
+function lsTodayN(){return (LSD&&LSD.day.d===todayStr())?LSD.day.n:0;}
+// 使える問題：会話応答で、最後の行が空所・それより前の行に空所がない
+function lsPool(){
+  var r=[];
+  for(var i=0;i<EQ.length;i++){var q=EQ[i];
+    if(q.fmt!=='dialogue'||String(q.grade||'4')!==GRADE||!q.lines||q.lines.length<2)continue;
+    var L=q.lines,ok=/\(\s*\)/.test(L[L.length-1][1]);
+    for(var j=0;j<L.length-1;j++)if(/\(\s*\)/.test(L[j][1]))ok=false;
+    if(ok)r.push(q);}
+  return r;
+}
+// 出題：半分の確率で前にまちがえた問題、それ以外はいちばん聞いた回数が少ない問題から
+function lsPick(){
+  var p=lsPool();if(!p.length)return null;
+  var wr=p.filter(function(q){return LSD.wr[q.id];});
+  if(wr.length&&Math.random()<0.5)return shArr(wr)[0];
+  var min=1e9;p.forEach(function(q){var c=LSD.seen[q.id]||0;if(c<min)min=c;});
+  return shArr(p.filter(function(q){return (LSD.seen[q.id]||0)===min;}))[0];
+}
+function lsCard(){
+  var c=ge('LCARD');if(!c||!LSD)return;
+  if(!TTS_OK){c.innerHTML='<div class="lt">&#127911; リスニング<div class="ls">このブラウザは読み上げに対応していないため使えません</div></div>';return;}
+  var n=lsTodayN();
+  if(n>=LS_DAILY)c.innerHTML='<div class="lt">&#127911; 今日のリスニング ✅<div class="ls">今日はできました（'+n+'問）</div></div><button class="sub" id="LSGO" type="button">もう1問</button>';
+  else c.innerHTML='<div class="lt">&#127911; 今日のリスニング（1問）<div class="ls">会話を聞いて、合う答えを選ぼう</div></div><button id="LSGO" type="button">スタート</button>';
+  ge('LSGO').addEventListener('click',lsStart);
+}
+// 2人目の声（あれば）。A と B で声を変えて聞き分けやすくする
+function lsVoices(){
+  var a=VOICE,b=null;
+  try{var vs=window.speechSynthesis.getVoices()||[];
+    for(var i=0;i<vs.length;i++){var l=(vs[i].lang||'').replace('_','-');if(/^en-(US|GB|AU|CA)/i.test(l)&&(!a||vs[i].name!==a.name)){b=vs[i];break;}}}catch(e){}
+  return {A:a,B:b};
+}
+function lsSpeakSeq(items,done){
+  if(!TTS_OK){if(done)done();return;}
+  try{
+    window.speechSynthesis.cancel();
+    var V=lsVoices(),left=items.length,fin=false;
+    function end(){if(fin)return;fin=true;if(done)done();}
+    items.forEach(function(it,ix){
+      var u=new SpeechSynthesisUtterance(String(it.t));
+      u.lang='en-US';u.rate=CFG.rate;
+      var v=it.who==='B'?(V.B||V.A):V.A;if(v)u.voice=v;
+      if(it.who==='B'&&!V.B)u.pitch=1.3;           // 声が1種類しかないときは高さを変える
+      if(it.who==='N')u.pitch=0.9;
+      if(ix===items.length-1)u.onend=end;
+      window.speechSynthesis.speak(u);
+    });
+    setTimeout(end,4000+items.length*2500);         // onend が来ない端末への保険
+  }catch(e){if(done)done();}
+}
+function lsStart(){
+  var q=lsPick();if(!q){alert('リスニングに使える問題がありません');return;}
+  var wrong=shArr(q.choices.filter(function(c){return c!==q.answer;})).slice(0,2);
+  LS={q:q,opts:shArr([q.answer].concat(wrong)),plays:0,done:false,ref:{}};
+  stopSpeak();shP(5);lsRender();
+}
+function lsAudio(){
+  var q=LS.q,it=[];
+  for(var i=0;i<q.lines.length-1;i++)it.push({t:q.lines[i][1],who:q.lines[i][0]});
+  var last=q.lines[q.lines.length-1][0];
+  var nm=['One','Two','Three'];
+  for(var j=0;j<LS.opts.length;j++){it.push({t:'Number '+nm[j]+'.',who:'N'});it.push({t:LS.opts[j],who:last});}
+  return it;
+}
+function lsRender(){
+  var h='<div class="lbl">&#127911; リスニング（第1部の形式）</div>'
+    +'<div style="font-size:13px;color:var(--mt);line-height:1.7;margin-bottom:10px">会話を聞いて、<b>最後の発言に合う答え</b>を 1〜3 から選ぼう。英語は聞くだけ（答えたあとに表示されます）。</div>'
+    +'<button class="lplay" id="LSP" type="button">&#9654; 放送を聞く</button>'
+    +'<div class="lnote" id="LSN">本番と同じく2回まで聞けます</div>'
+    +'<div style="text-align:center">'+spdHtml()+'</div>'
+    +'<div class="lch" id="LSC"><button type="button" data-i="0" disabled>1</button><button type="button" data-i="1" disabled>2</button><button type="button" data-i="2" disabled>3</button></div>'
+    +'<div id="LSR"></div>';
+  ge('LSB').innerHTML=h;
+  ge('LSP').addEventListener('click',function(){
+    if(LS.done||LS.plays>=2)return;
+    LS.plays++;
+    var bs=ge('LSC').querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].disabled=false;
+    ge('LSP').disabled=true;ge('LSN').textContent='放送中…';
+    lsSpeakSeq(lsAudio(),function(){
+      if(LS.done)return;
+      var left=2-LS.plays;
+      ge('LSP').disabled=left<=0;ge('LSP').innerHTML=left>0?'&#9654; もう一度聞く（あと'+left+'回）':'&#9654; 放送は2回まで';
+      ge('LSN').textContent='答えを選ぼう';
+    });
+  });
+  var bs=ge('LSC').querySelectorAll('button');
+  for(var k=0;k<bs.length;k++)bs[k].addEventListener('click',function(){
+    if(LS.done||!LS.plays)return;
+    lsAnswer(parseInt(this.getAttribute('data-i'),10));
+  });
+}
+function lsJudge(q,ok){  // 記録（学習ログはこの関数を包む）
+  LSD.st.t++;if(ok)LSD.st.c++;
+  if(ok)delete LSD.wr[q.id];else LSD.wr[q.id]=1;
+  LSD.seen[q.id]=(LSD.seen[q.id]||0)+1;
+  var td=todayStr();if(LSD.day.d!==td)LSD.day={d:td,n:0};LSD.day.n++;
+  lsSave();
+}
+function lsAnswer(i){
+  stopSpeak();LS.done=true;
+  var q=LS.q,ok=LS.opts[i]===q.answer;
+  lsJudge(q,ok);
+  var bs=ge('LSC').querySelectorAll('button');
+  for(var k=0;k<bs.length;k++){bs[k].disabled=true;if(LS.opts[k]===q.answer)bs[k].classList.add('ok');else if(k===i)bs[k].classList.add('ng');}
+  ge('LSP').style.display='none';ge('LSN').style.display='none';
+  var tr='';
+  for(var j=0;j<q.lines.length-1;j++)tr+='<div>'+escH(q.lines[j][0])+': '+escH(q.lines[j][1])+'</div>';
+  tr+='<div>'+escH(q.lines[q.lines.length-1][0])+': <span class="blank">&nbsp;</span></div><div style="margin-top:6px">';
+  for(var m=0;m<LS.opts.length;m++)tr+='<span class="c'+(LS.opts[m]===q.answer?' ok':'')+'">'+(m+1)+'. '+escH(LS.opts[m])+(LS.opts[m]===q.answer?' ✓':'')+'</span>';
+  tr+='</div>';
+  var n=lsTodayN();
+  ge('LSR').innerHTML='<div class="exp '+(ok?'ok':'ng')+'"><div class="exh">'+(ok?'&#9989; 正解！':'&#10060; ざんねん。正解は '+(LS.opts.indexOf(q.answer)+1)+' でした')+'</div>'
+    +'<div class="ltr">'+tr+'</div>'
+    +'<div>'+ttsBtn(q.tts||'','英文を見ながら聞く')+spdHtml()+'</div>'
+    +'<div style="margin-top:8px">'+escH(q.explanation||'')+'</div>'
+    +(q.point?'<div class="pt">&#128204; '+escH(q.point)+'</div>':'')+'</div>'
+    +'<div style="text-align:center;font-size:13px;color:var(--gntx);margin-top:12px">'+(n>=LS_DAILY?'今日のリスニングはおしまい！':'')+'</div>'
+    +'<button class="nxbtn" id="LSH" type="button">ホームへ</button>';
+  ge('LSH').addEventListener('click',gH);
+  HS.push({d:new Date().toLocaleDateString('ja-JP'),s:(ok?1:0)+'/1',p:ok?100:0,m:'リスニング'});svAll();
 }
 
 document.addEventListener('DOMContentLoaded',function(){
