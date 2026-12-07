@@ -6,14 +6,18 @@
    ・1回の学習＝1セッション（sid）。送るたびに「そこまでの累計」を送り、GAS は同じ sid の行を上書きする。
    ・送る時：結果画面（完了）／出題中にホーム・履歴・設定へ移った・終了ボタン（途中終了）／
             画面が隠れた・ページを離れた（sendBeacon、途中終了。続けて解けば後で上書きされる）
-   ・送れなかった分は端末（slog_q）に残し、次にアプリを開いたときに送り直す。 */
+   ・送れなかった分は端末（slog_q）に残し、次にアプリを開いたとき・画面にもどったとき・1分ごとに送り直す。
+   v3：ふつうの送信を JSONP（GAS の doGet）に変更。GAS から「受け取った」という返事が来たときだけ
+       端末の未送信リストから消すので、届いていないのに消えることがない。
+       画面が隠れた・ページを離れたときだけ sendBeacon（GAS の doPost）を使い、あとで JSONP で確かめ直す。
+       設定画面（#PG4）に「学習ログの送信状態」カードを追加（iPad でも確認できる）。 */
 (function(){
   'use strict';
   /* ===== 設定（GAS をデプロイしたら書きかえる） ===== */
   var SLOG_URL  = 'https://script.google.com/macros/s/AKfycbxx5tzk4-OxMRn0CrmcDDCrgaE5zI8azRFCUI9P2XUGgtb_xU3OoHZachU5QGA_CynWyg/exec';   // 例：'https://script.google.com/macros/s/xxxxxxxx/exec'
   var SLOG_PASS = 'ino-family0702';   // GAS の PASSCODE と同じ文字列
 
-  var QKEY='slog_q', MAXW=30;
+  var VER='3', QKEY='slog_q', LKEY='slog_last', MAXW=30, MAXURL=7000;
   var APP=/eiken\.html/i.test(location.pathname)||!!document.getElementById('OM')?'英検':'中学受験';
   var CUR=null;          // いまのセッション
 
@@ -54,27 +58,104 @@
   }
 
   /* ---------- 送信 ---------- */
-  function send(p,beacon){
-    var q=qLoad();q[p.sid]=p;qSave(q);
-    if(!SLOG_URL)return;
-    var body=JSON.stringify(p);
-    if(beacon&&navigator.sendBeacon){
-      try{navigator.sendBeacon(SLOG_URL,new Blob([body],{type:'text/plain;charset=UTF-8'}));}catch(e){}
-      return;   // 届いたか分からないので端末にも残しておく（上書き方式なので送り直しても重複しない）
-    }
-    try{
-      fetch(SLOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:body})
-        .then(function(){var q2=qLoad();if(q2[p.sid]&&q2[p.sid].ts<=p.ts){delete q2[p.sid];qSave(q2);}})
-        .catch(function(){});
-    }catch(e){}
+  // 最後の送信の記録（診断カード用）
+  function lastSet(o){try{var l=JSON.parse(localStorage.getItem(LKEY)||'{}')||{};for(var k in o)l[k]=o[k];localStorage.setItem(LKEY,JSON.stringify(l));}catch(e){}renderDiag();}
+  function lastGet(){try{return JSON.parse(localStorage.getItem(LKEY)||'{}')||{};}catch(e){return {};}}
+  // JSONP：<script> で GAS の doGet を呼び、返事（callback）を受け取る。CORS の制限を受けない
+  var JN=0;
+  function jsonp(params,cb){
+    if(!SLOG_URL){cb(false,{error:'nourl'});return;}
+    var name='__slog_cb'+(++JN)+'_'+Date.now(),done=false,el=document.createElement('script'),tm;
+    function fin(ok,data){if(done)return;done=true;clearTimeout(tm);try{delete window[name];}catch(e){window[name]=undefined;}if(el.parentNode)el.parentNode.removeChild(el);cb(ok,data||{});}
+    window[name]=function(data){fin(!!(data&&data.ok),data);};
+    var qs=['cb='+name,'_='+Date.now()];for(var k in params)qs.push(k+'='+encodeURIComponent(params[k]));
+    el.src=SLOG_URL+(SLOG_URL.indexOf('?')<0?'?':'&')+qs.join('&');
+    el.onerror=function(){fin(false,{error:'network'});};
+    tm=setTimeout(function(){fin(false,{error:'timeout'});},20000);
+    (document.head||document.documentElement).appendChild(el);
   }
-  // 端末に残っている分を送り直す（開いたとき）。1週間より古いものは捨てる
+  // URL が長くなりすぎないように、まちがいの文を短くしたり数を減らしたりする
+  function packed(p){
+    var q={};for(var k in p)q[k]=p[k];
+    q.wrongs=(p.wrongs||[]).map(function(w){return cut(w,70);});
+    var d=JSON.stringify(q);
+    while(encodeURIComponent(d).length>MAXURL&&q.wrongs.length){q.wrongs.pop();d=JSON.stringify(q);}
+    return d;
+  }
+  var BUSY={};
+  function sendJsonp(p,done){
+    if(BUSY[p.sid]){if(done)done(false);return;}
+    BUSY[p.sid]=1;
+    jsonp({action:'log',d:packed(p)},function(ok,data){
+      delete BUSY[p.sid];
+      if(ok){var q2=qLoad();if(q2[p.sid]&&q2[p.sid].ts<=p.ts){delete q2[p.sid];qSave(q2);}}
+      lastSet({at:stamp(new Date()),mode:p.mode,status:p.status,total:p.total,how:'通常',ok:ok,err:ok?'':(data.error||'unknown')});
+      if(done)done(ok);
+    });
+  }
+  function send(p,beacon){
+    var q=qLoad();q[p.sid]=p;qSave(q);       // 先に端末へ保存。GAS の返事が来たら消す
+    if(!SLOG_URL)return;
+    if(beacon){
+      // ページを離れるときは JSONP の返事を待てないので sendBeacon。届いたかは次回 JSONP で確かめ直す
+      var okb=false;
+      try{if(navigator.sendBeacon)okb=navigator.sendBeacon(SLOG_URL,new Blob([JSON.stringify(p)],{type:'text/plain;charset=UTF-8'}));}catch(e){}
+      lastSet({at:stamp(new Date()),mode:p.mode,status:p.status,total:p.total,how:'ページを離れるとき',ok:null,err:okb?'':'beacon'});
+      return;
+    }
+    sendJsonp(p);
+  }
+  // 端末に残っている分を送り直す。1週間より古いものは捨てる
   function flush(){
     var q=qLoad(),lim=Date.now()-7*864e5,ch=false;
     for(var k in q){if(!q[k]||q[k].ts<lim){delete q[k];ch=true;}}
     if(ch)qSave(q);
+    renderDiag();
     if(!SLOG_URL)return;
-    for(var k2 in q){if(CUR&&CUR.sid===k2)continue;var p=q[k2];p.passcode=SLOG_PASS;send(p,false);}
+    var keys=Object.keys(q).filter(function(k){return !(CUR&&CUR.sid===k);});
+    (function next(i){
+      if(i>=keys.length){renderDiag();return;}
+      var p=q[keys[i]];p.passcode=SLOG_PASS;
+      sendJsonp(p,function(){next(i+1);});
+    })(0);
+  }
+  function qCount(){var n=0,q=qLoad();for(var k in q)if(!(CUR&&CUR.sid===k))n++;return n;}
+
+  /* ---------- 診断カード（設定画面） ---------- */
+  var ERR={nourl:'送信先URLが入っていません',network:'GASに届きません（ネット接続・URL・デプロイを確認）',timeout:'時間切れ（電波が弱い・GASが混んでいる）',auth:'合言葉がちがいます',beacon:'sendBeaconが使えませんでした',unknown:'原因不明のエラー'};
+  function diagHtml(){
+    var l=lastGet(),n=qCount(),res;
+    if(!l.at)res='まだ送っていません';
+    else if(l.ok===true)res='<span style="color:var(--gn)">✓ GASが受け取りました</span>';
+    else if(l.ok===null)res='送信済み（届いたかは次に開いたとき確認）';
+    else res='<span style="color:var(--rd)">✗ '+(ERR[l.err]||l.err)+'</span>';
+    return '<div class="lbl">学習ログの送信状態</div>'
+      +'<div style="font-size:13px;line-height:1.9">'
+      +'バージョン：v'+VER+'（'+APP+'）<br>'
+      +'送信先：'+(SLOG_URL?'設定ずみ（…'+SLOG_URL.slice(-12)+'）':'<span style="color:var(--rd)">未設定</span>')+'<br>'
+      +'未送信：<b>'+n+'</b>件<br>'
+      +'最後の送信：'+(l.at?l.at.slice(5,16)+'　'+(l.mode||'')+'（'+(l.status||'')+'・'+(l.total||0)+'問・'+(l.how||'')+'）':'－')+'<br>'
+      +'結果：'+res+'</div>'
+      +'<div id="SLOGT" style="font-size:13px;margin-top:6px;min-height:18px"></div>'
+      +'<div style="display:flex;gap:8px;margin-top:8px">'
+      +'<button type="button" id="SLOGPING" style="flex:1;padding:10px;border-radius:8px;border:1.5px solid var(--bl,#2558c8);background:#fff;color:var(--bl,#2558c8);font-weight:700;font-family:inherit">接続テスト</button>'
+      +'<button type="button" id="SLOGFL" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--bl,#2558c8);color:#fff;font-weight:700;font-family:inherit">未送信を今すぐ送る</button></div>';
+  }
+  function renderDiag(){
+    var pg=g('PG4');if(!pg)return;
+    var c=g('SLOGCARD');
+    if(!c){c=document.createElement('div');c.className='card';c.id='SLOGCARD';pg.appendChild(c);}
+    c.innerHTML=diagHtml();
+    g('SLOGPING').onclick=function(){
+      var t=g('SLOGT');t.textContent='確認中…';
+      jsonp({action:'ping',pass:SLOG_PASS},function(ok,data){
+        if(!g('SLOGT'))return;
+        if(ok&&data.auth)g('SLOGT').innerHTML='<span style="color:var(--gn)">✓ GASとつながりました（合言葉もOK）</span>';
+        else if(ok)g('SLOGT').innerHTML='<span style="color:var(--rd)">✗ つながりましたが、合言葉がちがいます</span>';
+        else g('SLOGT').innerHTML='<span style="color:var(--rd)">✗ '+(ERR[data.error]||'つながりません')+'</span>';
+      });
+    };
+    g('SLOGFL').onclick=function(){var t=g('SLOGT');t.textContent=qCount()?'送信中…':'未送信はありません';flush();};
   }
 
   /* ---------- 表示用の文字（モード・難易度・まちがい） ---------- */
@@ -165,7 +246,7 @@
     });
     wrap('icFinish',function(){var IC=window.IC;if(CUR&&IC&&CUR.ref===IC.qs)close(IC.i>=IC.qs.length?'完了':'途中終了');});
     // ホーム（0）・履歴（3）・設定（4）へ移ったら途中終了
-    wrap('shP',function(n){if(n===0||n===3||n===4)close('途中終了');});
+    wrap('shP',function(n){if(n===0||n===3||n===4)close('途中終了');},function(n){if(n===4)renderDiag();});
   }else{
     var CATN={vocab:'単語・熟語',reorder:'並べ替え',dialogue:'会話応答'};
     wrap('finish',null,function(q,ok){
@@ -184,7 +265,7 @@
       rec(s,0,{q:q,ok:!!ok,w:cut((q.grade||'4')+'級 リスニング ('+(q.topic||'')+')：'+cut(q.lines[0][1],40)+' → '+q.answer,120)});
       close('完了');
     });
-    wrap('shP',function(n){if(n===0||n===3||n===4)close('途中終了');});
+    wrap('shP',function(n){if(n===0||n===3||n===4)close('途中終了');},function(n){if(n===4)renderDiag();});
     // 単語スピード（eiken_words.js が出す合図を受け取る）
     document.addEventListener('ekw:judge',function(e){
       var d=e.detail||{};if(!d.sess||!d.word)return;
@@ -201,15 +282,18 @@
   // 隠れたときは「ここまで」を送るだけでセッションは続ける（続けて解けば同じ行が上書きされる）
   document.addEventListener('visibilitychange',function(){
     if(document.visibilityState==='hidden'&&CUR&&CUR.order.length)send(payload(CUR,'途中終了'),true);
+    if(document.visibilityState==='visible')setTimeout(flush,1500);   // もどってきたら、残っている分を送り直す
   });
   window.addEventListener('pagehide',function(){
     if(CUR&&CUR.order.length)send(payload(CUR,'途中終了'),true);
   });
 
-  // 起動時：前回送れなかった分を送り直す
+  // 起動時：前回送れなかった分を送り直す。開いているあいだも1分ごとに確認
   if(document.readyState==='complete')setTimeout(flush,3000);
   else window.addEventListener('load',function(){setTimeout(flush,3000);});
+  setInterval(function(){if(qCount())flush();},60000);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderDiag);else renderDiag();
 
   // テスト・確認用（本番の動きには使わない）
-  window.SLOG={_cur:function(){return CUR;},_queue:qLoad,_flush:flush,_set:function(u,p){SLOG_URL=u;SLOG_PASS=p||'';}};
+  window.SLOG={ver:VER,_cur:function(){return CUR;},_queue:qLoad,_last:lastGet,_flush:flush,_set:function(u,p){SLOG_URL=u;SLOG_PASS=p||'';}};
 })();
