@@ -17,7 +17,7 @@
   var SLOG_URL  = 'https://script.google.com/macros/s/AKfycbxx5tzk4-OxMRn0CrmcDDCrgaE5zI8azRFCUI9P2XUGgtb_xU3OoHZachU5QGA_CynWyg/exec';   // 例：'https://script.google.com/macros/s/xxxxxxxx/exec'
   var SLOG_PASS = 'ino-family0702';   // GAS の PASSCODE と同じ文字列
 
-  var VER='3', QKEY='slog_q', LKEY='slog_last', MAXW=30, MAXURL=7000;
+  var VER='4', QKEY='slog_q', LKEY='slog_last', MAXW=30, MAXURL=7000;
   var APP=/eiken\.html/i.test(location.pathname)||!!document.getElementById('OM')?'英検':'中学受験';
   var CUR=null;          // いまのセッション
 
@@ -74,6 +74,23 @@
     tm=setTimeout(function(){fin(false,{error:'timeout'});},20000);
     (document.head||document.documentElement).appendChild(el);
   }
+  // v4：まず fetch（返事を読む・Cookie を送らない）で送り、だめなら JSONP。
+  // iPad の Safari は「サイト越えトラッキングを防ぐ」がオンだと JSONP（script タグ）が止められることがあるため。
+  var HOW='';
+  function call(params,cb){
+    if(!SLOG_URL){cb(false,{error:'nourl'});return;}
+    if(!window.fetch){HOW='JSONP';jsonp(params,cb);return;}
+    var qs=['_='+Date.now()];for(var k in params)qs.push(k+'='+encodeURIComponent(params[k]));
+    var url=SLOG_URL+(SLOG_URL.indexOf('?')<0?'?':'&')+qs.join('&'),ac=null,tm,done=false;
+    try{ac=new AbortController();}catch(e){}
+    tm=setTimeout(function(){if(ac)try{ac.abort();}catch(e){}},15000);
+    var opt={method:'GET',credentials:'omit',cache:'no-store',redirect:'follow'};if(ac)opt.signal=ac.signal;
+    fetch(url,opt).then(function(r){return r.json();}).then(function(d){
+      clearTimeout(tm);if(done)return;done=true;HOW='fetch';cb(!!(d&&d.ok),d||{});
+    }).catch(function(){
+      clearTimeout(tm);if(done)return;done=true;HOW='JSONP';jsonp(params,cb);
+    });
+  }
   // URL が長くなりすぎないように、まちがいの文を短くしたり数を減らしたりする
   function packed(p){
     var q={};for(var k in p)q[k]=p[k];
@@ -86,10 +103,10 @@
   function sendJsonp(p,done){
     if(BUSY[p.sid]){if(done)done(false);return;}
     BUSY[p.sid]=1;
-    jsonp({action:'log',d:packed(p)},function(ok,data){
+    call({action:'log',d:packed(p)},function(ok,data){
       delete BUSY[p.sid];
       if(ok){var q2=qLoad();if(q2[p.sid]&&q2[p.sid].ts<=p.ts){delete q2[p.sid];qSave(q2);}}
-      lastSet({at:stamp(new Date()),mode:p.mode,status:p.status,total:p.total,how:'通常',ok:ok,err:ok?'':(data.error||'unknown')});
+      lastSet({at:stamp(new Date()),mode:p.mode,status:p.status,total:p.total,how:'通常・'+HOW,ok:ok,err:ok?'':(data.error||'unknown')});
       if(done)done(ok);
     });
   }
@@ -148,9 +165,9 @@
     c.innerHTML=diagHtml();
     g('SLOGPING').onclick=function(){
       var t=g('SLOGT');t.textContent='確認中…';
-      jsonp({action:'ping',pass:SLOG_PASS},function(ok,data){
+      call({action:'ping',pass:SLOG_PASS},function(ok,data){
         if(!g('SLOGT'))return;
-        if(ok&&data.auth)g('SLOGT').innerHTML='<span style="color:var(--gn)">✓ GASとつながりました（合言葉もOK）</span>';
+        if(ok&&data.auth)g('SLOGT').innerHTML='<span style="color:var(--gn)">✓ GASとつながりました（合言葉もOK・'+HOW+'）</span>';
         else if(ok)g('SLOGT').innerHTML='<span style="color:var(--rd)">✗ つながりましたが、合言葉がちがいます</span>';
         else g('SLOGT').innerHTML='<span style="color:var(--rd)">✗ '+(ERR[data.error]||'つながりません')+'</span>';
       });
