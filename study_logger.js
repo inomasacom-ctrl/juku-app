@@ -63,7 +63,7 @@
       return;   // 届いたか分からないので端末にも残しておく（上書き方式なので送り直しても重複しない）
     }
     try{
-      fetch(SLOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:body})
+      fetch(SLOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:body})
         .then(function(){var q2=qLoad();if(q2[p.sid]&&q2[p.sid].ts<=p.ts){delete q2[p.sid];qSave(q2);}})
         .catch(function(){});
     }catch(e){}
