@@ -1654,6 +1654,8 @@ function chkA(){
   var ans=q.answer||'',desc0=isDesc(ans);
   stpT();SE.done=true;
   if(hasRb){selfJudge();return;}
+  // 抜き出し問題（nuki:true）：本文どおり・字数どおりのときだけ○（長く書いた・一部だけは×。句読点・空白は無視）
+  if(q.nuki){finRes(nrm(ta.value)===nrm(ans));return;}
   if(desc0){
     if(nrm(ta.value)===nrm(ans))finRes(true);else selfJudge();
     return;
