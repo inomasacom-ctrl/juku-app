@@ -137,6 +137,11 @@ select:disabled{opacity:.4}
 .myans{background:var(--card);border:1px solid var(--b1);border-radius:6px;padding:8px 10px;margin-top:8px;font-size:13px;color:var(--tx);white-space:pre-wrap}
 .ewb{margin-top:8px;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:700;background:var(--blbg);color:var(--bltx)}
 .ewb.grad{background:var(--ambg);color:var(--amtx)}
+.twn{border-radius:8px;padding:8px 12px;margin:-4px 0 12px;font-size:14px;font-weight:700;display:none}
+.twn.on{display:block}
+.twn.lw{background:var(--ambg);color:var(--amtx);border:1.5px solid var(--am)}
+.twn.ov{background:var(--rdbg);color:var(--rdtx);border:1.5px solid var(--rd)}
+.tmn{margin-top:8px;padding:8px 10px;border-radius:6px;font-size:13px;font-weight:700;background:var(--ambg);color:var(--amtx)}
 </style>
 </head>
 <body>
@@ -144,7 +149,8 @@ select:disabled{opacity:.4}
 <div class="hdr">
   <h1>&#128218; 中学受験 問題アプリ</h1>
   <span class="hbg">四谷大塚 4年</span>
-  <a href="eiken.html" style="margin-left:auto;font-size:12px;font-weight:700;color:#6a3fb5;background:#f1ebfb;border:1px solid #6a3fb5;border-radius:8px;padding:6px 10px;text-decoration:none;white-space:nowrap">&#128292; 英検</a>
+  <a href="honban.html" style="margin-left:auto;font-size:12px;font-weight:700;color:#b06a00;background:#fdf4e3;border:1px solid #b06a00;border-radius:8px;padding:6px 10px;text-decoration:none;white-space:nowrap">&#9201; 本番練習</a>
+  <a href="eiken.html" style="font-size:12px;font-weight:700;color:#6a3fb5;background:#f1ebfb;border:1px solid #6a3fb5;border-radius:8px;padding:6px 10px;text-decoration:none;white-space:nowrap">&#128292; 英検</a>
 </div>
 <div class="main" id="MAIN">
   <div class="pg on" id="PG0">
@@ -225,6 +231,13 @@ select:disabled{opacity:.4}
             <option value="0">全問</option>
           </select>
         </div>
+        <div class="fg"><label>時間の練習</label>
+          <select id="FTM">
+            <option value="warn">注意だけ（時間オーバーを知らせる）</option>
+            <option value="strict">きびしく（時間オーバーは×）</option>
+            <option value="off">なし（今まで通り）</option>
+          </select>
+        </div>
       </div>
       <div class="fr">
         <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;padding:4px 2px">
@@ -295,6 +308,7 @@ select:disabled{opacity:.4}
     <div id="QPANE">
     <div class="ph"><div class="pp" id="PP">1/3問</div><div class="pd" id="PD"></div></div>
     <div class="tw"><div><div class="tn" id="TN">-:--</div><div class="ti" id="TI"></div></div><div class="tk"><div class="tf" id="TF"></div></div></div>
+    <div class="twn" id="TWN"></div>
     <div class="card">
       <div class="qm" id="QM"></div>
       <div class="qx" id="QX"></div>
@@ -583,6 +597,8 @@ document.addEventListener('DOMContentLoaded',function(){
     })(fi[i]);
   }
   loadTH();kgLoadCfg();kgBindCfg();
+  try{var tmv=localStorage.getItem('jtm3');if(tmv&&ge('FTM').querySelector('option[value="'+tmv+'"]'))ge('FTM').value=tmv;}catch(e){}
+  ge('FTM').addEventListener('change',function(){try{localStorage.setItem('jtm3',this.value);}catch(e){}});
   if(ge('FTH')){ge('FTH').value=String(TH);}
   if(ge('FDD')){ge('FDD').checked=DD;}
   // 既存データ（旧バージョン）を学習者①へ引き継ぎ（初回のみ）
@@ -1531,8 +1547,10 @@ function renderRes(ok,flip){
     else if(SE._ewStatus==='same_day')ewb='<div class="ewb">&#128197; 今日すでに1回カウント済み（別の日に正解すると卒業に近づきます：'+curC+'/'+TH+'回）</div>';
   }
   var html='<div class="exp '+(ok?'ok':'ng')+'">'
-    +'<div class="exh">'+(ok?'&#9989; 正解！':'&#10060; 不正解。正解：'+(q.fmt==='choice'&&SE.cmap?lbMap(q.answer,SE.cmap):q.answer))+'</div>'
+    +'<div class="exh">'+(ok?'&#9989; 正解！':(SE.tx?'&#10060; 答えは合っていたけど、時間オーバーなので×（復習リストに入ります）':'&#10060; 不正解。正解：'+(q.fmt==='choice'&&SE.cmap?lbMap(q.answer,SE.cmap):q.answer)))+'</div>'
+    +(SE.tov?'<div class="tmn">&#9201; 目安'+fmtS(SE.ttgt)+'のところ、'+fmtS(SE.tuse)+'かかったよ（'+fmtS(SE.tuse-SE.ttgt)+'オーバー）。'+(ok?'正解だけど、本番ならほかの問題の時間がなくなってしまう。次はもっと速く！':'時計を見て、方針が立たないときは印をつけて次へ進もう。')+'</div>':'')
     +(q.fmt==='choice'&&SE.cmap?lbMap(q.explanation||'',SE.cmap):(q.explanation||''))+(q.point?'<div class="pt">&#128204; '+(q.fmt==='choice'&&SE.cmap?lbMap(q.point,SE.cmap):q.point)+'</div>':'')+ewb+'</div>';
+  if(SE.tx)flip=false;  // 時間オーバーの×は取り消さない
   if(!ok&&flip)html+='<button class="nxbtn" id="FLIP" style="background:var(--gn);margin-bottom:8px">&#9989; やっぱり合っていた（○にする）</button>';
   html+='<button class="nxbtn" id="NX">'+(hn?'次の問題へ &#8594;':'結果を見る &#8594;')+'</button>';
   ge('RA').innerHTML=html;
@@ -1542,6 +1560,11 @@ function renderRes(ok,flip){
 // 結果を確定して採点（×リスト＋履歴リストEWの連続正解カウントも更新）
 function finRes(ok){
   var q=SE.qs[SE.idx],sub=q.subject,id=q.id;
+  var md=tmMode();
+  SE.tov=(md!=='off'&&TS<0);SE.tuse=TM-TS;SE.ttgt=TM;SE.tx=false;
+  if(!SE.over)SE.over=[];SE.over[SE.idx]=SE.tov;
+  if(SE.tov&&ok&&md==='strict'){ok=false;SE.tx=true;}  // 答えは合っていても時間オーバーは×
+  var tw=ge('TWN');if(tw)tw.className='twn';
   SE._pEW=(id in EW)?ewClone(EW[id]):null; // 取り消し用に、今回採点前の履歴状態を記憶
   ST2.total++;if(!ST2.sub[sub])ST2.sub[sub]={t:0,c:0};ST2.sub[sub].t++;
   if(ok){
@@ -1654,6 +1677,8 @@ function chkA(){
   var ans=q.answer||'',desc0=isDesc(ans);
   stpT();SE.done=true;
   if(hasRb){selfJudge();return;}
+  // 抜き出し問題（nuki:true）：本文どおり・字数どおりのときだけ○（長く書いた・一部だけは×。句読点・空白は無視）
+  if(q.nuki){finRes(nrm(ta.value)===nrm(ans));return;}
   if(desc0){
     if(nrm(ta.value)===nrm(ans))finRes(true);else selfJudge();
     return;
@@ -1667,12 +1692,17 @@ function shR(){
   var t=SE.qs.length,p=Math.round(c/t*100);
   var cm=p===100?'&#127881; パーフェクト！':p>=80?'&#127775; すばらしい！':p>=60?'&#128077; よくできました':p>=40?'&#128218; もう一度！':'&#128170; 復習しよう';
   var sc=ge('RS');sc.textContent=c+'/'+t;sc.style.color=p>=80?'var(--gn)':p>=50?'var(--am)':'var(--rd)';
-  ge('RL').textContent='問正解（'+p+'%）';ge('RM').innerHTML=cm;
-  var bd='';for(var i=0;i<SE.res.length;i++)bd+='<span style="font-size:13px;color:'+(SE.res[i]?'var(--gn)':'var(--rd)')+'">'+(i+1)+'問：'+(SE.res[i]?'○':'×')+'</span> ';
+  ge('RL').textContent='問正解（'+p+'%）';
+  var ovn=0;if(SE.over)for(var oi=0;oi<SE.over.length;oi++)if(SE.over[oi])ovn++;
+  ge('RM').innerHTML=cm+(tmMode()!=='off'?'<div style="font-size:14px;margin-top:6px;color:'+(ovn?'var(--rd)':'var(--gn)')+'">&#9201; 時間オーバー：'+ovn+'問'+(ovn?'（目安の時間を意識しよう）':'（時間内にできた！）')+'</div>':'');
+  var bd='';for(var i=0;i<SE.res.length;i++)bd+='<span style="font-size:13px;color:'+(SE.res[i]?'var(--gn)':'var(--rd)')+'">'+(i+1)+'問：'+(SE.res[i]?'○':'×')+(SE.over&&SE.over[i]?'⏱':'')+'</span> ';
   ge('RB').innerHTML=bd;
   HS.push({d:new Date().toLocaleDateString('ja-JP'),s:c+'/'+t,p:p});svH();shP(2);
 }
-function stT(sec){stpT();if(sec===undefined)return;TS=sec;TM=sec;rT();TID=setInterval(function(){TS--;rT();if(TS<=-60)stpT();},1000);}
+function stT(sec){stpT();if(sec===undefined)return;TS=sec;TM=sec;rT();TID=setInterval(function(){TS--;rT();if(TS<=-3600)stpT();},1000);}
+/* 時間の練習モード：off／warn（注意だけ）／strict（時間オーバーは×） */
+function tmMode(){var el=ge('FTM');return el?el.value:'warn';}
+function fmtS(a){a=Math.abs(a);var m=Math.floor(a/60),s=a-m*60;return m?(m+'分'+(s?s+'秒':'')):(s+'秒');}
 function stpT(){clearInterval(TID);TID=null;}
 function rT(){
   var el=ge('TN'),fl=ge('TF');if(!el)return;
@@ -1680,6 +1710,12 @@ function rT(){
   el.textContent=(TS<0?'-':'')+m+':'+('0'+s).slice(-2);
   el.className='tn'+(TS<=0?' ov':TS<=TM*0.3?' wn':'');
   if(fl){fl.style.width=Math.max(0,TS/TM*100)+'%';fl.style.background=TS<=0?'var(--rd)':TS<=TM*0.3?'var(--am)':'var(--bl)';}
+  var wn=ge('TWN');if(!wn)return;
+  var md=tmMode();
+  if(md==='off'||SE.done||!ge('PG1').classList.contains('on')){wn.className='twn';return;}
+  if(TS<0){wn.className='twn on ov';wn.textContent='⏰ 時間オーバー！（'+fmtS(-TS)+'こえている）'+(md==='strict'?'このまま答えると×になるよ。':'本番なら、印をつけて次へ進む時間だよ。');}
+  else if(TS<=TM*0.3){wn.className='twn on lw';wn.textContent='⏳ あと'+fmtS(TS)+'！';}
+  else wn.className='twn';
 }
 function rnH(){
   var el=ge('HL');
@@ -2205,6 +2241,6 @@ function rstA(){
 }
 </script>  
 <script src="ai_tutor.js"></script>
-<script src="study_logger.js?v=5"></script>
+<script src="study_logger.js?v=4"></script>
 </body>
 </html>
