@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>本番練習（時間配分トレーニング）</title>
+<style>
+:root{--bg:#f5f4f0;--card:#fff;--b1:#e5e3dc;--b2:#ccc9be;--tx:#1a1917;--mt:#6b6860;--ht:#9b9890;--bl:#2558c8;--blbg:#eaf0fd;--bltx:#1a3a8f;--gn:#1e7a3c;--gnbg:#eaf5ee;--gntx:#155228;--rd:#c0392b;--rdbg:#fdf0ee;--rdtx:#7a1a12;--am:#b06a00;--ambg:#fdf4e3;--amtx:#6b4000}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"Hiragino Sans",sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.6}
+.wrap{max-width:900px;margin:0 auto;padding:12px 12px 120px}
+.hdr{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.hdr h1{font-size:17px}
+.hdr a{margin-left:auto;font-size:12px;color:var(--bl);text-decoration:none;border:1px solid var(--bl);border-radius:8px;padding:5px 10px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--b1);border-radius:12px;padding:14px;margin-bottom:12px}
+.lbl{font-size:12px;font-weight:700;color:var(--mt);margin-bottom:8px}
+.fr{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.fg{display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px}
+.fg label{font-size:11px;color:var(--mt)}
+select{border:1px solid var(--b2);border-radius:8px;padding:9px 10px;font-size:14px;background:#fff;width:100%;font-family:inherit}
+.btn{border:none;border-radius:8px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;min-height:46px;touch-action:manipulation}
+.b-bl{background:var(--bl);color:#fff}.b-gn{background:var(--gn);color:#fff}.b-rd{background:var(--rd);color:#fff}.b-am{background:var(--am);color:#fff}
+.b-wh{background:#fff;color:var(--tx);border:1.5px solid var(--b2)}
+.btn:disabled{opacity:.4}
+.note{font-size:12px;color:var(--mt);line-height:1.7}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.chk input{width:18px;height:18px}
+/* 試験画面 */
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--b1);padding:8px 10px;display:flex;align-items:center;gap:12px;margin:-12px -12px 10px}
+.clk{flex-shrink:0}
+.tinfo{flex:1;min-width:0;font-size:13px;line-height:1.5}
+.tinfo b{font-size:15px}
+.remain{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.pace{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:700}
+.pace.ok{background:var(--gnbg);color:var(--gntx)}.pace.ng{background:var(--rdbg);color:var(--rdtx)}.pace.mid{background:var(--ambg);color:var(--amtx)}
+.nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.nv{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--b2);background:#fff;font-size:13px;font-weight:700;cursor:pointer;position:relative}
+.nv.ans{background:var(--blbg);border-color:var(--bl);color:var(--bltx)}
+.nv.cur{outline:3px solid var(--am);outline-offset:1px}
+.nv.flg::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--rd)}
+.qh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:12px}
+.tg{padding:2px 8px;border-radius:12px;font-weight:700;background:var(--bg);color:var(--mt)}
+.qx{white-space:pre-wrap;font-size:16px;line-height:1.9;margin-bottom:12px}
+.qsvg{background:#fff;border:1px solid var(--b1);border-radius:10px;padding:8px;margin-bottom:12px;text-align:center}
+.qsvg svg{max-width:100%;height:auto}
+.cs{display:flex;flex-direction:column;gap:8px}
+.cb{border:1.5px solid var(--b2);border-radius:8px;padding:11px 13px;font-size:14px;text-align:left;background:#fff;font-family:inherit;cursor:pointer;display:flex;gap:8px}
+.cb.sl{border-color:var(--bl);background:var(--blbg)}
+.ta{width:100%;border:1.5px solid var(--b2);border-radius:8px;padding:10px;font-size:15px;min-height:56px;font-family:inherit}
+.sg2{margin-bottom:8px}.sg2 .s{font-size:12px;color:var(--mt);margin-bottom:3px}
+.psg{background:#fffdf7;border:1px solid #e8dfc8;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.psg summary{font-weight:700;color:var(--bl);cursor:pointer;font-size:13px}
+.psg .px{white-space:pre-wrap;font-size:15px;line-height:1.95;max-height:55vh;overflow:auto;margin-top:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--b1);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0));display:flex;gap:6px;z-index:30}
+.bar .btn{flex:1;padding:10px 6px;font-size:14px}
+.warn{border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:700}
+.warn.st{background:var(--ambg);color:var(--amtx);border:1.5px solid var(--am)}
+.warn.cp{background:#eef3ff;color:var(--bltx);border:1.5px solid var(--bl)}
+.cpb{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.cpb button{flex:1;min-width:70px}
+/* 結果 */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.sc{background:var(--card);border:1px solid var(--b1);border-radius:10px;padding:10px;text-align:center}
+.sc .n{font-size:24px;font-weight:800}.sc .l{font-size:11px;color:var(--mt)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--b1);padding:6px 4px;text-align:left;vertical-align:top}
+.tb{height:8px;border-radius:4px;background:var(--bl);display:inline-block}
+.tb.ov{background:var(--rd)}
+.mk-o{color:var(--gn);font-weight:800}.mk-x{color:var(--rd);font-weight:800}.mk-b{color:var(--am);font-weight:800}
+.sj{border:1px solid var(--b1);border-radius:10px;padding:10px;margin-bottom:10px;background:#fff}
+.sj .m{background:var(--bg);border-radius:6px;padding:6px 8px;margin:6px 0;white-space:pre-wrap;font-size:13px}
+.hist td,.hist th{font-size:12px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== 設定画面 ===== -->
+<div id="S0">
+  <div class="hdr"><h1>&#9201; 本番練習（時間配分トレーニング）</h1><a href="index.html">&#8592; 問題アプリへ</a></div>
+  <div id="LD" class="card">問題データを読み込み中…</div>
+  <div id="SET" class="hide">
+  <div class="card">
+    <div class="lbl">テストの設定</div>
+    <div class="fr">
+      <div class="fg"><label>科目</label><select id="FS"><option>算数</option><option>国語</option><option>理科</option><option>社会</option></select></div>
+      <div class="fg"><label>巻</label><select id="FSER"><option value="下">4年下</option><option value="上">4年上</option><option value="5上">5年上</option><option value="5下">5年下</option></select></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>範囲（はじめの回）</label><select id="FK1"></select></div>
+      <div class="fg"><label>範囲（おわりの回）</label><select id="FK2"></select></div>
+      <div class="fg"><label>大きさ</label><select id="FSZ"><option value="1">本番サイズ</option><option value="0.5">ハーフ（時間も問題数も半分）</option></select></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>モード</label><select id="FMD"><option value="pr">練習（目標ペースを表示）</option><option value="hb">本番（目標ペースを出さない）</option></select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="FRM"> 残り時間を数字でも出す（はじめは出さずに時計で読む練習がおすすめ）</label>
+    <label class="chk"><input type="checkbox" id="FCP" checked> 時計チェック（時間の1/4・半分・3/4で「あと何分？」と聞く）</label>
+    <div class="note" id="PLAN" style="margin:8px 0"></div>
+    <button class="btn b-bl" id="START" style="width:100%">テストを始める &#9654;</button>
+  </div>
+  <div class="card note">
+    <b>このページのルール（本番と同じ）</b><br>
+    ・ヒントは出ません。答え合わせは最後にまとめて行います。<br>
+    ・上の時計は今の時刻です。<span style="color:#2558c8;font-weight:700">青いところ</span>がテストの時間、針が青の終わりに来たら終了です。<br>
+    ・1問に時間をかけすぎると「印をつけて次へ」の合図が出ます。わからない問題は印をつけて飛ばし、あとで戻りましょう（上の番号ボタンでどの問題にも戻れます）。<br>
+    ・空欄は0点。最後は分からなくても何か書く。
+  </div>
+  <div class="card">
+    <div class="lbl">これまでの記録（新しい順）</div>
+    <div id="HIST" class="note">まだ記録はありません</div>
+  </div>
+  </div>
+</div>
+
+<!-- ===== 試験画面 ===== -->
+<div id="S1" class="hide">
+  <div class="top">
+    <canvas id="CLK" class="clk" width="92" height="92" style="width:92px;height:92px"></canvas>
+    <div class="tinfo">
+      <div id="TSE"></div>
+      <div id="TRM" class="remain hide"></div>
+      <div id="PACE"></div>
+    </div>
+  </div>
+  <div id="WARN"></div>
+  <div class="nav" id="NAV"></div>
+  <div class="card" id="QBOX"></div>
+</div>
+<div class="bar hide" id="BAR">
+  <button class="btn b-wh" id="BPV">&#9664; 前へ</button>
+  <button class="btn b-am" id="BFL">印をつけて次へ</button>
+  <button class="btn b-bl" id="BNX">次へ &#9654;</button>
+  <button class="btn b-rd" id="BEND" style="flex:.8">終える</button>
+</div>
+
+<!-- ===== 結果画面 ===== -->
+<div id="S2" class="hide">
+  <div class="hdr"><h1>&#128202; 結果と時間の使い方</h1></div>
+  <div id="RES"></div>
+  <button class="btn b-bl" id="BACK" style="width:100%;margin-top:6px">設定画面にもどる</button>
+</div>
+
+</div>
+<script>
+/* ==== index.html と同じ採点・表示ルール（ここから） ==== */
+function sanitizeSvg(s){
+  if(!s)return '';
+  return String(s).replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,'');
+}
+function czParse(s){
+  var out=[],re=/\{\{([^}]*)\}\}/g,last=0,m;
+  while((m=re.exec(s))!==null){
+    if(m.index>last)out.push({t:0,v:s.slice(last,m.index)});
+    var pr=m[1].split('|');
+    out.push({t:1,v:pr[0],r:pr[1]||''});
+    last=re.lastIndex;
+  }
+  if(last<s.length)out.push({t:0,v:s.slice(last)});
+  return out;
+}
+function czAnswers(s){var a=[],p=czParse(s);for(var i=0;i<p.length;i++)if(p[i].t===1)a.push(p[i].v);return a;}
+function gSubs(ans){
+  var s=[],pos=0;
+  while(pos<ans.length){
+    var p=ans.indexOf('(',pos);if(p<0)break;
+    var e=ans.indexOf(')',p+1);if(e<0)break;
+    var num=ans.slice(p+1,e),ok=true;
+    for(var ci=0;ci<num.length;ci++){var cc=num.charCodeAt(ci);if(cc<48||cc>57){ok=false;break;}}
+    if(!ok){pos=e+1;continue;}
+    var nx=ans.length,np=ans.indexOf('(',e+1);if(np>=0)nx=np;
+    var a=ans.slice(e+1,nx).trim();
+    while(a.length>0){var fc=a.charCodeAt(0);if(fc===32||fc===12288||fc===58||fc===65306||fc===10||fc===13)a=a.slice(1);else break;}
+    s.push({n:num,a:a});pos=e+1;
+  }
+  return s.length>=2?s:null;
+}
+function qVar(q){
+  if(!q||!q.vars||!q.vars.length||q._var!==undefined)return q;
+  var k=Math.floor(Math.random()*(q.vars.length+1));
+  var r={};for(var key in q)r[key]=q[key];
+  r._var=k;
+  if(k===0)return r;
+  var v=q.vars[k-1];for(var key2 in v)r[key2]=v[key2];
+  if('hint' in v)r.hints=v.hint?[v.hint]:[];
+  return r;
+}
+function nm(s){
+  var r='';for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c===32||c===12288||c===10||c===13)continue;r+=s[i].toLowerCase();}return r;
+}
+// 表記ゆれを正規化する
+function nrm(s){
+  s=nm(s);
+  // 単位表記の統一（cm²⇔cm2、m²⇔m2、cm³⇔cm3等）
+  s=s.replace(/cm²/g,'cm2').replace(/cm³/g,'cm3').replace(/m²/g,'m2').replace(/m³/g,'m3');
+  // 数字の後の単位（「円」「度」「m」「km」「cm」「本」「個」「袋」「kg」「g」等）を含む場合と含まない場合を吸収
+  // 漢数字・算用数字の混在正規化
+  var kn={'一':'1','二':'2','三':'3','四':'4','五':'5','六':'6','七':'7','八':'8','九':'9','十':'10','百':'100','千':'1000'};
+  for(var k in kn)s=s.split(k).join(kn[k]);
+  // 全角数字→半角
+  s=s.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);});
+  // 「時速○km」→「○km」、「○km/h」→「○km」などゆれを吸収
+  s=s.replace(/時速/g,'').replace(/分速/g,'').replace(/秒速/g,'');
+  // 小数点の表記ゆれ
+  s=s.replace(/・/g,'.');
+  // 句読点・区切り記号・かっこを無視（記号のゆれを吸収）
+  s=s.replace(/[、。，,「」『』（）\(\):：;；]/g,'');
+  return s;
+}
+// 数値を抽出して比較（単位が違っても数値が合っていれば正解）
+function extractNums(s){
+  var matches=s.match(/\d+(?:\.\d+)?/g);
+  return matches?matches.map(Number):[];
+}
+// 答えが数値系かどうか判定
+function isNumericAnswer(s){
+  return /^\d/.test(s.trim()) || /^\(1\)/.test(s.trim());
+}
+// メイン答え合わせ関数
+// 採点：1=正解 0=不正解 2=自己判定へ（答えの一部だけ書かれているとき）
+var MA_KEY=['午前','午後','東','西','南','北','上弦','下弦','満月','新月','以上','以下','未満','直列','並列','酸性','中性','アルカリ性','右','左'];
+function maVal(s){
+  var f=s.match(/^[^\d]*(\d+)\/(\d+)[^\d]*$/);if(f&&+f[2]!==0)return (+f[1])/(+f[2]);
+  var n=s.match(/\d+(?:\.\d+)?/g);if(n&&n.length===1)return +n[0];
+  return null;
+}
+function mA3(ua,ca){
+  var u=nrm(ua), c=nrm(ca);
+  if(u===c)return 1;
+  if(u==='')return 0;
+  // 記号の組（アとエ／イ、オ など）は順番ちがいも正解
+  var lbl=function(x){return String(x).replace(/[、，,・\s　と]+/g,'');}, LB=/^[ア-コA-J①-⑩]+$/;
+  var ul=lbl(ua), cl=lbl(ca);
+  if(/[、，,・と]/.test(ca)&&cl.length>=2&&cl.length<=6&&LB.test(cl)&&LB.test(ul)&&ul.length===cl.length&&ul.split('').sort().join('')===cl.split('').sort().join(''))return 1;
+  // 方角・午前午後などの大事な言葉が正解にあるのに答えにない→不正解
+  for(var k=0;k<MA_KEY.length;k++){var kw=MA_KEY[k];if(c.indexOf(kw)>=0&&u.indexOf(kw)<0&&!(kw==='南'&&c.indexOf('南')<0))return u.length&&c.indexOf(u)>=0?2:0;}
+  var sep=function(x){return nrm(String(x).replace(/[、，,・\s　]+/g,'X'));};
+  var un=extractNums(sep(ua)), cn=extractNums(sep(ca));
+  if(cn.length>0){
+    // 数がすべて同じ順に一致
+    if(un.length===cn.length){var all=true;for(var i=0;i<un.length;i++){if(Math.abs(un[i]-cn[i])>0.001){all=false;break;}}if(all)return 1;}
+    // 分数どうしの表記ゆれ（4/6と2/3）
+    var uf=u.match(/(\d+)\/(\d+)/), cf=c.match(/(\d+)\/(\d+)/);
+    if(uf&&cf&&un.length===cn.length){if(parseInt(uf[1])*parseInt(cf[2])===parseInt(uf[2])*parseInt(cf[1]))return 1;}
+    // 分数と小数・整数（5/2と2.5）
+    var uv=maVal(u), cv=maVal(c);
+    if(uv!==null&&cv!==null&&Math.abs(uv-cv)<0.001&&(/\//.test(u)||/\//.test(c)))return 1;
+    // 割合：0.5と50%
+    var uP=u.replace('%','').replace('％',''), cP=c.replace('%','').replace('％','');
+    if(!isNaN(parseFloat(uP))&&!isNaN(parseFloat(cP))){var a=parseFloat(uP),b=parseFloat(cP);
+      if((/[%％]/.test(u)&&a>1&&b<=1&&Math.abs(a/100-b)<0.001)||(/[%％]/.test(c)&&b>1&&a<=1&&Math.abs(b/100-a)<0.001))return 1;}
+    // 数の一部だけ書いた（例：3つのうち2つ）→自己判定
+    if(un.length>0&&un.length<cn.length&&c.indexOf(u)>=0)return 2;
+    return 0;
+  }
+  // 数のない答え
+  if(u.indexOf(c)>=0)return 1;           // 正解の言葉を全部ふくむ（「です」などがついた）
+  if(c.indexOf(u)>=0)return 2;           // 正解の一部だけ→自己判定
+  return 0;
+}
+function mA(ua,ca){return mA3(ua,ca)===1;}
+// 記述（説明）系の答えかどうか。数値の列挙や短い用語は自動採点、長い文は自己採点。
+function isDesc(ans){
+  var t=(ans||'').trim();
+  if(t==='')return false;
+  if(/^[0-9０-９\s,，、\.．\/／]+$/.test(t))return false; // 数値の列挙は自動採点
+  if(t.indexOf('。')>=0)return true;                     // 文末がある＝説明文
+  if(/[→⇒＝=]/.test(t))return true;                      // 順序・対応を含む
+  if((t.match(/[・、，,]/g)||[]).length>=2)return true;    // 複数要素の列挙
+  if(t.length>=12)return true;                           // 長い答えは自己採点
+  return false;
+}
+/* ==== ここまで ==== */
+function ge(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function shArr(a){var s=a.slice();for(var i=s.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=s[i];s[i]=s[j];s[j]=t;}return s;}
+var AQ=[],PROF=1;
+try{var pp=localStorage.getItem('jprof');PROF=pp?parseInt(pp,10):1;}catch(e){}
+var DR=['基本','標準','S入門','S中堅','S上位','S最難'];
+var DT={'基本':{'choice':60,'text':90},'標準':{'choice':90,'text':150},'S入門':{'choice':120,'text':210},'S中堅':{'choice':150,'text':270},'S上位':{'choice':180,'text':360},'S最難':{'choice':240,'text':480}};
+/* 本番の形（組分けテストに合わせた時間と問題構成） */
+var PRESET={
+  '算数':{min:40,mix:{'基本':4,'標準':8,'S入門':3,'S中堅':3,'S上位':2},memo:'大問1・2（計算・一行問題）→大問3以降の順'},
+  '国語':{min:40,mix:{'基本':6,'標準':6},psg:2,memo:'漢字・知識12問＋長文2題'},
+  '理科':{min:20,mix:{'基本':8,'標準':8,'S入門':2,'S中堅':2},memo:''},
+  '社会':{min:20,mix:{'基本':12,'標準':10,'S入門':3},memo:''}
+};
+/* 1問にかけてよい時間（これを超えたら「印をつけて次へ」の合図） */
+function stuckSec(q){
+  if(Array.isArray(q.rubric)&&q.rubric.length)return 240;
+  return {'基本':60,'標準':90,'S入門':150,'S中堅':150,'S上位':180,'S最難':180}[q.diff]||120;
+}
+function wSec(q){var fk=q.fmt==='choice'?'choice':'text';return q.time&&!(q.passage_id&&q.qno===1)?q.time:((DT[q.diff]||{})[fk]||120);}
+
+/* ---- 読み込み ---- */
+fetch('questions.json').then(function(r){return r.json();}).then(function(d){
+  AQ=Array.isArray(d)?d:(d.questions||d);
+  for(var i=0;i<AQ.length;i++){var q=AQ[i];
+    if(q&&q.fmt==='cloze'&&q.cloze){
+      var an=czAnswers(q.cloze),n=0;
+      q.question=String(q.cloze).replace(/\{\{([^}|]*)(\|[^}]*)?\}\}/g,function(){n++;return an.length>1?'（ ('+n+') ）':'（　　）';});
+      q.answer=an.length>1?an.map(function(a,k){return '('+(k+1)+') '+a;}).join(' '):an[0];
+      q.fmt='text';
+    }
+  }
+  ge('LD').classList.add('hide');ge('SET').classList.remove('hide');
+  bindSet();fillKai();showHist();
+}).catch(function(e){ge('LD').textContent='読み込みエラー: '+e.message;});
+
+function bindSet(){
+  ['FS','FSER','FSZ'].forEach(function(id){ge(id).addEventListener('change',function(){if(id!=='FSZ')fillKai();else plan();});});
+  ['FK1','FK2'].forEach(function(id){ge(id).addEventListener('change',plan);});
+  ge('START').addEventListener('click',start);
+  ge('BPV').addEventListener('click',function(){go(H.cur-1);});
+  ge('BNX').addEventListener('click',function(){go(H.cur+1);});
+  ge('BFL').addEventListener('click',function(){var it=H.items[H.cur];it.flag=true;go(nextIdx());});
+  ge('BEND').addEventListener('click',function(){
+    var b=H.items.filter(function(it){return !answered(it);}).length;
+    if(confirm(b?('まだ空欄が'+b+'問あります。本当に終えますか？（分からなくても何か書くと点になることがあります）'):'テストを終えて答え合わせをしますか？'))finish(false);
+  });
+  ge('BACK').addEventListener('click',function(){show(0);showHist();});
+}
+function fillKai(){
+  var s=ge('FS').value,sr=ge('FSER').value,seen={};
+  AQ.forEach(function(q){if(q.subject===s&&q.series===sr)seen[q.kai]=1;});
+  var ks=Object.keys(seen).map(Number).sort(function(a,b){return a-b;});
+  ['FK1','FK2'].forEach(function(id,j){var el=ge(id);el.innerHTML='';ks.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent='第'+k+'回';el.appendChild(o);});
+    if(ks.length)el.value=String(j?ks[ks.length-1]:ks[Math.max(0,ks.length-4)]);});
+  plan();
+}
+function pool(){
+  var s=ge('FS').value,sr=ge('FSER').value,a=+ge('FK1').value,b=+ge('FK2').value;if(a>b){var t=a;a=b;b=t;}
+  return AQ.filter(function(q){return q.subject===s&&q.series===sr&&q.kai>=a&&q.kai<=b&&q.answer&&String(q.answer).trim();});
+}
+/* 回がかたよらないように取る */
+function pickSpread(arr,n){
+  var by={},ks=[];arr.forEach(function(q){if(!by[q.kai]){by[q.kai]=[];ks.push(q.kai);}by[q.kai].push(q);});
+  ks=shArr(ks);ks.forEach(function(k){by[k]=shArr(by[k]);});
+  var out=[],r=0;
+  while(out.length<n){var add=false;for(var i=0;i<ks.length&&out.length<n;i++){if(r<by[ks[i]].length){out.push(by[ks[i]][r]);add=true;}}if(!add)break;r++;}
+  return out;
+}
+function build(){
+  var s=ge('FS').value,P=PRESET[s],sz=+ge('FSZ').value,p=pool(),out=[];
+  var np=p.filter(function(q){return !q.passage_id;});
+  var need={},short=0;
+  DR.forEach(function(d){if(P.mix[d])need[d]=Math.max(1,Math.round(P.mix[d]*sz));});
+  DR.forEach(function(d){if(!need[d])return;var got=pickSpread(np.filter(function(q){return q.diff===d;}),need[d]);short+=need[d]-got.length;out=out.concat(got);});
+  if(short>0){ // 足りない分はほかの難易度でうめる（やさしい方から）
+    var used={};out.forEach(function(q){used[q.id]=1;});
+    var rest=np.filter(function(q){return !used[q.id]&&DR.indexOf(q.diff)<=3;});
+    out=out.concat(pickSpread(rest,short));
+  }
+  out.sort(function(a,b){return DR.indexOf(a.diff)-DR.indexOf(b.diff);});
+  if(P.psg){
+    var g={},ids=[];p.forEach(function(q){if(q.passage_id){if(!g[q.passage_id]){g[q.passage_id]=[];ids.push(q.passage_id);}g[q.passage_id].push(q);}});
+    var np2=Math.max(1,Math.round(P.psg*sz));
+    var std=shArr(ids.filter(function(id){return g[id][0].diff==='標準';})),hi=shArr(ids.filter(function(id){return g[id][0].diff!=='標準';}));
+    var chosen=[];if(std.length)chosen.push(std[0]);if(chosen.length<np2&&hi.length)chosen.push(hi[0]);
+    shArr(ids).forEach(function(id){if(chosen.length<np2&&chosen.indexOf(id)<0)chosen.push(id);});
+    chosen.forEach(function(id){out=out.concat(g[id].sort(function(a,b){return (a.qno||0)-(b.qno||0);}));});
+  }
+  return {qs:out.map(function(q){return qVar(q);}),min:Math.round(P.min*sz)};
+}
+function plan(){
+  var s=ge('FS').value,P=PRESET[s],sz=+ge('FSZ').value,p=pool();
+  var txt='制限時間 <b>'+Math.round(P.min*sz)+'分</b>／';
+  var n=0;for(var d in P.mix)n+=Math.max(1,Math.round(P.mix[d]*sz));
+  txt+='問題 約'+n+'問'+(P.psg?'＋長文'+Math.max(1,Math.round(P.psg*sz))+'題':'')+'（範囲の問題数 '+p.length+'）';
+  if(P.memo)txt+='<br>'+P.memo;
+  ge('PLAN').innerHTML=txt;
+}
+
+/* ---- 試験 ---- */
+var H=null,TICK=null;
+function show(n){[0,1,2].forEach(function(i){ge('S'+i).classList.toggle('hide',i!==n);});ge('BAR').classList.toggle('hide',n!==1);window.scrollTo(0,0);}
+function start(){
+  var b=build();if(!b.qs.length){alert('この範囲には問題がありません');return;}
+  var now=Date.now();
+  H={subj:ge('FS').value,range:ge('FSER').options[ge('FSER').selectedIndex].text+' 第'+ge('FK1').value+'〜'+ge('FK2').value+'回',
+     mode:ge('FMD').value,showRem:ge('FRM').checked,cpOn:ge('FCP').checked,
+     items:b.qs.map(function(q){return {q:q,a:{},sel:null,t:0,flag:false,seen:false};}),
+     cur:0,start:now,end:now+b.min*60000,min:b.min,cps:[],cpDone:{},warned:{},log:[]};
+  // 目標ペース：問題ごとの目安時間の比で、制限時間の95%に配分
+  var tot=0;H.items.forEach(function(it){it.w=wSec(it.q);tot+=it.w;});
+  var acc=0,usable=b.min*60*0.95;H.items.forEach(function(it){acc+=it.w;it.tgtEnd=acc/tot*usable;});
+  ge('TRM').classList.toggle('hide',!H.showRem);
+  show(1);render();
+  TICK=setInterval(tick,1000);tick();
+}
+function answered(it){
+  if(it.q.fmt==='choice')return !!it.sel;
+  for(var k in it.a)if(String(it.a[k]).trim())return true;return false;
+}
+function nextIdx(){for(var i=H.cur+1;i<H.items.length;i++)return i;for(var j=0;j<H.items.length;j++)if(!answered(H.items[j]))return j;return H.cur;}
+function go(i){if(i<0||i>=H.items.length)return;saveIn();H.cur=i;render();window.scrollTo(0,0);}
+function saveIn(){
+  var it=H.items[H.cur];if(!it||it.q.fmt==='choice')return;
+  var tas=ge('QBOX').querySelectorAll('textarea');for(var i=0;i<tas.length;i++)it.a[tas[i].getAttribute('data-k')]=tas[i].value;
+}
+function render(){
+  var it=H.items[H.cur],q=it.q;it.seen=true;
+  // 番号ボタン
+  var h='';H.items.forEach(function(x,i){h+='<button class="nv'+(answered(x)?' ans':'')+(x.flag?' flg':'')+(i===H.cur?' cur':'')+'" data-i="'+i+'">'+(i+1)+'</button>';});
+  ge('NAV').innerHTML=h;
+  Array.prototype.forEach.call(ge('NAV').querySelectorAll('.nv'),function(b){b.onclick=function(){go(+this.getAttribute('data-i'));};});
+  var x='<div class="qh"><span class="tg">問'+(H.cur+1)+' / '+H.items.length+'</span><span class="tg">'+esc(q.diff)+'</span>'+(it.flag?'<span class="tg" style="background:var(--rdbg);color:var(--rdtx)">印あり</span>':'')+'</div>';
+  if(q.passage){var first=!H.items.slice(0,H.cur).some(function(y){return y.q.passage_id===q.passage_id;});
+    x+='<details class="psg"'+(first?' open':'')+'><summary>&#128214; 本文（'+esc(q.passage_title||'')+'）</summary><div class="px">'+esc(q.passage)+'</div></details>';}
+  x+='<div class="qx">'+esc(q.question)+'</div>';
+  if(q.svg)x+='<div class="qsvg">'+sanitizeSvg(q.svg)+'</div>';
+  if(q.fmt==='choice'&&q.choices){
+    x+='<div class="cs">';q.choices.forEach(function(c,i){var lb=lbOf(c,i);x+='<button class="cb'+(it.sel===lb?' sl':'')+'" data-l="'+lb+'"><b>'+lb+'．</b><span>'+esc(trC(c))+'</span></button>';});x+='</div>';
+  }else{
+    var sb=gSubs(q.answer||'');
+    if(sb)sb.forEach(function(s){x+='<div class="sg2"><div class="s">('+s.n+') の答え</div><textarea class="ta" rows="1" data-k="'+s.n+'">'+esc(it.a[s.n]||'')+'</textarea></div>';});
+    else x+='<textarea class="ta" data-k="0" placeholder="答えを書く">'+esc(it.a['0']||'')+'</textarea>';
+  }
+  ge('QBOX').innerHTML=x;
+  Array.prototype.forEach.call(ge('QBOX').querySelectorAll('.cb'),function(b){b.onclick=function(){it.sel=this.getAttribute('data-l');render();};});
+  Array.prototype.forEach.call(ge('QBOX').querySelectorAll('textarea'),function(t){t.oninput=function(){it.a[this.getAttribute('data-k')]=this.value;var nb=ge('NAV').querySelectorAll('.nv')[H.cur];if(nb)nb.classList.toggle('ans',answered(it));};});
+  ge('BPV').disabled=H.cur===0;ge('BNX').disabled=H.cur===H.items.length-1;
+  drawWarn();
+}
+function el(){return (Date.now()-H.start)/1000;}
+function tgtIdx(sec){var n=0;H.items.forEach(function(it){if(it.tgtEnd<=sec)n++;});return n;}
+function tick(){
+  if(!H)return;
+  var it=H.items[H.cur];if(it&&!document.hidden)it.t++;
+  var e=el(),left=H.min*60-e;
+  drawClock();
+  var st=new Date(H.start),en=new Date(H.end);
+  ge('TSE').innerHTML='はじめ <b>'+hm(st)+'</b> → おわり <b>'+hm(en)+'</b>';
+  if(H.showRem)ge('TRM').textContent='あと '+mmss(Math.max(0,left));
+  // 目標ペース（練習モード）
+  if(H.mode==='pr'){
+    var tg=Math.min(H.items.length,tgtIdx(e)+1),done=H.cur+1,cls=done>=tg?'ok':(done>=tg-2?'mid':'ng');
+    ge('PACE').innerHTML='<span class="pace '+cls+'">目標：今は問'+tg+'くらい ／ いま問'+done+'</span>';
+  }else ge('PACE').innerHTML='';
+  // 時計チェック
+  if(H.cpOn){[0.25,0.5,0.75].forEach(function(f){if(e>=H.min*60*f&&!H.cpDone[f]){H.cpDone[f]=1;H.cpAsk={f:f,at:e,left:Math.round((H.min*60-e)/60),idx:H.cur+1,tg:tgtIdx(e)+1};drawWarn();}});}
+  // 1問に時間をかけすぎ
+  if(it&&it.t>=stuckSec(it.q)&&!H.warned[H.cur]){H.warned[H.cur]=1;drawWarn();}
+  if(left<=0){finish(true);}
+}
+function hm(d){return d.getHours()+':'+('0'+d.getMinutes()).slice(-2);}
+function mmss(s){s=Math.round(s);return Math.floor(s/60)+'分'+('0'+(s%60)).slice(-2)+'秒';}
+function drawWarn(){
+  var h='',it=H.items[H.cur];
+  if(H.cpAsk){
+    var c=H.cpAsk,opts=shArr([c.left,Math.max(1,c.left-5),c.left+5].filter(function(v,i,a){return a.indexOf(v)===i;}));
+    h+='<div class="warn cp">&#9200; 時計を見よう！ テストの残りは、あと何分？<div class="cpb">';
+    opts.forEach(function(v){h+='<button class="btn b-wh" data-v="'+v+'">あと約'+v+'分</button>';});
+    h+='</div></div>';
+  }
+  if(it&&H.warned[H.cur]&&it.t>=stuckSec(it.q))h+='<div class="warn st">&#9888; この問題に'+Math.floor(it.t/60)+'分'+(it.t%60)+'秒 使っているよ。方針が立たないなら「印をつけて次へ」！</div>';
+  ge('WARN').innerHTML=h;
+  Array.prototype.forEach.call(ge('WARN').querySelectorAll('.cpb button'),function(b){b.onclick=function(){
+    var c=H.cpAsk,v=+this.getAttribute('data-v');c.ans=v;c.ok=(v===c.left);H.cps.push(c);H.cpAsk=null;
+    var msg=c.ok?'正解！':'ほんとうは あと約'+c.left+'分。';
+    if(H.mode==='pr')msg+=' 目標は問'+Math.min(H.items.length,c.tg)+'くらいまで（いま問'+c.idx+'）。';
+    ge('WARN').innerHTML='<div class="warn cp">'+msg+'</div>';setTimeout(drawWarn,3500);
+  };});
+}
+/* 時計：今の時刻（腕時計と同じ）＋テストの時間を青く表示 */
+function drawClock(){
+  var cv=ge('CLK'),c=cv.getContext('2d'),dpr=window.devicePixelRatio||1,S=92;
+  if(cv.width!==S*dpr){cv.width=S*dpr;cv.height=S*dpr;}
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,S,S);
+  var cx=S/2,cy=S/2,R=S/2-3,now=new Date();
+  c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle='#333';c.stroke();
+  function ang(d){var m=d.getMinutes()+d.getSeconds()/60;return (m/60)*Math.PI*2-Math.PI/2;}
+  // テストの時間（分の目盛り上の扇形）
+  var a0=ang(new Date(H.start)),a1=ang(new Date(H.end));if(H.min>=60)a1=a0+Math.PI*2*0.999;
+  c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R-2,a0,a1<=a0?a1+Math.PI*2:a1);c.closePath();c.fillStyle='rgba(37,88,200,.18)';c.fill();
+  var an=ang(now);c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R-2,a0,an<a0?an+Math.PI*2:an);c.closePath();c.fillStyle='rgba(120,120,120,.18)';c.fill();
+  for(var i=0;i<60;i++){var a=i/60*Math.PI*2,l=i%5===0?7:3;c.beginPath();c.moveTo(cx+Math.cos(a)*(R-l),cy+Math.sin(a)*(R-l));c.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);c.lineWidth=i%5===0?2:1;c.strokeStyle='#333';c.stroke();}
+  c.fillStyle='#333';c.font='bold 10px sans-serif';c.textAlign='center';c.textBaseline='middle';
+  [12,3,6,9].forEach(function(n){var a=(n/12)*Math.PI*2-Math.PI/2;c.fillText(String(n),cx+Math.cos(a)*(R-15),cy+Math.sin(a)*(R-15));});
+  // 終わりの位置にしるし
+  c.beginPath();c.arc(cx+Math.cos(a1)*(R-4),cy+Math.sin(a1)*(R-4),4,0,Math.PI*2);c.fillStyle='#c0392b';c.fill();
+  var hh=(now.getHours()%12+now.getMinutes()/60)/12*Math.PI*2-Math.PI/2;
+  c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(hh)*R*0.5,cy+Math.sin(hh)*R*0.5);c.lineWidth=4;c.lineCap='round';c.strokeStyle='#222';c.stroke();
+  c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(an)*R*0.82,cy+Math.sin(an)*R*0.82);c.lineWidth=2.5;c.stroke();
+  c.beginPath();c.arc(cx,cy,3,0,Math.PI*2);c.fillStyle='#222';c.fill();
+}
+
+/* ---- 採点 ---- */
+function judge(it){
+  var q=it.q;
+  if(!answered(it))return 'b';
+  if(q.fmt==='choice')return it.sel===String(q.answer).charAt(0)?'o':'x';
+  var rb=Array.isArray(q.rubric)&&q.rubric.length;
+  var sb=gSubs(q.answer||'');
+  if(sb){
+    var auto=true,ng=false,may=false,desc=false;
+    sb.forEach(function(s){var v=it.a[s.n]||'';var d=isDesc(s.a);if(d)desc=true;
+      if(rb||d){if(nrm(v)!==nrm(s.a))auto=false;}else{var r=mA3(v,s.a);if(r===0){auto=false;ng=true;}else if(r===2){auto=false;may=true;}}});
+    if(rb)return 's';if(auto)return 'o';if(ng&&!desc)return 'x';if(desc||may)return 's';return 'x';
+  }
+  var v=it.a['0']||'',ans=q.answer||'';
+  if(rb)return 's';
+  if(q.nuki)return nrm(v)===nrm(ans)?'o':'x';
+  if(isDesc(ans))return nrm(v)===nrm(ans)?'o':'s';
+  var r=mA3(v,ans);return r===1?'o':(r===2?'s':'x');
+}
+function myAns(it){
+  if(it.q.fmt==='choice')return it.sel||'';
+  var ks=Object.keys(it.a).filter(function(k){return String(it.a[k]).trim();});
+  if(ks.length===1&&ks[0]==='0')return it.a['0'];
+  return ks.sort().map(function(k){return '('+k+') '+it.a[k];}).join(' ');
+}
+function finish(timeup){
+  if(!H||H.fin)return;saveIn();H.fin=true;clearInterval(TICK);
+  H.used=Math.min(H.min*60,Math.round(el()));H.timeup=timeup;
+  H.items.forEach(function(it){it.r=judge(it);});
+  show(2);drawRes();
+}
+function drawRes(){
+  var I=H.items,n=I.length,o=0,x=0,b=0,s=0,over=0;
+  I.forEach(function(it){if(it.r==='o')o++;else if(it.r==='x')x++;else if(it.r==='b')b++;else s++;if(it.t>stuckSec(it.q))over++;});
+  var easyBlank=I.filter(function(it){return it.r==='b'&&(it.q.diff==='基本'||it.q.diff==='標準');});
+  var cpOk=H.cps.filter(function(c){return c.ok;}).length;
+  var h='';
+  if(H.timeup)h+='<div class="warn st">&#9200; 時間切れで終了しました。</div>';
+  h+='<div class="card"><div class="lbl">'+esc(H.subj)+'（'+esc(H.range)+'）　'+H.min+'分</div><div class="sum">'
+    +'<div class="sc"><div class="n" style="color:var(--gn)">'+o+(s?'＋?':'')+' / '+n+'</div><div class="l">正解'+(s?'（?は下で自分で判定）':'')+'</div></div>'
+    +'<div class="sc"><div class="n" style="color:'+(b?'var(--rd)':'var(--gn)')+'">'+b+'</div><div class="l">空欄（0点）</div></div>'
+    +'<div class="sc"><div class="n" style="color:'+(easyBlank.length?'var(--rd)':'var(--gn)')+'">'+easyBlank.length+'</div><div class="l">取れたはずの空欄（基本・標準）</div></div>'
+    +'<div class="sc"><div class="n" style="color:'+(over?'var(--am)':'var(--gn)')+'">'+over+'</div><div class="l">目安を超えて考えた問題</div></div>'
+    +'<div class="sc"><div class="n">'+(H.cps.length?cpOk+' / '+H.cps.length:'-')+'</div><div class="l">時計チェック正解</div></div>'
+    +'<div class="sc"><div class="n">'+mmss(H.used)+'</div><div class="l">使った時間</div></div>'
+    +'</div>'+advice(o,b,easyBlank.length,over,cpOk)+'</div>';
+  // 自分で判定
+  var sj=I.map(function(it,i){return {it:it,i:i};}).filter(function(z){return z.it.r==='s';});
+  if(sj.length){
+    h+='<div class="card"><div class="lbl">記述・長い答え：模範解答と見くらべて○か×を選ぼう</div>';
+    sj.forEach(function(z){var q=z.it.q;h+='<div class="sj" data-i="'+z.i+'"><b>問'+(z.i+1)+'</b> '+esc(String(q.question).slice(0,80))+(String(q.question).length>80?'…':'')
+      +'<div class="m">あなた：'+esc(myAns(z.it))+'</div><div class="m">模範解答：'+esc(q.answer)+'</div>'
+      +(Array.isArray(q.rubric)?'<div class="note">'+q.rubric.map(esc).join('<br>')+'</div>':'')
+      +'<div class="cpb"><button class="btn b-gn" data-r="o">○ 合っていた</button><button class="btn b-rd" data-r="x">× ちがった</button></div></div>';});
+    h+='</div>';
+  }
+  // 時計チェックの記録
+  if(H.cps.length){h+='<div class="card"><div class="lbl">時計チェックの記録</div><table><tr><th>時間</th><th>あなたの答え</th><th>本当</th><th>そのとき</th></tr>';
+    H.cps.forEach(function(c){h+='<tr><td>'+({0.25:'1/4',0.5:'半分',0.75:'3/4'})[c.f]+'</td><td>あと約'+c.ans+'分</td><td>'+(c.ok?'<span class="mk-o">○</span>':'あと約'+c.left+'分')+'</td><td>問'+c.idx+'（目標は問'+Math.min(n,c.tg)+'）</td></tr>';});
+    h+='</table></div>';}
+  // 1問ごと
+  var mx=Math.max.apply(null,I.map(function(it){return Math.max(it.t,stuckSec(it.q));}));
+  h+='<div class="card"><div class="lbl">1問ごとの時間（赤い棒＝目安を超えた）</div><table><tr><th>問</th><th>難易度</th><th>時間</th><th>結果</th></tr>';
+  I.forEach(function(it,i){var ov=it.t>stuckSec(it.q);
+    var mk=it.r==='o'?'<span class="mk-o">○</span>':it.r==='x'?'<span class="mk-x">×</span>':it.r==='b'?'<span class="mk-b">空欄</span>':'?';
+    h+='<tr><td>'+(i+1)+(it.flag?' &#128681;':'')+'</td><td>'+esc(it.q.diff)+'</td><td><span class="tb'+(ov?' ov':'')+'" style="width:'+Math.max(4,Math.round(it.t/mx*160))+'px"></span> '+mmss(it.t)+'</td><td>'+mk+(it.r!=='o'?'<div class="note">正解：'+esc(String(it.q.answer).slice(0,60))+'</div>':'')+'</td></tr>';});
+  h+='</table></div>';
+  ge('RES').innerHTML=h;
+  Array.prototype.forEach.call(ge('RES').querySelectorAll('.sj button'),function(bt){bt.onclick=function(){
+    var box=this.closest('.sj'),i=+box.getAttribute('data-i');H.items[i].r=this.getAttribute('data-r');drawRes();};});
+  if(!sj.length)saveAll(o,b,easyBlank.length,over,cpOk);
+}
+function advice(o,b,eb,over,cpOk){
+  var t=[];
+  if(eb)t.push('取れたはずの基本・標準問題が'+eb+'問空欄でした。<b>むずかしい問題で止まらず、先に全部の問題に目を通そう。</b>');
+  if(over)t.push(over+'問で目安の時間を超えました。<b>「印をつけて次へ」を使おう。</b>');
+  if(H.cps.length&&cpOk<H.cps.length)t.push('時計チェックで残り時間をまちがえました。<b>始まったら「おわりの時刻」を問題用紙に書き、大問ごとに時計を見よう。</b>');
+  if(!b&&!over)t.push('時間の使い方は合格です！ 次は正確さ（見直し）を上げよう。');
+  return '<div class="note" style="margin-top:6px">'+t.join('<br>')+'</div>';
+}
+function saveAll(o,b,eb,over,cpOk){
+  if(H.saved)return;H.saved=true;
+  // アプリの「まちがえた問題」（復習モード）に入れる
+  try{var k='jwr3_'+PROF,w=JSON.parse(localStorage.getItem(k)||'{}');H.items.forEach(function(it){if(it.r!=='o')w[it.q.id]=1;});localStorage.setItem(k,JSON.stringify(w));}catch(e){}
+  try{var hk='honban_hist_'+PROF,hs=JSON.parse(localStorage.getItem(hk)||'[]');
+    hs.push({d:new Date().toLocaleString('ja-JP'),s:H.subj,r:H.range,m:H.min,md:H.mode,n:H.items.length,o:o,b:b,eb:eb,ov:over,cp:H.cps.length?cpOk+'/'+H.cps.length:'-',u:H.used});
+    localStorage.setItem(hk,JSON.stringify(hs.slice(-60)));}catch(e){}
+  var ok=document.createElement('div');ok.className='note';ok.style.margin='4px 2px 10px';ok.textContent='記録しました。まちがえた問題・空欄の問題は、アプリの「復習モード」に入りました。';
+  ge('RES').insertBefore(ok,ge('RES').firstChild);
+}
+function showHist(){
+  var hs=[];try{hs=JSON.parse(localStorage.getItem('honban_hist_'+PROF)||'[]');}catch(e){}
+  if(!hs.length){ge('HIST').textContent='まだ記録はありません';return;}
+  var h='<table class="hist"><tr><th>日時</th><th>科目・範囲</th><th>正解</th><th>空欄</th><th>取れたはずの空欄</th><th>時間超え</th><th>時計チェック</th></tr>';
+  hs.slice().reverse().slice(0,15).forEach(function(x){h+='<tr><td>'+esc(x.d)+'</td><td>'+esc(x.s)+' '+x.m+'分<br><span class="note">'+esc(x.r)+(x.md==='hb'?'・本番':'')+'</span></td><td>'+x.o+'/'+x.n+'</td><td>'+x.b+'</td><td>'+x.eb+'</td><td>'+x.ov+'</td><td>'+x.cp+'</td></tr>';});
+  ge('HIST').innerHTML=h+'</table>';
+}
+/* 選択肢ラベル */
+var LBS=['ア','イ','ウ','エ','オ','カ','キ','ク','ケ','コ'];
+function lbOf(c,i){if(c&&c.length>2&&LBS.indexOf(c[0])>=0){var c2=c.charCodeAt(1);if(c2===46||c2===65294)return c[0];}return LBS[i];}
+function trC(c){if(c.length>2&&LBS.indexOf(c[0])>=0){var c2=c.charCodeAt(1);if(c2===46||c2===65294)return c.slice(2).trim();}return c;}
+</script>
+</body>
+</html>
