@@ -267,8 +267,10 @@ var W=[
  ['play','crayon','クレヨン','e:🖍️'],['play','piano','ピアノ','e:🎹'],['play','guitar','ギター','e:🎸'],['play','drum','たいこ','e:🥁']
 ];
 var ORDER=['color','ani1','num1','fruit','greet','num2','body','food','family','ride','ani2','nature','act','feel','house','veg','shape','cloth','small','play'];
-W.sort(function(x,y){return ORDER.indexOf(x[0])-ORDER.indexOf(y[0]);});   // 同じなかまの中の順はそのまま
-var WORDS=W.map(function(a,i){return {id:'k'+(i+1),u:a[0],en:a[1],ja:a[2],p:a[3]};});
+/* id は W の行番号で決める（並べ替えの前）。ことばを足すときは W の一番最後に行を足すだけでよい。
+   出す順は ORDER（なかまの順）→ 同じなかまの中は W の順。 */
+var WORDS=W.map(function(a,i){return {id:'w'+(i+1),u:a[0],en:a[1],ja:a[2],p:a[3],r:i};});
+WORDS.sort(function(x,y){return (ORDER.indexOf(x.u)-ORDER.indexOf(y.u))||(x.r-y.r);});
 var WBY={};WORDS.forEach(function(w){WBY[w.id]=w;});
 /* ABC：文字・読み上げ用の名前・例のことば */
 var ABC=[
@@ -283,9 +285,17 @@ var TH=3,QN=8;
 
 /* ---------- 保存 ---------- */
 function todayStr(){var d=new Date(),p=function(n){return ('0'+n).slice(-2);};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
-function fresh(){return {v:1,intro:{},w:{},abc:0,la:{},days:{},stk:[],today:null,cfg:{nw:3,rate:0.85,guide:1}};}
+function fresh(){return {v:1,idv:2,intro:{},w:{},abc:0,la:{},days:{},stk:[],today:null,cfg:{nw:3,rate:0.85,guide:1}};}
 var S=fresh();
-function load(){try{var d=JSON.parse(localStorage.getItem('kd_st')||'null');if(d&&d.v===1){S=d;var f=fresh();for(var k in f)if(!(k in S))S[k]=f[k];for(var c in f.cfg)if(!(c in S.cfg))S.cfg[c]=f.cfg[c];}}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem('kd_st')||'null');if(d&&d.v===1){S=d;var f=fresh();for(var k in f)if(!(k in S)&&k!=='idv')S[k]=f[k];for(var c in f.cfg)if(!(c in S.cfg))S.cfg[c]=f.cfg[c];}}catch(e){}}
+/* 旧版（id が k＋並べ替え後の番号）の記録を、新しい id（w＋行番号）に置きかえる */
+function migrate(){
+  if(S.idv===2)return;
+  var m={};WORDS.forEach(function(w,i){m['k'+(i+1)]=w.id;});   // 旧版は ORDER で並べたあとの順に k1,k2…（WORDS の並びと同じ）
+  ['intro','w'].forEach(function(key){var o=S[key]||{},n={};for(var k in o)n[m[k]||k]=o[k];S[key]=n;});
+  if(S.today&&S.today.newIds)S.today.newIds=S.today.newIds.map(function(k){return m[k]||k;});
+  S.idv=2;save();
+}
 function save(){try{localStorage.setItem('kd_st',JSON.stringify(S));}catch(e){}}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function ge(id){return document.getElementById(id);}
@@ -609,7 +619,7 @@ function segBind(id,fn){[].forEach.call(ge(id).querySelectorAll('button'),functi
 
 /* ---------- はじめ ---------- */
 document.addEventListener('DOMContentLoaded',function(){
-  load();home();
+  load();migrate();home();
   ge('GO').onclick=function(){go();};
   ge('MORE').onclick=function(){quizStart(true);};
   ge('LAGAIN').onclick=function(){var w=WBY[T().newIds[LN.i]];speak([{t:w.en,l:'en',gap:600},{t:w.en,l:'en',r:.85}],function(){ge('LSAY').classList.add('on');});};
@@ -629,7 +639,7 @@ document.addEventListener('DOMContentLoaded',function(){
   segBind('CRT',function(v){S.cfg.rate=+v;});
   segBind('CGD',function(v){S.cfg.guide=v==='1'?1:0;});
   ge('BKOUT').onclick=function(){ge('BKTXT').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));};
-  ge('BKIN').onclick=function(){try{var d=JSON.parse(decodeURIComponent(escape(atob(ge('BKTXT').value.trim()))));if(!d||d.v!==1)throw 0;if(!confirm('いまの記録を、このコードの記録に置きかえます。よろしいですか？'))return;S=d;save();alert('読みこみました');parentShow();}catch(e){alert('コードが正しくありません');}};
+  ge('BKIN').onclick=function(){try{var d=JSON.parse(decodeURIComponent(escape(atob(ge('BKTXT').value.trim()))));if(!d||d.v!==1)throw 0;if(!confirm('いまの記録を、このコードの記録に置きかえます。よろしいですか？'))return;S=d;migrate();save();alert('読みこみました');parentShow();}catch(e){alert('コードが正しくありません');}};
   ge('RESET').onclick=function(){if(!confirm('下の子の英語の記録をすべて消します。よろしいですか？'))return;S=fresh();save();alert('消しました');parentShow();};
   [].forEach.call(document.querySelectorAll('.hm'),function(b){b.onclick=home;});
 });
