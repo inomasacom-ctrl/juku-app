@@ -149,7 +149,7 @@ textarea{width:100%;height:70px;font-size:11px;border:1px solid var(--b2);border
         </div>
         <div class="lbl">どれだけやる？</div>
         <div class="opt" id="OC">
-          <button data-v="5" class="on">5問<small>おすすめ</small></button>
+          <button data-v="5" class="on">5問<small>おすすめ・＋復習2問</small></button>
           <button data-v="10">10問</button>
           <button data-v="rev">復習<small>×だけ</small></button>
           <button data-v="grad">卒業チャレンジ<small>一度まちがえた問題</small></button>
@@ -312,7 +312,27 @@ function pool(){
 }
 function nOf(){return CNT==='10'?10:(CNT==='5'?5:10);}  /* 復習・卒業チャレンジは最大10問 */
 /* ミックスのときは3種類が順番にまざるようにする */
+/* 5問コース：新しい5問のほかに、復習を最大2問たす（×の問題 → 卒業チャレンジ途中の問題の順） */
+var RV_MAX=2;
+function rvPick(p){
+  if(CNT!=='5')return [];
+  var td=todayStr(),wr=[],gr=[];
+  for(var i=0;i<p.length;i++){var q=p[i];
+    if(WR[q.id])wr.push(q);
+    else if((q.id in EW)&&ewCnt(EW[q.id])<TH&&ewDate(EW[q.id])!==td)gr.push(q);}
+  return shArr(wr).concat(shArr(gr)).slice(0,RV_MAX);
+}
+function rvCount(p){return rvPick(p).length;}
 function pick(p){
+  var rv=rvPick(p),used={};for(var i=0;i<rv.length;i++)used[rv[i].id]=1;
+  var rest=p.filter(function(q){return !used[q.id];});
+  var main=pick0(rest.length>=nOf()?rest:p);
+  var out=main.filter(function(q){return !used[q.id];}).slice(0,nOf()).concat(rv);
+  SE_RV=used;
+  return shArr(out);
+}
+var SE_RV={};
+function pick0(p){
   var n=nOf();
   if(MODE!=='mix')return shArr(p).slice(0,n);
   var by={},cats=[];
@@ -333,7 +353,7 @@ function upHome(){
   ge('CATROW').innerHTML=h;
   var td=ge('TODAY'),n=(DAY.d===todayStr())?DAY.n:0;
   if(n>0){td.className='today';td.innerHTML='&#9989; 今日は '+n+'問 やりました。'+(n>=5?'今日はここまででOK！':'あと少しで5問！');}
-  else{td.className='today zero';td.textContent='今日はまだです。5問だけやってみよう';}
+  else{td.className='today zero';td.textContent='今日はまだです。5問（＋復習2問）やってみよう';}
   lsCard();
   upMC();
 }
@@ -341,7 +361,8 @@ function upMC(){
   var p=pool(),el=ge('MC'),n=Math.min(nOf(),p.length);
   var wr=0;for(var k in WR)wr++;
   var lbl=CNT==='rev'?'復習（×の問題）':CNT==='grad'?('卒業チャレンジ（'+(DD?'別の日に':'')+'連続'+TH+'回正解で卒業）'):'出題';
-  el.textContent=lbl+'：'+n+'問（該当 '+p.length+'問）　×リスト '+wr+'問';
+  var rvn=rvCount(p);
+  el.textContent=lbl+'：'+n+'問'+(rvn?'＋復習'+rvn+'問':'')+'（該当 '+p.length+'問）　×リスト '+wr+'問';
   el.style.color=n?'var(--mt)':'var(--rd)';
   ge('STBTN').disabled=!n;
 }
@@ -373,7 +394,7 @@ function rnQ(){
   ge('PP').textContent=(SE.idx+1)+'/'+SE.qs.length+'問';
   var dh='';for(var i=0;i<SE.qs.length;i++){var c='dt';if(i<SE.idx)c+=' '+(SE.res[i]?'ok':'ng');else if(i===SE.idx)c+=' cr';dh+='<div class="'+c+'"></div>';}
   ge('PD').innerHTML=dh;
-  ge('QM').innerHTML='<span class="tg tg-'+q.cat+'">'+(CATN[q.cat]||q.cat)+'</span><span class="tg">'+escH(q.topic||'')+'</span>'+(WR[q.id]?'<span class="tg" style="background:var(--rdbg);color:var(--rdtx)">前回×</span>':'');
+  ge('QM').innerHTML='<span class="tg tg-'+q.cat+'">'+(CATN[q.cat]||q.cat)+'</span><span class="tg">'+escH(q.topic||'')+'</span>'+(WR[q.id]?'<span class="tg" style="background:var(--rdbg);color:var(--rdtx)">前回×</span>':(SE_RV[q.id]?'<span class="tg" style="background:var(--blbg);color:var(--bltx)">復習</span>':''));
   ge('RA').innerHTML='';
   if(q.fmt==='reorder')rnReorder(q);
   else if(q.fmt==='dialogue')rnDialogue(q);
@@ -704,6 +725,6 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <script src="eiken_words.js"></script>
-<script src="study_logger.js?v=4"></script>
+<script src="study_logger.js?v=5"></script>
 </body>
 </html>

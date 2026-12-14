@@ -17,8 +17,8 @@
   var SLOG_URL  = 'https://script.google.com/macros/s/AKfycbxx5tzk4-OxMRn0CrmcDDCrgaE5zI8azRFCUI9P2XUGgtb_xU3OoHZachU5QGA_CynWyg/exec';   // 例：'https://script.google.com/macros/s/xxxxxxxx/exec'
   var SLOG_PASS = 'ino-family0702';   // GAS の PASSCODE と同じ文字列
 
-  var VER='4', QKEY='slog_q', LKEY='slog_last', MAXW=30, MAXURL=7000;
-  var APP=/eiken\.html/i.test(location.pathname)||!!document.getElementById('OM')?'英検':'中学受験';
+  var VER='5', QKEY='slog_q', LKEY='slog_last', MAXW=30, MAXURL=7000;
+  var APP=(/kids_en\.html/i.test(location.pathname)||!!document.getElementById('KIDSAPP'))?'こども英語':(/eiken\.html/i.test(location.pathname)||!!document.getElementById('OM'))?'英検':'中学受験';
   var CUR=null;          // いまのセッション
 
   /* ---------- 小道具 ---------- */
@@ -26,7 +26,7 @@
   function stamp(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
   function cut(s,n){s=String(s==null?'':s).replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s;}
   function uniq(a){var o=[];for(var i=0;i<a.length;i++)if(a[i]!==''&&a[i]!=null&&o.indexOf(a[i])<0)o.push(a[i]);return o;}
-  function prof(){var p=(typeof window.PROF==='number')?window.PROF:parseInt(localStorage.getItem('jprof')||'1',10);return p===2?2:1;}
+  function prof(){if(APP==='こども英語')return 3;var p=(typeof window.PROF==='number')?window.PROF:parseInt(localStorage.getItem('jprof')||'1',10);return p===2?2:1;}
   function qLoad(){try{return JSON.parse(localStorage.getItem(QKEY)||'{}')||{};}catch(e){return {};}}
   function qSave(q){try{localStorage.setItem(QKEY,JSON.stringify(q));}catch(e){}}
   function newSid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
@@ -196,6 +196,7 @@
   function modeOf(s){
     var m=s.mk,qs=qsOf(s);
     if(s.kind==='ek'||s.kind==='el')return m.label||'英検';
+    if(s.kind==='kd')return m.label||'こども英語';
     if(s.kind==='ew'){var st=uniq(qs.map(function(w){return (w.grade||'4')+'級 Stage'+(w.stage||1);}));return '単語スピード '+(st.length>2?st.slice(0,2).join('・')+' ほか':st.join('・'))+(m.course?'（'+m.course+'）':'');}
     var subs=uniq(qs.map(function(q){return q.subject;})),rg=rangeOf(qs);
     var sub=subs.length>=4?'全科目':subs.join('・');
@@ -204,7 +205,7 @@
     return (m.gm?'組み分け対策 ':'')+(m.kjr?'漢字ランダム ':'')+sub+' '+rg;
   }
   function diffOf(s){
-    if(s.kind==='ew')return '';
+    if(s.kind==='ew'||s.kind==='kd')return '';
     var d=uniq(qsOf(s).map(function(q){return q.diff||'';}));
     d.sort(function(a,b){var ia=DORD.indexOf(a),ib=DORD.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
     return d.join('・');
@@ -238,7 +239,17 @@
   function g(id){return document.getElementById(id);}
   function chk(id){var e=g(id);return !!(e&&e.checked);}
 
-  if(APP==='中学受験'){
+  if(APP==='こども英語'){
+    // 下の子の英語（kids_en.html が出す合図を受け取る）
+    document.addEventListener('kid:judge',function(e){
+      var d=e.detail||{};if(!d.sess||!d.item)return;
+      var s=sess('kd',d.sess,{label:d.label||''});
+      rec(s,d.index,{q:d.item,ok:!!d.ok,w:cut('えいご：'+d.item.en+'（'+(d.item.ja||'')+'）',100)});
+    });
+    document.addEventListener('kid:finish',function(e){
+      var d=e.detail||{};if(CUR&&CUR.ref===d.sess)close(d.complete?'完了':'途中終了');
+    });
+  }else if(APP==='中学受験'){
     // 通常問題・特訓・模試・組み分け・漢字ランダム（書き取りなし）
     wrap('finRes',null,function(ok){
       var SE=window.SE,q=SE&&SE.qs&&SE.qs[SE.idx];if(!q)return;
