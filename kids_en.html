@@ -539,19 +539,21 @@ function abcStart(){
   ge('APIC').innerHTML=picHTML(a[3]);ge('AWD').textContent=a[2];ge('ASAY').classList.remove('on');
   abcSay(true);
 }
+/* 文字の読み上げ用。大文字だと iPad が「Capital B」と読むので小文字で読ませる */
+function say1(L){return L.toLowerCase()+'.';}
 function abcSay(first){
   var a=ABC[T().li];if(!a)return;
   var parts=[];if(first)parts.push({t:'きょうの アルファベットだよ。',l:'ja',gap:300});
-  parts.push({t:a[0],l:'en',gap:600},{t:a[0],l:'en',r:.85,gap:700},{t:a[2],l:'en',gap:300});
+  parts.push({t:say1(a[0]),l:'en',gap:600},{t:say1(a[0]),l:'en',r:.85,gap:700},{t:a[2],l:'en',gap:300});
   speak(parts,function(){ge('ASAY').classList.add('on');});
 }
 function abcQuiz(){
   var t=T(),qs=[],known=Math.max(1,Math.min(26,S.abc));
-  if(t.li!==99){var L=ABC[t.li][0];qs.push({k:'l',L:L,name:L,f:'hear'},{k:'l',L:L,name:L,f:'low'});}
+  if(t.li!==99){var L=ABC[t.li][0];qs.push({k:'l',L:L,name:say1(L),f:'hear'},{k:'l',L:L,name:say1(L),f:'low'});}
   else{
     var wr=[],due=[],td=todayStr();ABC.forEach(function(a){var s=S.la[a[0]];if(s&&s.wr)wr.push(a);else if(!s||(s.c<TH&&s.d!==td))due.push(a);});
     var pk=shuf(wr).concat(shuf(due)).concat(shuf(ABC)).slice(0,2);
-    pk.forEach(function(a,i){qs.push({k:'l',L:a[0],name:a[0],f:i===0?'hear':'low'});});
+    pk.forEach(function(a,i){qs.push({k:'l',L:a[0],name:say1(a[0]),f:i===0?'hear':'low'});});
   }
   QZ={qs:qs,i:0,ok:0,extra:false,abc:true};ensureDS(false);shP(2);quizShow();
 }
