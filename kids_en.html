@@ -346,13 +346,15 @@ function picHTML(p){
 
 /* ---------- 画面 ---------- */
 function shP(n){for(var i=0;i<6;i++){var e=ge('PG'+i);if(e)e.classList.toggle('on',i===n);}try{window.scrollTo(0,0);}catch(e){}}
-function T(){if(!S.today||S.today.d!==todayStr())S.today={d:todayStr(),step:0,newIds:[],li:-1,n:0,ok:0};return S.today;}
+function T(){if(!S.today||S.today.d!==todayStr())S.today={d:todayStr(),step:0,newIds:[],li:-1,n:0,ok:0,rd:1};if(!S.today.rd)S.today.rd=1;return S.today;}
+/* きょうの分が終わったあと「つぎに すすむ」：同じ日のまま、新しいことば・次の文字に進む */
+function nextRound(){var r=T().rd+1;S.today={d:todayStr(),step:0,newIds:[],li:-1,n:0,ok:0,rd:r};DS=null;save();go();}
 function home(){
   stopSpeak();var t=T();save();
   ge('HDAY').textContent=dayN()+'にちめ';
   var st=t.step;
   ['ST1','ST2','ST3'].forEach(function(id,i){var e=ge(id);e.className='step'+(st>i?' ok':(st===i?' now':''));});
-  if(st>=3){ge('HMSG').textContent='きょうは おわり！ すごいね 🎉';ge('GO').style.display='none';ge('MORE').style.display='';}
+  if(st>=3){ge('HMSG').textContent='きょうの ぶんは おわり！ すごいね 🎉';ge('GO').style.display='';ge('GO').textContent='つぎに すすむ ▶';ge('MORE').style.display='';}
   else{ge('HMSG').textContent=st===0?'きょうも えいごで あそぼう！':'つづきから やろう！';ge('GO').style.display='';ge('GO').textContent=st===0?'スタート！':'つづける ▶';ge('MORE').style.display='none';}
   var h='';for(var i=0;i<Math.max(14,S.stk.length+ (7-S.stk.length%7)%7);i++)h+='<div>'+(S.stk[i]||'')+'</div>';
   ge('BOOK').innerHTML=h;ge('STKN').textContent=S.stk.length;
@@ -376,9 +378,9 @@ var DS=null;   // その日のセッション（学習ログ用）
 function label(extra){
   var t=T(),us=[];(t.newIds||[]).forEach(function(id){var u=WBY[id].u;if(us.indexOf(u)<0)us.push(u);});
   var un=us.map(function(u){for(var i=0;i<UNITS.length;i++)if(UNITS[i].id===u)return UNITS[i].ja;return u;}).join('・');
-  return extra?'もっとあそぶ（ふくしゅう）':'きょうのえいご '+dayN()+'日目'+(un?'（'+un+'）':'（ふくしゅう）');
+  return extra?'もっとあそぶ（ふくしゅう）':'きょうのえいご '+dayN()+'日目'+(t.rd>1?'・'+t.rd+'回目':'')+(un?'（'+un+'）':'（ふくしゅう）');
 }
-function ensureDS(extra){if(!DS||DS.extra!==!!extra||DS.d!==todayStr())DS={list:[],n:0,extra:!!extra,d:todayStr()};return DS;}
+function ensureDS(extra){var rd=T().rd;if(!DS||DS.extra!==!!extra||DS.d!==todayStr()||DS.rd!==rd)DS={list:[],n:0,extra:!!extra,d:todayStr(),rd:rd};return DS;}
 function emitJudge(item,ok){
   var ds=ensureDS(QZ&&QZ.extra);ds.list.push(item);
   try{document.dispatchEvent(new CustomEvent('kid:judge',{detail:{sess:ds.list,index:ds.n++,item:item,ok:ok,label:label(ds.extra)}}));}catch(e){}
@@ -540,16 +542,16 @@ function abcStart(){
 function abcSay(first){
   var a=ABC[T().li];if(!a)return;
   var parts=[];if(first)parts.push({t:'きょうの アルファベットだよ。',l:'ja',gap:300});
-  parts.push({t:a[1]+'.',l:'en',gap:500},{t:a[1]+'. '+a[1]+' is for '+a[2]+'.',l:'en',r:.9,gap:300});
+  parts.push({t:a[0],l:'en',gap:600},{t:a[0],l:'en',r:.85,gap:700},{t:a[2],l:'en',gap:300});
   speak(parts,function(){ge('ASAY').classList.add('on');});
 }
 function abcQuiz(){
   var t=T(),qs=[],known=Math.max(1,Math.min(26,S.abc));
-  if(t.li!==99){var L=ABC[t.li][0];qs.push({k:'l',L:L,name:ABC[t.li][1],f:'hear'},{k:'l',L:L,name:ABC[t.li][1],f:'low'});}
+  if(t.li!==99){var L=ABC[t.li][0];qs.push({k:'l',L:L,name:L,f:'hear'},{k:'l',L:L,name:L,f:'low'});}
   else{
     var wr=[],due=[],td=todayStr();ABC.forEach(function(a){var s=S.la[a[0]];if(s&&s.wr)wr.push(a);else if(!s||(s.c<TH&&s.d!==td))due.push(a);});
     var pk=shuf(wr).concat(shuf(due)).concat(shuf(ABC)).slice(0,2);
-    pk.forEach(function(a,i){qs.push({k:'l',L:a[0],name:a[1],f:i===0?'hear':'low'});});
+    pk.forEach(function(a,i){qs.push({k:'l',L:a[0],name:a[0],f:i===0?'hear':'low'});});
   }
   QZ={qs:qs,i:0,ok:0,extra:false,abc:true};ensureDS(false);shP(2);quizShow();
 }
@@ -571,12 +573,12 @@ function showL(q){
     q.ch.forEach(function(c,i){h+='<button class="ch lt" data-i="'+i+'" type="button">'+c.toLowerCase()+'</button>';});
   }
   ge('QBODY').innerHTML=h+'</div>';
-  if(ge('QPLAY'))ge('QPLAY').onclick=function(){speak([{t:q.name+'.',l:'en'}]);};
+  if(ge('QPLAY'))ge('QPLAY').onclick=function(){speak([{t:q.name,l:'en'}]);};
   [].forEach.call(ge('QBODY').querySelectorAll('.ch'),function(b){b.onclick=function(){
     if(QZ.lock)return;QZ.lock=true;var i=+b.getAttribute('data-i'),ok=q.ch[i]===q.L,ci=q.ch.indexOf(q.L);
     [].forEach.call(ge('QBODY').querySelectorAll('.ch'),function(x,j){if(j===ci)x.classList.add('ok');else if(j===i)x.classList.add('ng');else x.classList.add('dim');});
     judged(q,ok);};});
-  if(q.f==='hear')speak([{t:'きこえた もじを タッチしてね。',l:'ja',gap:250},{t:q.name+'.',l:'en'}]);
+  if(q.f==='hear')speak([{t:'きこえた もじを タッチしてね。',l:'ja',gap:250},{t:q.name,l:'en'}]);
   else speak([{t:'おおきい もじと おなじ、ちいさい もじを えらんでね。',l:'ja'}]);
 }
 
@@ -587,7 +589,7 @@ function reward(extra){
   if(!extra){S.stk.push(st);S.days[todayStr()]=1;}
   save();
   ge('RST').textContent=extra?'👍':st;
-  ge('RTTL').textContent=extra?'よく できました！':'きょうの シール ゲット！';
+  ge('RTTL').textContent=extra?'よく できました！':'シール ゲット！';
   ge('RMSG').textContent=extra?(QZ?QZ.qs.length+'もんちゅう '+QZ.ok+'もん せいかい':''):((t.n||0)+'もんちゅう '+(t.ok||0)+'もん せいかい！');
   speak([{t:'Great job!',l:'en',gap:200},{t:extra?'よく できました！':'きょうも よく がんばったね。シールを ゲット！',l:'ja'}]);
   QZ=null;
@@ -620,7 +622,7 @@ function segBind(id,fn){[].forEach.call(ge(id).querySelectorAll('button'),functi
 /* ---------- はじめ ---------- */
 document.addEventListener('DOMContentLoaded',function(){
   load();migrate();home();
-  ge('GO').onclick=function(){go();};
+  ge('GO').onclick=function(){if(T().step>=3)nextRound();else go();};
   ge('MORE').onclick=function(){quizStart(true);};
   ge('LAGAIN').onclick=function(){var w=WBY[T().newIds[LN.i]];speak([{t:w.en,l:'en',gap:600},{t:w.en,l:'en',r:.85}],function(){ge('LSAY').classList.add('on');});};
   ge('LNEXT').onclick=learnNext;
