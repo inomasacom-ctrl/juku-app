@@ -141,6 +141,13 @@ select:disabled{opacity:.4}
 .twn.on{display:block}
 .twn.lw{background:var(--ambg);color:var(--amtx);border:1.5px solid var(--am)}
 .twn.ov{background:var(--rdbg);color:var(--rdtx);border:1.5px solid var(--rd)}
+.srcard{background:var(--card);border:2px solid var(--gn);border-radius:12px;padding:14px;margin-bottom:12px}
+.srcard h3{font-size:15px;margin-bottom:4px}
+.srrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.srbtn{flex:1;min-width:90px;border:1.5px solid var(--gn);background:var(--gnbg);color:var(--gntx);border-radius:8px;padding:10px 6px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.srbtn b{display:block;font-size:20px}
+.srbtn:disabled{opacity:.45}
+.srsm{font-size:12px;color:var(--mt);line-height:1.7}
 .tmn{margin-top:8px;padding:8px 10px;border-radius:6px;font-size:13px;font-weight:700;background:var(--ambg);color:var(--amtx)}
 </style>
 </head>
@@ -171,6 +178,18 @@ select:disabled{opacity:.4}
       <div class="sv"><div class="svl" style="color:#72243e">国語</div><div class="svn" id="SS1">0<em>/0</em></div></div>
       <div class="sv"><div class="svl" style="color:var(--amtx)">社会</div><div class="svn" id="SS2">0<em>/0</em></div></div>
       <div class="sv"><div class="svl" style="color:var(--gntx)">理科</div><div class="svn" id="SS3">0<em>/0</em></div></div>
+    </div>
+    <div class="srcard" id="SRCARD">
+      <h3>&#128197; 今日の復習（忘れかけた問題が自動で出ます）</h3>
+      <div class="srsm" id="SRINFO">読み込み中…</div>
+      <div class="srrow" id="SRBTNS"></div>
+      <div class="srsm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <label>1回の上限
+          <select id="SRN" style="width:auto;padding:4px 24px 4px 8px;font-size:13px"><option value="20">20問</option><option value="30" selected>30問</option><option value="50">50問</option></select></label>
+        <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="SRNEW" style="width:16px;height:16px"> 下の出題設定の回から、新しい問題も10問まぜる</label>
+      </div>
+      <div class="srsm" style="margin-top:8px">「すぐ言えた」問題ほど、出てくる間がのびます（1日→2日→4日→1週間→2週間→1か月）。「考えて言えた」は明日、「言えなかった」は今日の最後と明日にもう一度出ます。<br>
+      <button class="kglk" id="SRSEED" type="button">習った回の問題をまとめて復習に入れる（下の出題設定で選んだ科目・巻・回／2週間に分けて出します）</button></div>
     </div>
     <div class="lbl">弱点から出題</div>
     <div class="wg" id="WG"></div>
@@ -398,13 +417,14 @@ select:disabled{opacity:.4}
       <div id="ICHINT" style="font-size:13px;color:var(--mt);text-align:left;margin-bottom:12px"></div>
       <button id="ICALL" class="ckbtn" style="width:100%;margin-bottom:10px">ぜんぶ表示</button>
       <div id="ICJUDGE" style="display:none;gap:10px;margin-bottom:6px">
-        <button id="ICNG" style="flex:1;padding:14px;border:1px solid var(--rd);background:var(--bg);color:var(--rd);border-radius:8px;font-size:15px;font-weight:600;cursor:pointer">言えなかった</button>
-        <button id="ICOK" style="flex:1;padding:14px;border:none;background:var(--gn);color:#fff;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer">言えた</button>
+        <button id="ICNG" style="flex:1;padding:14px 4px;border:1px solid var(--rd);background:var(--bg);color:var(--rd);border-radius:8px;font-size:15px;font-weight:600;cursor:pointer">言えなかった</button>
+        <button id="ICHD" style="flex:1;padding:14px 4px;border:1px solid var(--am);background:var(--ambg);color:var(--amtx);border-radius:8px;font-size:15px;font-weight:600;cursor:pointer">考えて言えた</button>
+        <button id="ICOK" style="flex:1;padding:14px 4px;border:none;background:var(--gn);color:#fff;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer">すぐ言えた</button>
       </div>
       <div id="ICNOTE" style="font-size:13px;color:var(--mt);text-align:left;white-space:pre-wrap;margin-top:12px;line-height:1.8"></div>
     </div>
     <div class="card" style="padding:12px 14px;font-size:12px;color:var(--mt);line-height:1.7">
-      ピンクのところを<b>声に出して</b>答えてから、タップして答え合わせ。ぜんぶ合っていたら「言えた」、少しでもあやふやなら「言えなかった」を押します。「言えなかった」ものは復習モードでまた出てきます。
+      ピンクのところを<b>声に出して</b>答えてから、タップして答え合わせ。見た瞬間に言えたら「すぐ言えた」、少し考えて思い出せたら「考えて言えた」、言えなかった・まちがえたら「言えなかった」。<b>正直に押すほど、覚えていない問題だけが何度も出てきて、覚える時間が短くなります。</b>漢字の書きは、紙に書いてから答えを見ましょう。
     </div>
   </div>
   <div class="pg" id="PG3"><div class="lbl">学習履歴</div><div id="HL"></div></div>
@@ -503,6 +523,7 @@ function loadProf(){
   try{var w=localStorage.getItem('jwr3_'+PROF);WR=w?JSON.parse(w):{};}catch(e){WR={};}
   try{var v=localStorage.getItem('jew3_'+PROF);EW=v?JSON.parse(v):{};}catch(e){EW={};}
   try{lrnLoad();}catch(e){}
+  try{srLoad();}catch(e){}
 }
 function svW(){try{localStorage.setItem('jwr3_'+PROF,JSON.stringify(WR));}catch(e){}}
 function svEW(){try{localStorage.setItem('jew3_'+PROF,JSON.stringify(EW));}catch(e){}}
@@ -516,9 +537,9 @@ function svTH(){try{localStorage.setItem('jth3',String(TH));}catch(e){}}
 function svDD(){try{localStorage.setItem('jdd3',DD?'1':'0');}catch(e){}}
 function prfStyle(active){return 'flex:1;padding:8px 10px;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;'+(active?'background:#2563eb;color:#fff':'background:#e8eef5;color:#55606e');}
 function styleProf(){var b1=ge('PRF1'),b2=ge('PRF2');if(b1)b1.style.cssText=prfStyle(PROF===1);if(b2)b2.style.cssText=prfStyle(PROF===2);}
-function setProf(p){PROF=p;try{localStorage.setItem('jprof',String(p));}catch(e){}styleProf();loadProf();upST();bK();upMC();try{kgRenderCfg();}catch(e){}}
+function setProf(p){PROF=p;try{localStorage.setItem('jprof',String(p));}catch(e){}styleProf();loadProf();upST();bK();upMC();try{kgRenderCfg();}catch(e){}srCard();}
 function bkExport(){
-  var data={p:PROF,st:ST2,hs:HS,wr:WR,ew:EW,kl:LRN},code='';
+  var data={p:PROF,st:ST2,hs:HS,wr:WR,ew:EW,kl:LRN,sr:SR},code='';
   try{code=btoa(unescape(encodeURIComponent(JSON.stringify(data))));}catch(e){code='';}
   var ta=ge('BKTA');if(ta){ta.value=code;ta.focus();ta.select();}
   alert('この「コード」をコピーして、新しい端末の同じらんに貼り付け、「読み込み」を押してください。');
@@ -527,7 +548,7 @@ function bkImport(){
   var ta=ge('BKTA');if(!ta||!ta.value.trim()){alert('コードを貼り付けてください');return;}
   var data;try{data=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));}catch(e){alert('コードが正しくありません');return;}
   if(!confirm('今のプロフィール（学習者'+PROF+'）に読み込みます。今のデータは上書きされます。よろしいですか？'))return;
-  if(data.st)ST2=data.st;if(data.hs)HS=data.hs;if(data.wr)WR=data.wr;if(data.ew)EW=data.ew;
+  if(data.st)ST2=data.st;if(data.hs)HS=data.hs;if(data.wr)WR=data.wr;if(data.ew)EW=data.ew;if(data.sr&&typeof data.sr==='object'){SR=data.sr;srSave();}
   if(data.kl&&typeof data.kl==='object'){LRN=data.kl;LRN.c=LRN.c||{};LRN.rx=LRN.rx||{};LRN.no=LRN.no||{};LRN.rep=LRN.rep||[];lrnSave();}
   svS();svH();svW();svEW();upST();bK();upMC();try{kgRenderCfg();}catch(e){}alert('読み込みました');
 }
@@ -583,8 +604,12 @@ document.addEventListener('DOMContentLoaded',function(){
   ge('KJNG').addEventListener('click',function(){kjNext(false);});
   ge('KJEND').addEventListener('click',function(){if(KJ.ok+KJ.ng>0){kjFinish();}else{shP(0);}});
   ge('ICALL').addEventListener('click',function(){icAll();});
-  ge('ICOK').addEventListener('click',function(){icNext(true);});
-  ge('ICNG').addEventListener('click',function(){icNext(false);});
+  ge('ICOK').addEventListener('click',function(){icNext(true,'good');});
+  ge('ICHD').addEventListener('click',function(){icNext(true,'hard');});
+  ge('ICNG').addEventListener('click',function(){icNext(false,'again');});
+  ge('SRSEED').addEventListener('click',function(){srSeed();});
+  ge('SRN').addEventListener('change',function(){try{localStorage.setItem('jsrn3',this.value);}catch(e){}});
+  try{var srn=localStorage.getItem('jsrn3');if(srn)ge('SRN').value=srn;}catch(e){}
   ge('ICEND').addEventListener('click',function(){icStop();if(IC.ok+IC.ng>0){icFinish();}else{shP(0);}});
   ge('RSTBTN').addEventListener('click',function(){rstA();});
   var fi=['FS','FSER','FK','FU','FD','FRV','FEW','FTH','FDD','FGM','FKJ','FKJN','FKJW','FIC','FICN','FICT','FTRD','FTRO'];
@@ -627,14 +652,15 @@ document.addEventListener('DOMContentLoaded',function(){
       }
       ge('LOADING').style.display='none';
       ge('HOME_CONTENT').style.display='block';
-      rnW();bK();upMC();upDI();
+      AQID={};for(var qj=0;qj<AQ.length;qj++)AQID[AQ[qj].id]=AQ[qj];
+      rnW();bK();upMC();upDI();srCard();
     })
     .catch(function(e){
       ge('LOADING').textContent='読み込みエラー: '+e.message;
     });
 });
 
-function gH(){stpT();icStop();shP(0);upST();}
+function gH(){stpT();icStop();shP(0);upST();srCard();}
 function gR(){shP(3);rnH();}
 function gS(){shP(4);upDI();try{kgRenderCfg();}catch(e){}}
 function shP(n){
@@ -981,9 +1007,9 @@ function icTimer(){
     if(IC.left<=0){IC.timeup=true;icStop();icAll();}
   },100);
 }
-function icStart(qs){
+function icStart(qs,srs){
   var lim=parseInt(ge('FICT')?ge('FICT').value:'8',10);
-  IC={qs:qs,i:0,ok:0,ng:0,wrong:[],total:0,revealed:0,tid:null,left:0,lim:(isNaN(lim)?0:lim),timeup:false};
+  IC={qs:qs,i:0,ok:0,ng:0,hd:0,wrong:[],total:0,revealed:0,tid:null,left:0,lim:(isNaN(lim)?0:lim),timeup:false,srs:!!srs,rq:{}};
   shP(6);icRender();
 }
 function icRender(){
@@ -1054,10 +1080,14 @@ function icDone(){
   if(q&&q.point)n.push('\u25b6 '+q.point);
   ge('ICNOTE').textContent=n.join('\n\n');
 }
-function icNext(ok){
+function icNext(ok,r){
   icStop();
   var q=IC.qs[IC.i];
-  if(ok){IC.ok++;}else{IC.ng++;if(q)IC.wrong.push(q);}
+  if(r==='good'&&IC.timeup)r='hard';  /* 時間切れで答えが出たときは「すぐ言えた」にしない */
+  if(ok){IC.ok++;if(r==='hard')IC.hd++;}else{IC.ng++;if(q)IC.wrong.push(q);}
+  if(q){srRate(q.id,r||(ok?'good':'again'));
+    /* 今日の復習では、言えなかった問題をこの回の最後にもう一度出す */
+    if(IC.srs&&r==='again'&&!IC.rq[q.id]){IC.rq[q.id]=1;var rq={};for(var kq in q)if(kq!=='_var')rq[kq]=q[kq];IC.qs.push(AQID[q.id]||rq);}}
   if(q){
     try{
       var sub=q.subject,id=q.id;
@@ -1074,7 +1104,7 @@ function icFinish(){
   icStop();
   var n=IC.ok+IC.ng;
   ge('RS').textContent=IC.ok;
-  ge('RL').textContent='／'+n+'問 言えました';
+  ge('RL').textContent='／'+n+'問 言えました'+(IC.hd?'（うち考えて言えた '+IC.hd+'問）':'');
   var r=n>0?Math.round(IC.ok/n*100):0;
   ge('RM').textContent=r>=90?'ほぼ完ぺき。この調子で回しましょう':r>=70?'よく出ています。言えなかったものだけもう一周':r>=50?'あと一息。言えなかったものを今日中にもう一度':'まずは言えなかったものだけをくり返しましょう';
   var rb=ge('RB');rb.innerHTML='';
@@ -1085,7 +1115,8 @@ function icFinish(){
     (function(w){b.addEventListener('click',function(){icStart(shArr(w.slice()));});})(IC.wrong);
     rb.appendChild(b);
   }
-  try{HS.push({d:new Date().toISOString(),n:n,c:IC.ok,s:'一問一答スピード'});svH();}catch(e){}
+  if(IC.srs){var dn=srDueList('').length;var rm=document.createElement('div');rm.style.cssText='font-size:14px;margin-top:8px;color:var(--gntx)';rm.textContent=dn?('今日の復習 のこり'+dn+'問'):'今日の復習はぜんぶ終わり！ 明日またやろう。';ge('RM').appendChild(rm);}
+  try{HS.push({d:new Date().toISOString(),n:n,c:IC.ok,s:IC.srs?'今日の復習':'一問一答スピード'});svH();}catch(e){}
   shP(2);
 }
 
@@ -1147,6 +1178,7 @@ function kjNext(ok){
       svS();svW();svEW();upST();
     }catch(e){}
   }
+  if(q)srRate(q.id,ok?'good':'again');
   KJ.i++;
   if(KJ.i>=KJ.qs.length)kjFinish();else kjRender();
 }
@@ -1574,6 +1606,7 @@ function finRes(ok){
     WR[id]=1;SE._ewStatus=ewApply(id,false); // 一度でも間違えた→履歴に記録し、連続正解を0に
   }
   SE.res[SE.idx]=ok;svS();svW();svEW();upST();
+  if(icIsShort(AQID[id]||q))srRate(id,!ok?'again':(SE.tov?'hard':'good'));  /* 一問一答にできる問題は、復習のスケジュールにも入れる */
   renderRes(ok,!ok);
 }
 // ×を取り消して○に直す（自動採点・自己採点どちらの×にも対応）
@@ -1716,6 +1749,58 @@ function rT(){
   if(TS<0){wn.className='twn on ov';wn.textContent='⏰ 時間オーバー！（'+fmtS(-TS)+'こえている）'+(md==='strict'?'このまま答えると×になるよ。':'本番なら、印をつけて次へ進む時間だよ。');}
   else if(TS<=TM*0.3){wn.className='twn on lw';wn.textContent='⏳ あと'+fmtS(TS)+'！';}
   else wn.className='twn';
+}
+/* ===== 今日の復習（間をあけてくり返す：すぐ言えた問題ほど次に出るまでの間をのばす） ===== */
+var SR={},AQID={};
+var SR_INT=[1,2,4,7,14,30,60];  /* 段階ごとの「次に出すまでの日数」 */
+function srLoad(){try{SR=JSON.parse(localStorage.getItem('jsr3_'+PROF)||'{}')||{};}catch(e){SR={};}}
+function srSave(){try{localStorage.setItem('jsr3_'+PROF,JSON.stringify(SR));}catch(e){}}
+function srDay(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function srRate(id,r){
+  if(!id)return;
+  var s=SR[id]||{b:0,n:0,l:0};
+  s.n=(s.n||0)+1;s.last=todayStr();
+  if(r==='good'){s.b=Math.min(6,(s.b||0)+1);s.due=srDay(SR_INT[s.b]);}
+  else if(r==='hard'){s.b=Math.min(s.b||0,1);s.due=srDay(1);}
+  else{s.b=0;s.l=(s.l||0)+1;s.due=srDay(1);}
+  SR[id]=s;srSave();
+}
+function srGroup(q,g){if(!q||!icIsShort(q))return false;return !g||q.subject===g;}
+function srDueList(g){
+  var td=todayStr(),out=[];
+  for(var id in SR){var s=SR[id],q=AQID[id];if(!q||!s.due||s.due>td)continue;if(!srGroup(q,g))continue;out.push(q);}
+  out.sort(function(a,b){var x=SR[a.id],y=SR[b.id];return x.due<y.due?-1:x.due>y.due?1:(x.b||0)-(y.b||0);});
+  return out;
+}
+function srCard(){
+  var info=ge('SRINFO'),bx=ge('SRBTNS');if(!info||!bx||!AQ.length)return;
+  var gs=[['社会','社会'],['国語','国語（漢字・ことば）'],['理科','理科'],['','ぜんぶ']],h='';
+  var tot=0,reg=0;for(var id in SR)if(AQID[id])reg++;
+  for(var i=0;i<gs.length;i++){var n=srDueList(gs[i][0]).length;if(gs[i][0])tot+=n;
+    h+='<button class="srbtn" data-g="'+gs[i][0]+'"'+(n?'':' disabled')+'><b>'+n+'</b>'+gs[i][1]+'</button>';}
+  bx.innerHTML=h;
+  info.innerHTML=reg?('今日やる問題：<b>'+tot+'問</b>（覚えている途中の問題 '+reg+'問）'):'まだ復習に入っている問題はありません。一問一答をすると自動で入ります。いままで習った回は、下の「まとめて復習に入れる」で入れられます。';
+  var bs=bx.querySelectorAll('.srbtn');for(var j=0;j<bs.length;j++)bs[j].onclick=function(){srStart(this.getAttribute('data-g'));};
+}
+function srStart(g){
+  var cap=parseInt(ge('SRN').value,10)||30;
+  var due=srDueList(g).slice(0,cap),qs=due.slice();
+  if(ge('SRNEW')&&ge('SRNEW').checked){
+    var nw=shArr(icPool().filter(function(q){return !SR[q.id]&&(!g||q.subject===g);})).slice(0,10);
+    qs=qs.concat(nw);
+  }
+  if(!qs.length){alert('今日の復習はありません。');return;}
+  icStart(shArr(qs),true);
+}
+function srSeed(){
+  var p=icPool().filter(function(q){return !SR[q.id];});
+  var fs=ge('FS').value,sr=ge('FSER'),kk=ge('FK');
+  var lbl=(fs||'全科目')+'・'+(sr.options[sr.selectedIndex].text)+'・'+(kk.value?kk.options[kk.selectedIndex].text:'全回');
+  if(!p.length){alert('「'+lbl+'」には、まだ復習に入っていない一問一答の問題がありません。');return;}
+  if(!confirm('「'+lbl+'」の一問一答の問題 '+p.length+'問を復習に入れます。\n今日から2週間に分けて、毎日少しずつ出てきます。\n（まだ習っていない回が入っていないか確かめてください）'))return;
+  p=shArr(p);var n=p.length;
+  for(var i=0;i<n;i++)SR[p[i].id]={b:0,n:0,l:0,due:srDay(Math.floor(i*14/n))};
+  srSave();srCard();alert(n+'問を復習に入れました。今日は'+srDueList('').length+'問です。');
 }
 function rnH(){
   var el=ge('HL');
@@ -2237,7 +2322,7 @@ function kgBindCfg(){
 
 function rstA(){
   if(!confirm('学習者'+PROF+'の成績・×リスト・間違えた問題の履歴をリセットしますか？（もう一方の学習者には影響しません）'))return;
-  ST2=freshST();HS=[];WR={};EW={};svS();svH();svW();svEW();upST();bK();upMC();alert('リセットしました');
+  ST2=freshST();HS=[];WR={};EW={};SR={};srSave();svS();svH();svW();svEW();upST();bK();upMC();srCard();alert('リセットしました');
 }
 </script>  
 <script src="ai_tutor.js"></script>
