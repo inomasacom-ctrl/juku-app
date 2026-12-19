@@ -1074,6 +1074,7 @@ function icRender(){
   ge('ICALL').style.display='block';
   ge('ICJUDGE').style.display='none';
   try{ge('MAIN').scrollTop=0;}catch(e){}
+  IC.t0=Date.now();
   icTimer();
 }
 function icOpen(el){
@@ -1092,6 +1093,12 @@ function icDone(){
   ge('ICALL').style.display='none';
   ge('ICJUDGE').style.display='flex';
   var n=[];
+  /* 答えを開くまでの時間で「すぐ言えた」のめやすを出す（3秒。答えが2つ以上なら5秒。漢字の書きは対象外） */
+  var el=IC.t0?(Date.now()-IC.t0)/1000:0,ok=ge('ICOK');
+  var multi=IC.total>1||/[・／]/.test((q&&q.answer)||'');
+  var lim=multi?5:3,kj=/^漢字・書き/.test((q&&q.unit)||'');
+  if(!kj&&el>lim){ok.style.opacity='0.35';ok.textContent='すぐ言えた';n.push('\u23f1 答えを開くまで'+Math.round(el)+'秒（「すぐ言えた」は'+lim+'秒以内がめやす）');}
+  else{ok.style.opacity='1';ok.textContent='すぐ言えた';if(!kj&&el>0)n.push('\u23f1 '+Math.round(el)+'秒');}
   if(IC.timeup)n.push('\u23f1 時間切れ');
   if(q&&q.explanation)n.push(q.explanation);
   if(q&&q.point)n.push('\u25b6 '+q.point);
@@ -1820,10 +1827,27 @@ function fxMerge(){
   for(var k in AQID)if(AQID[k]&&AQID[k].fixm)delete AQID[k];
   for(var i=0;i<FX.length;i++){var q=FX[i];q.fixm=true;q.fix=true;AQ.push(q);AQID[q.id]=q;}
   /* 問題データのテスト直し（とおうちで入れた問題）で、まだ復習に入っていないものを今日から出す */
-  var ch=false;
-  for(var j=0;j<AQ.length;j++){var x=AQ[j];if(!x.fix)continue;if(x.prof&&x.prof!==PROF)continue;if(!SR[x.id]){SR[x.id]={b:0,n:0,l:0,due:x.fixm?srDay(1):todayStr()};ch=true;}}
+  var ch=false,nf=0;
+  for(var j=0;j<AQ.length;j++){var x=AQ[j];if(!x.fix)continue;if(x.prof&&x.prof!==PROF)continue;if(!SR[x.id]){SR[x.id]={b:0,n:0,l:0,due:x.fixm?srDay(1):srDay(nf%3)};nf++;ch=true;}}
+  if(srAutoSeed())ch=true;
   if(ch)srSave();
   fxList();
+}
+/* 習った回を自動で今日の復習に入れる（1回だけ。key をふやせば次の回も入る）
+   算数は計算問題なので入れない。days 日に分けて少しずつ出す */
+var SR_AUTO=[{key:'下16-17',prof:1,series:'下',kai:[16,17],days:21}];
+function srAutoSeed(){
+  var done;try{done=JSON.parse(localStorage.getItem('jsrs3_'+PROF)||'[]')||[];}catch(e){done=[];}
+  var ch=false;
+  for(var i=0;i<SR_AUTO.length;i++){var a=SR_AUTO[i];
+    if(done.indexOf(a.key)>=0||(a.prof&&a.prof!==PROF))continue;
+    var p=AQ.filter(function(q){return q.series===a.series&&a.kai.indexOf(q.kai)>=0&&q.subject!=='算数'&&icIsShort(q)&&!SR[q.id];});
+    p=shArr(p);var n=p.length;
+    for(var j=0;j<n;j++)SR[p[j].id]={b:0,n:0,l:0,due:srDay(Math.floor(j*a.days/n))};
+    done.push(a.key);ch=true;
+  }
+  if(ch)try{localStorage.setItem('jsrs3_'+PROF,JSON.stringify(done));}catch(e){}
+  return ch;
 }
 function fxAdd(){
   var q=ge('FXQ').value.trim(),a=ge('FXA').value.trim();
