@@ -1145,8 +1145,8 @@ function icFinish(){
 }
 
 var KJ={qs:[],i:0,ok:0,ng:0,shown:false,wrong:[]};
-function kjStart(qs){
-  KJ={qs:qs,i:0,ok:0,ng:0,shown:false,wrong:[]};
+function kjStart(qs,srs){
+  KJ={qs:qs,i:0,ok:0,ng:0,shown:false,wrong:[],srs:!!srs};
   shP(5);
   if(KG.on&&!KS){ge('KJQ').textContent='採点データを読み込み中…';ksLoad(function(){kjRender();});}
   else kjRender();
@@ -1164,7 +1164,7 @@ function kjRender(){
   tg.textContent=lblKai(q.series,q.kai)+'・'+(q.unit||'');
   tg.className='tg '+(DTAG[q.diff]||'tg-1');
   ge('KJQ').textContent=kjAltQ(q);
-  ge('KJHINT').textContent='';
+  ge('KJHINT').textContent=q.fix?('テスト直し（'+(q.src||'テスト')+'）'+(q.wrong?'　前のまちがい：'+q.wrong:'')):'';
   ge('KJBIG').textContent=q.answer;
   var note=[];
   if(q.explanation)note.push(q.explanation);
@@ -1217,9 +1217,10 @@ function kjFinish(){
     var b=document.createElement('button');
     b.className='rpb';b.style.marginBottom='10px';
     b.textContent='まちがえた'+KJ.wrong.length+'問をもう一度';
-    b.addEventListener('click',function(){kjStart(shArr(KJ.wrong.slice()));});
+    var sv=KJ.srs;b.addEventListener('click',function(){kjStart(shArr(KJ.wrong.slice()),sv);});
     rb.appendChild(b);
   }
+  if(KJ.srs){var dn=srDueList('漢字').length;var rm=document.createElement('div');rm.style.cssText='font-size:14px;margin-top:8px;color:var(--gntx)';rm.textContent=dn?('今日の漢字の復習 のこり'+dn+'問'):'今日の漢字の復習はぜんぶ終わり！';ge('RM').appendChild(rm);}
   try{HS.push({d:new Date().toISOString(),n:n,c:KJ.ok,s:'漢字書き取り'});svH();}catch(e){}
   shP(2);
 }
@@ -1790,16 +1791,17 @@ function srRate(id,r){
   SR[id]=s;srSave();
 }
 function srGroup(q,g){if(!q||!(q.fix||icIsShort(q)))return false;return !g||q.subject===g;}
+function srKj(q){return !!q&&q.subject==='国語'&&/^漢字・書き/.test(q.unit||'');}
 function srDueList(g){
-  var td=todayStr(),out=[];
-  for(var id in SR){var s=SR[id],q=AQID[id];if(!q||!s.due||s.due>td)continue;if(!srGroup(q,g))continue;out.push(q);}
+  var td=todayStr(),out=[],wk=(g==='漢字');
+  for(var id in SR){var s=SR[id],q=AQID[id];if(!q||!s.due||s.due>td)continue;if(!srGroup(q,wk?'国語':g))continue;if(srKj(q)!==wk)continue;out.push(q);}
   out.sort(function(a,b){var x=SR[a.id],y=SR[b.id];return x.due<y.due?-1:x.due>y.due?1:(x.b||0)-(y.b||0);});
   return out;
 }
 function srCard(){
   var info=ge('SRINFO'),bx=ge('SRBTNS');if(!info||!bx||!AQ.length)return;
-  var gs=[['社会','社会'],['国語','国語（漢字・ことば）'],['理科','理科'],['','ぜんぶ']],h='';
-  var tot=srDueList('').length,reg=0;for(var id in SR)if(AQID[id])reg++;
+  var gs=[['漢字','漢字（手で書く）'],['国語','国語（ことば）'],['社会','社会'],['理科','理科'],['','ぜんぶ（漢字以外）']],h='';
+  var tot=srDueList('').length+srDueList('漢字').length,reg=0;for(var id in SR)if(AQID[id])reg++;
   for(var i=0;i<gs.length;i++){var n=srDueList(gs[i][0]).length;
     h+='<button class="srbtn" data-g="'+gs[i][0]+'"'+(n?'':' disabled')+'><b>'+n+'</b>'+gs[i][1]+'</button>';}
   bx.innerHTML=h;
@@ -1809,6 +1811,7 @@ function srCard(){
 function srStart(g){
   var cap=parseInt(ge('SRN').value,10)||30;
   var due=srDueList(g).slice(0,cap),qs=due.slice();
+  if(g==='漢字'){if(!qs.length){alert('今日の漢字の復習はありません。');return;}kjStart(shArr(qs),true);return;}
   if(ge('SRNEW')&&ge('SRNEW').checked){
     var nw=shArr(icPool().filter(function(q){return !SR[q.id]&&(!g||q.subject===g);})).slice(0,10);
     qs=qs.concat(nw);
