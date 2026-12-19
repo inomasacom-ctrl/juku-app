@@ -189,6 +189,18 @@ select:disabled{opacity:.4}
         <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="SRNEW" style="width:16px;height:16px"> 下の出題設定の回から、新しい問題も10問まぜる</label>
       </div>
       <div class="srsm" style="margin-top:8px">「すぐ言えた」問題ほど、出てくる間がのびます（1日→2日→4日→1週間→2週間→1か月）。「考えて言えた」は明日、「言えなかった」は今日の最後と明日にもう一度出ます。<br>
+      <details id="FXBOX" style="margin:8px 0;border:1px dashed var(--rd);border-radius:8px;padding:6px 10px;background:#fff">
+        <summary style="cursor:pointer;font-weight:700;color:var(--rd)">&#9999;&#65039; テストでまちがえた問題を入れる（おうちの人用）</summary>
+        <div style="display:grid;gap:6px;margin-top:8px">
+          <label>科目 <select id="FXS" style="width:auto;padding:4px 24px 4px 8px"><option>社会</option><option>理科</option><option>国語</option><option>算数</option></select></label>
+          <label>問題文（一問一答の形に）<textarea id="FXQ" rows="2" style="width:100%" placeholder="例：越後平野で、大河津分水路がつくられた川は？"></textarea></label>
+          <label>正解（短く）<input id="FXA" type="text" style="width:100%" placeholder="例：信濃川"></label>
+          <label>まちがえた答え（なくてもよい）<input id="FXW" type="text" style="width:100%" placeholder="例：九頭竜川"></label>
+          <label>テスト名・メモ（なくてもよい）<input id="FXN" type="text" style="width:100%" placeholder="例：週テスト第16回"></label>
+          <button type="button" id="FXADD" class="srbtn" style="flex:none">復習に入れる（明日から出ます）</button>
+          <div id="FXLIST" class="srsm"></div>
+        </div>
+      </details>
       <button class="kglk" id="SRSEED" type="button">習った回の問題をまとめて復習に入れる（下の出題設定で選んだ科目・巻・回／2週間に分けて出します）</button></div>
     </div>
     <div class="lbl">弱点から出題</div>
@@ -214,6 +226,7 @@ select:disabled{opacity:.4}
             <option value="5下">5年下</option>
             <option value="特訓">特訓（記述・選択肢・思考力）</option>
             <option value="模試">模試（組分け対策）</option>
+            <option value="直し">テスト直し（テストでまちがえた問題）</option>
           </select>
         </div>
       </div>
@@ -537,9 +550,9 @@ function svTH(){try{localStorage.setItem('jth3',String(TH));}catch(e){}}
 function svDD(){try{localStorage.setItem('jdd3',DD?'1':'0');}catch(e){}}
 function prfStyle(active){return 'flex:1;padding:8px 10px;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;'+(active?'background:#2563eb;color:#fff':'background:#e8eef5;color:#55606e');}
 function styleProf(){var b1=ge('PRF1'),b2=ge('PRF2');if(b1)b1.style.cssText=prfStyle(PROF===1);if(b2)b2.style.cssText=prfStyle(PROF===2);}
-function setProf(p){PROF=p;try{localStorage.setItem('jprof',String(p));}catch(e){}styleProf();loadProf();upST();bK();upMC();try{kgRenderCfg();}catch(e){}srCard();}
+function setProf(p){PROF=p;try{localStorage.setItem('jprof',String(p));}catch(e){}styleProf();loadProf();upST();bK();upMC();try{kgRenderCfg();}catch(e){}fxMerge();srCard();}
 function bkExport(){
-  var data={p:PROF,st:ST2,hs:HS,wr:WR,ew:EW,kl:LRN,sr:SR},code='';
+  var data={p:PROF,st:ST2,hs:HS,wr:WR,ew:EW,kl:LRN,sr:SR,fx:FX},code='';
   try{code=btoa(unescape(encodeURIComponent(JSON.stringify(data))));}catch(e){code='';}
   var ta=ge('BKTA');if(ta){ta.value=code;ta.focus();ta.select();}
   alert('この「コード」をコピーして、新しい端末の同じらんに貼り付け、「読み込み」を押してください。');
@@ -548,7 +561,7 @@ function bkImport(){
   var ta=ge('BKTA');if(!ta||!ta.value.trim()){alert('コードを貼り付けてください');return;}
   var data;try{data=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));}catch(e){alert('コードが正しくありません');return;}
   if(!confirm('今のプロフィール（学習者'+PROF+'）に読み込みます。今のデータは上書きされます。よろしいですか？'))return;
-  if(data.st)ST2=data.st;if(data.hs)HS=data.hs;if(data.wr)WR=data.wr;if(data.ew)EW=data.ew;if(data.sr&&typeof data.sr==='object'){SR=data.sr;srSave();}
+  if(data.st)ST2=data.st;if(data.hs)HS=data.hs;if(data.wr)WR=data.wr;if(data.ew)EW=data.ew;if(data.sr&&typeof data.sr==='object'){SR=data.sr;srSave();}if(Array.isArray(data.fx)){FX=data.fx;fxSave();fxMerge();}
   if(data.kl&&typeof data.kl==='object'){LRN=data.kl;LRN.c=LRN.c||{};LRN.rx=LRN.rx||{};LRN.no=LRN.no||{};LRN.rep=LRN.rep||[];lrnSave();}
   svS();svH();svW();svEW();upST();bK();upMC();try{kgRenderCfg();}catch(e){}alert('読み込みました');
 }
@@ -608,6 +621,7 @@ document.addEventListener('DOMContentLoaded',function(){
   ge('ICHD').addEventListener('click',function(){icNext(true,'hard');});
   ge('ICNG').addEventListener('click',function(){icNext(false,'again');});
   ge('SRSEED').addEventListener('click',function(){srSeed();});
+  ge('FXADD').addEventListener('click',function(){fxAdd();});
   ge('SRN').addEventListener('change',function(){try{localStorage.setItem('jsrn3',this.value);}catch(e){}});
   try{var srn=localStorage.getItem('jsrn3');if(srn)ge('SRN').value=srn;}catch(e){}
   ge('ICEND').addEventListener('click',function(){icStop();if(IC.ok+IC.ng>0){icFinish();}else{shP(0);}});
@@ -653,6 +667,7 @@ document.addEventListener('DOMContentLoaded',function(){
       ge('LOADING').style.display='none';
       ge('HOME_CONTENT').style.display='block';
       AQID={};for(var qj=0;qj<AQ.length;qj++)AQID[AQ[qj].id]=AQ[qj];
+      fxMerge();
       rnW();bK();upMC();upDI();srCard();
     })
     .catch(function(e){
@@ -702,7 +717,7 @@ function pW(i){
 var TRAINMAP={1:'記述練習',2:'選択肢の消去',3:'2択決着',4:'漢字・語句',5:'思考力（規則性）',6:'思考力（規則性・発展）',7:'思考力（平面図形）',8:'思考力（数の性質・条件整理）',9:'思考力（立体図形）',10:'理科思考（力・電気・音・磁石）',11:'理科思考（溶け方・気体・燃え方・水よう液）',12:'理科思考（月・星）'};
 var MOSHIMAP={7:'①算数（200点）',8:'①国語（150点）',9:'①理科（100点）',10:'①社会（100点）',11:'②算数（200点）',12:'②国語（150点）',13:'②理科（100点）',14:'②社会（100点）'};
 var SERNM={'上':'4年上','下':'4年下','5上':'5年上','5下':'5年下'};
-function lblKai(sr,k){if(sr==='特訓')return TRAINMAP[k]||('区分'+k);if(sr==='模試')return MOSHIMAP[k]||('模試'+k);return '第'+k+'回';}
+function lblKai(sr,k){if(sr==='直し')return 'テスト直し';if(sr==='特訓')return TRAINMAP[k]||('区分'+k);if(sr==='模試')return MOSHIMAP[k]||('模試'+k);return '第'+k+'回';}
 var SOGO={5:[1,2,3,4],10:[6,7,8,9],15:[11,12,13,14],20:[16,17,18,19]};
 // 選んだ回kに対し、問題の回qkが該当するか（総合回ならその構成回も含める）
 function kaiMatch(qk,k){
@@ -742,6 +757,7 @@ function pl(){
   for(var i=0;i<AQ.length;i++){
     var q=AQ[i];
     if(s&&q.subject!==s)continue;if(sr&&q.series!==sr)continue;
+    if(q.series==='直し'&&sr!=='直し')continue;
     // 巻が「すべて」で回を選んだときは、回番号の意味がちがう模試・特訓を混ぜない
     if(!sr&&k!==null&&(q.series==='模試'||q.series==='特訓'))continue;
     if(k!==null&&!kaiMatch(q.kai,k))continue;if(u&&q.unit!==u)continue;if(d&&q.diff!==d)continue;
@@ -1045,6 +1061,7 @@ function icRender(){
     qd.textContent=q.question||'';
     qd.style.cssText='margin-bottom:14px;font-size:18px;line-height:1.9';
     box.appendChild(qd);
+    if(q.fix){var fw=document.createElement('div');fw.style.cssText='margin:-6px 0 12px;font-size:13px;color:var(--rd);border-left:3px solid var(--rd);padding:2px 8px;text-align:left';fw.textContent='テスト直し（'+(q.src||'テスト')+'）'+(q.wrong?'　前のまちがい：'+q.wrong:'');box.appendChild(fw);}
     var wrap=document.createElement('div');
     wrap.style.cssText='text-align:center;font-size:26px';
     wrap.appendChild(chip(q.answer||'',''));
@@ -1765,7 +1782,7 @@ function srRate(id,r){
   else{s.b=0;s.l=(s.l||0)+1;s.due=srDay(1);}
   SR[id]=s;srSave();
 }
-function srGroup(q,g){if(!q||!icIsShort(q))return false;return !g||q.subject===g;}
+function srGroup(q,g){if(!q||!(q.fix||icIsShort(q)))return false;return !g||q.subject===g;}
 function srDueList(g){
   var td=todayStr(),out=[];
   for(var id in SR){var s=SR[id],q=AQID[id];if(!q||!s.due||s.due>td)continue;if(!srGroup(q,g))continue;out.push(q);}
@@ -1775,8 +1792,8 @@ function srDueList(g){
 function srCard(){
   var info=ge('SRINFO'),bx=ge('SRBTNS');if(!info||!bx||!AQ.length)return;
   var gs=[['社会','社会'],['国語','国語（漢字・ことば）'],['理科','理科'],['','ぜんぶ']],h='';
-  var tot=0,reg=0;for(var id in SR)if(AQID[id])reg++;
-  for(var i=0;i<gs.length;i++){var n=srDueList(gs[i][0]).length;if(gs[i][0])tot+=n;
+  var tot=srDueList('').length,reg=0;for(var id in SR)if(AQID[id])reg++;
+  for(var i=0;i<gs.length;i++){var n=srDueList(gs[i][0]).length;
     h+='<button class="srbtn" data-g="'+gs[i][0]+'"'+(n?'':' disabled')+'><b>'+n+'</b>'+gs[i][1]+'</button>';}
   bx.innerHTML=h;
   info.innerHTML=reg?('今日やる問題：<b>'+tot+'問</b>（覚えている途中の問題 '+reg+'問）'):'まだ復習に入っている問題はありません。一問一答をすると自動で入ります。いままで習った回は、下の「まとめて復習に入れる」で入れられます。';
@@ -1791,6 +1808,45 @@ function srStart(g){
   }
   if(!qs.length){alert('今日の復習はありません。');return;}
   icStart(shArr(qs),true);
+}
+/* ===== テスト直し（テストで落とした知識問題を今日の復習へ） ===== */
+var FX=[];
+function fxLoad(){try{FX=JSON.parse(localStorage.getItem('jfx3_'+PROF)||'[]')||[];}catch(e){FX=[];}if(!Array.isArray(FX))FX=[];}
+function fxSave(){try{localStorage.setItem('jfx3_'+PROF,JSON.stringify(FX));}catch(e){}}
+function fxMerge(){
+  if(!AQ.length)return;
+  fxLoad();
+  AQ=AQ.filter(function(q){return !(q.fixm);});
+  for(var k in AQID)if(AQID[k]&&AQID[k].fixm)delete AQID[k];
+  for(var i=0;i<FX.length;i++){var q=FX[i];q.fixm=true;q.fix=true;AQ.push(q);AQID[q.id]=q;}
+  /* 問題データのテスト直し（とおうちで入れた問題）で、まだ復習に入っていないものを今日から出す */
+  var ch=false;
+  for(var j=0;j<AQ.length;j++){var x=AQ[j];if(!x.fix)continue;if(x.prof&&x.prof!==PROF)continue;if(!SR[x.id]){SR[x.id]={b:0,n:0,l:0,due:x.fixm?srDay(1):todayStr()};ch=true;}}
+  if(ch)srSave();
+  fxList();
+}
+function fxAdd(){
+  var q=ge('FXQ').value.trim(),a=ge('FXA').value.trim();
+  if(!q||!a){alert('問題文と正解を入れてください');return;}
+  var it={id:'fxm-'+PROF+'-'+Date.now(),series:'直し',kai:0,subject:ge('FXS').value,unit:ge('FXN').value.trim()||'おうちで入れた問題',src:ge('FXN').value.trim()||'テスト',diff:'基本',fmt:'text',question:q,answer:a,wrong:ge('FXW').value.trim(),explanation:'',fix:true,prof:PROF,time:20};
+  FX.push(it);fxSave();
+  SR[it.id]={b:0,n:0,l:0,due:srDay(1)};srSave();
+  ge('FXQ').value='';ge('FXA').value='';ge('FXW').value='';
+  fxMerge();srCard();
+}
+function fxDel(id){
+  if(!confirm('この問題を消しますか？'))return;
+  FX=FX.filter(function(q){return q.id!==id;});fxSave();delete SR[id];srSave();fxMerge();srCard();
+}
+function fxList(){
+  var el=ge('FXLIST');if(!el)return;
+  if(!FX.length){el.textContent='おうちで入れた問題はまだありません。';return;}
+  el.innerHTML='';
+  for(var i=0;i<FX.length;i++){(function(q){
+    var r=document.createElement('div');r.style.cssText='display:flex;gap:6px;align-items:center;border-top:1px solid #eee;padding:4px 0';
+    var t=document.createElement('span');t.style.flex='1';t.textContent='['+q.subject+'] '+q.question+' → '+q.answer;
+    var b=document.createElement('button');b.type='button';b.className='kglk';b.textContent='消す';b.onclick=function(){fxDel(q.id);};
+    r.appendChild(t);r.appendChild(b);el.appendChild(r);})(FX[i]);}
 }
 function srSeed(){
   var p=icPool().filter(function(q){return !SR[q.id];});
