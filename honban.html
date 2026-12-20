@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<!-- オフライン対応（PWA） -->
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="受験アプリ">
+<meta name="theme-color" content="#2558c8">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/juku-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/juku-192.png">
 <title>本番練習（時間配分トレーニング）</title>
 <style>
 :root{--bg:#f5f4f0;--card:#fff;--b1:#e5e3dc;--b2:#ccc9be;--tx:#1a1917;--mt:#6b6860;--ht:#9b9890;--bl:#2558c8;--blbg:#eaf0fd;--bltx:#1a3a8f;--gn:#1e7a3c;--gnbg:#eaf5ee;--gntx:#155228;--rd:#c0392b;--rdbg:#fdf0ee;--rdtx:#7a1a12;--am:#b06a00;--ambg:#fdf4e3;--amtx:#6b4000}
@@ -588,5 +596,6 @@ var LBS=['ア','イ','ウ','エ','オ','カ','キ','ク','ケ','コ'];
 function lbOf(c,i){if(c&&c.length>2&&LBS.indexOf(c[0])>=0){var c2=c.charCodeAt(1);if(c2===46||c2===65294)return c[0];}return LBS[i];}
 function trC(c){if(c.length>2&&LBS.indexOf(c[0])>=0){var c2=c.charCodeAt(1);if(c2===46||c2===65294)return c.slice(2).trim();}return c;}
 </script>
+<script src="pwa.js"></script>
 </body>
 </html>

@@ -1,0 +1,26 @@
+{
+  "name": "かんがえる パズル",
+  "short_name": "パズル",
+  "start_url": "./zukei.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2fbf6",
+  "theme_color": "#2bb673",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icons/zukei-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/zukei-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "./zukei.html"
+}

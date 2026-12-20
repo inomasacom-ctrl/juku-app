@@ -1,0 +1,26 @@
+{
+  "name": "英検 問題アプリ",
+  "short_name": "英検",
+  "start_url": "./eiken.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f4f0",
+  "theme_color": "#6a3fb5",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icons/eiken-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/eiken-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "./eiken.html"
+}
