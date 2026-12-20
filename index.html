@@ -1632,7 +1632,7 @@ function finRes(ok){
     WR[id]=1;SE._ewStatus=ewApply(id,false); // 一度でも間違えた→履歴に記録し、連続正解を0に
   }
   SE.res[SE.idx]=ok;svS();svW();svEW();upST();
-  if(icIsShort(AQID[id]||q))srRate(id,!ok?'again':(SE.tov?'hard':'good'));  /* 一問一答にできる問題は、復習のスケジュールにも入れる */
+  if(q.subject!=='算数'&&icIsShort(AQID[id]||q))srRate(id,!ok?'again':(SE.tov?'hard':'good'));  /* 一問一答にできる問題は、復習のスケジュールにも入れる */
   renderRes(ok,!ok);
 }
 // ×を取り消して○に直す（自動採点・自己採点どちらの×にも対応）
@@ -1791,7 +1791,7 @@ function srRate(id,r){
   else{s.b=0;s.l=(s.l||0)+1;s.due=srDay(1);}
   SR[id]=s;srSave();
 }
-function srGroup(q,g){if(!q||!(q.fix||icIsShort(q)))return false;return !g||q.subject===g;}
+function srGroup(q,g){if(!q||!(q.fix||icIsShort(q)))return false;if(q.subject==='算数'&&!q.fixm)return false; /* 算数は「まちがえた問題」で解き直す（おうちで入れた問題は除く） */return !g||q.subject===g;}
 function srKj(q){return !!q&&q.subject==='国語'&&/^漢字・書き/.test(q.unit||'');}
 function srDueList(g){
   var td=todayStr(),out=[],wk=(g==='漢字');
