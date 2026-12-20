@@ -720,7 +720,8 @@ var SERNM={'上':'4年上','下':'4年下','5上':'5年上','5下':'5年下'};
 function lblKai(sr,k){if(sr==='直し')return 'テスト直し';if(sr==='特訓')return TRAINMAP[k]||('区分'+k);if(sr==='模試')return MOSHIMAP[k]||('模試'+k);return '第'+k+'回';}
 var SOGO={5:[1,2,3,4],10:[6,7,8,9],15:[11,12,13,14],20:[16,17,18,19]};
 // 選んだ回kに対し、問題の回qkが該当するか（総合回ならその構成回も含める）
-function kaiMatch(qk,k){
+function kaiMatch(qk,k,ser){
+  if(ser==='下'&&k===19&&qk>=16&&qk<=19)return true; /* 4年下の第19回は第16〜18回の総合 */
   if(qk===k)return true;
   var c=SOGO[k];
   if(c){for(var i=0;i<c.length;i++){if(qk===c[i])return true;}}
@@ -760,7 +761,7 @@ function pl(){
     if(q.series==='直し'&&sr!=='直し')continue;
     // 巻が「すべて」で回を選んだときは、回番号の意味がちがう模試・特訓を混ぜない
     if(!sr&&k!==null&&(q.series==='模試'||q.series==='特訓'))continue;
-    if(k!==null&&!kaiMatch(q.kai,k))continue;if(u&&q.unit!==u)continue;if(d&&q.diff!==d)continue;
+    if(k!==null&&!kaiMatch(q.kai,k,q.series))continue;if(u&&q.unit!==u)continue;if(d&&q.diff!==d)continue;
     if(rev&&!WR[q.id])continue;
     if(sr==='特訓'&&ge('FTRO')&&ge('FTRO').checked&&!trOK(q))continue;
     if(few){ if(!(q.id in EW))continue; if(ewCnt(EW[q.id])>=TH)continue; }
@@ -785,7 +786,7 @@ function bU(){
   sel.innerHTML='<option value="">全単元</option>';sel.disabled=!kr;
   if(!kr){upMC();trInfo();return;}
   var k=parseInt(kr,10),seen={};
-  for(var i=0;i<AQ.length;i++){var q=AQ[i];if(s&&q.subject!==s)continue;if(sr&&q.series!==sr)continue;if(!kaiMatch(q.kai,k))continue;seen[q.unit]=1;}
+  for(var i=0;i<AQ.length;i++){var q=AQ[i];if(s&&q.subject!==s)continue;if(sr&&q.series!==sr)continue;if(!kaiMatch(q.kai,k,q.series))continue;seen[q.unit]=1;}
   var ureq={};
   if(sr==='特訓'){for(var i2=0;i2<AQ.length;i2++){var q2=AQ[i2];if(q2.series==='特訓'&&q2.req&&seen[q2.unit]&&kaiMatch(q2.kai,k)){var c2=reqCode(q2.req);if(!ureq[q2.unit]||c2>reqCode(ureq[q2.unit]))ureq[q2.unit]=q2.req;}}}
   for(var u in seen){var o=document.createElement('option');o.value=u;
