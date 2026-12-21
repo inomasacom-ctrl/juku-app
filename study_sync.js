@@ -22,7 +22,7 @@
   /* ===== 設定（study_logger.js と同じ値） ===== */
   var URL_ = 'https://script.google.com/macros/s/AKfycbxx5tzk4-OxMRn0CrmcDDCrgaE5zI8azRFCUI9P2XUGgtb_xU3OoHZachU5QGA_CynWyg/exec';
   var PASS = 'ino-family0702';
-  var VER = '1', DEBOUNCE = 15000, PULL_TIMEOUT = 20000;
+  var VER = '2', DEBOUNCE = 15000, DEBOUNCE_GET = 60000, PULL_TIMEOUT = 20000, PART = 5000;
 
   var LS = window.localStorage;
   var _set = Storage.prototype.setItem, _rem = Storage.prototype.removeItem, _get = Storage.prototype.getItem;
@@ -90,6 +90,100 @@
 
   var ST={state:'wait',first:false,pullOk:false,pullKey:'',busy:false,last:0,msg:'',pendingApply:null};
 
+  /* LZString（lz-string 1.4.4 の compressToEncodedURIComponent / decompressFromEncodedURIComponent を ES5 で書き直したもの。WTFPL） */
+  var LZS=(function(){
+    var K='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$',RV={};
+    for(var i=0;i<K.length;i++)RV[K.charAt(i)]=i;
+    function comp(u,bits,gc){
+      if(u==null)return '';
+      var i,v,dict={},create={},c='',wc='',w='',enl=2,dsz=3,nb=2,data=[],dv=0,dp=0,ii;
+      for(ii=0;ii<u.length;ii++){
+        c=u.charAt(ii);
+        if(!Object.prototype.hasOwnProperty.call(dict,c)){dict[c]=dsz++;create[c]=true;}
+        wc=w+c;
+        if(Object.prototype.hasOwnProperty.call(dict,wc)){w=wc;}
+        else{
+          if(Object.prototype.hasOwnProperty.call(create,w)){
+            if(w.charCodeAt(0)<256){
+              for(i=0;i<nb;i++){dv=(dv<<1);if(dp==bits-1){dp=0;data.push(gc(dv));dv=0;}else dp++;}
+              v=w.charCodeAt(0);
+              for(i=0;i<8;i++){dv=(dv<<1)|(v&1);if(dp==bits-1){dp=0;data.push(gc(dv));dv=0;}else dp++;v=v>>1;}
+            }else{
+              v=1;
+              for(i=0;i<nb;i++){dv=(dv<<1)|v;if(dp==bits-1){dp=0;data.push(gc(dv));dv=0;}else dp++;v=0;}
+              v=w.charCodeAt(0);
+              for(i=0;i<16;i++){dv=(dv<<1)|(v&1);if(dp==bits-1){dp=0;data.push(gc(dv));dv=0;}else dp++;v=v>>1;}
+            }
+            enl--;if(enl==0){enl=Math.pow(2,nb);nb++;}
+            delete create[w];
+          }else{
+            v=dict[w];
+            for(i=0;i<nb;i++){dv=(dv<<1)|(v&1);if(dp==bits-1){dp=0;data.push(gc(dv));dv=0;}else dp++;v=v>>1;}
+          }
+          enl--;if(enl==0){enl=Math.pow(2,nb);nb++;}
+          dict[wc]=dsz++;w=String(c);
+        }
+      }
+      if(w!==''){
+        if(Object.prototype.hasOwnProperty.call(create,w)){
+          if(w.charCodeAt(0)<256){
+            for(i=0;i<nb;i++){dv=(dv<<1);if(dp==bits-1){dp=0;data.push(gc(dv));dv=0;}else dp++;}
+            v=w.charCodeAt(0);
+            for(i=0;i<8;i++){dv=(dv<<1)|(v&1);if(dp==bits-1){dp=0;data.push(gc(dv));dv=0;}else dp++;v=v>>1;}
+          }else{
+            v=1;
+            for(i=0;i<nb;i++){dv=(dv<<1)|v;if(dp==bits-1){dp=0;data.push(gc(dv));dv=0;}else dp++;v=0;}
+            v=w.charCodeAt(0);
+            for(i=0;i<16;i++){dv=(dv<<1)|(v&1);if(dp==bits-1){dp=0;data.push(gc(dv));dv=0;}else dp++;v=v>>1;}
+          }
+          enl--;if(enl==0){enl=Math.pow(2,nb);nb++;}
+          delete create[w];
+        }else{
+          v=dict[w];
+          for(i=0;i<nb;i++){dv=(dv<<1)|(v&1);if(dp==bits-1){dp=0;data.push(gc(dv));dv=0;}else dp++;v=v>>1;}
+        }
+        enl--;if(enl==0){enl=Math.pow(2,nb);nb++;}
+      }
+      v=2;
+      for(i=0;i<nb;i++){dv=(dv<<1)|(v&1);if(dp==bits-1){dp=0;data.push(gc(dv));dv=0;}else dp++;v=v>>1;}
+      while(true){dv=(dv<<1);if(dp==bits-1){data.push(gc(dv));break;}else dp++;}
+      return data.join('');
+    }
+    function decomp(length,resetValue,getNext){
+      var dict=[],next,enl=4,dsz=4,nb=3,entry='',result=[],i,w,bits,resb,maxp,power,c,
+          data={val:getNext(0),position:resetValue,index:1};
+      for(i=0;i<3;i++)dict[i]=i;
+      bits=0;maxp=Math.pow(2,2);power=1;
+      while(power!=maxp){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNext(data.index++);}bits|=(resb>0?1:0)*power;power<<=1;}
+      switch(next=bits){
+        case 0:bits=0;maxp=Math.pow(2,8);power=1;while(power!=maxp){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNext(data.index++);}bits|=(resb>0?1:0)*power;power<<=1;}c=String.fromCharCode(bits);break;
+        case 1:bits=0;maxp=Math.pow(2,16);power=1;while(power!=maxp){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNext(data.index++);}bits|=(resb>0?1:0)*power;power<<=1;}c=String.fromCharCode(bits);break;
+        case 2:return '';
+      }
+      dict[3]=c;w=c;result.push(c);
+      while(true){
+        if(data.index>length)return '';
+        bits=0;maxp=Math.pow(2,nb);power=1;
+        while(power!=maxp){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNext(data.index++);}bits|=(resb>0?1:0)*power;power<<=1;}
+        switch(c=bits){
+          case 0:bits=0;maxp=Math.pow(2,8);power=1;while(power!=maxp){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNext(data.index++);}bits|=(resb>0?1:0)*power;power<<=1;}dict[dsz++]=String.fromCharCode(bits);c=dsz-1;enl--;break;
+          case 1:bits=0;maxp=Math.pow(2,16);power=1;while(power!=maxp){resb=data.val&data.position;data.position>>=1;if(data.position==0){data.position=resetValue;data.val=getNext(data.index++);}bits|=(resb>0?1:0)*power;power<<=1;}dict[dsz++]=String.fromCharCode(bits);c=dsz-1;enl--;break;
+          case 2:return result.join('');
+        }
+        if(enl==0){enl=Math.pow(2,nb);nb++;}
+        if(dict[c]){entry=dict[c];}
+        else{if(c===dsz){entry=w+w.charAt(0);}else{return null;}}
+        result.push(entry);
+        dict[dsz++]=w+entry.charAt(0);enl--;w=entry;
+        if(enl==0){enl=Math.pow(2,nb);nb++;}
+      }
+    }
+    return {
+      enc:function(s){if(s==null)return '';return comp(s,6,function(a){return K.charAt(a);});},
+      dec:function(s){if(s==null)return '';if(s=='')return null;s=s.replace(/ /g,'+');return decomp(s.length,32,function(i){return RV[s.charAt(i)];});}
+    };
+  })();
+  
   /* ---------- 通信 ---------- */
   function qs(p){var a=['_='+Date.now()];for(var k in p)a.push(k+'='+encodeURIComponent(p[k]));return URL_+(URL_.indexOf('?')<0?'?':'&')+a.join('&');}
   function jsonp(p,cb){
@@ -108,17 +202,34 @@
     fetch(qs(p),o).then(function(r){return r.json();}).then(function(d){clearTimeout(tm);if(done)return;done=true;cb(d||{ok:false});})
       .catch(function(){clearTimeout(tm);if(done)return;done=true;jsonp(p,cb);});
   }
-  /* 保存：まず返事の読める POST。読めなければ no-cors で送って、sync_head で届いたか確かめる */
+  /* 保存：まず返事の読める POST。POST が届かない端末（iPad の Safari など）では、
+     読み込みと同じ GET で、圧縮したデータを小分けにして送る（sync_part を何回か → sync_commit）。
+     POST がだめだった端末は、1日のあいだ GET を使う（sync_tr） */
+  var DIAG={how:'',err:'',size:0,parts:0,at:0};
+  function trGet(){var t=jp(rd('sync_tr'),null);return !!(t&&t.m==='get'&&Date.now()-t.at<86400000);}
+  function putViaGet(body,cb){
+    var z=LZS.enc(body.data),n=Math.max(1,Math.ceil(z.length/PART)),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),i=0;
+    DIAG.parts=n;
+    var nx=function(){
+      if(i>=n){getJSON({action:'sync_commit',pass:PASS,key:body.key,id:id,n:n,ts:body.ts,device:body.device,len:body.data.length},function(r){
+        if(!(r&&r.ok))DIAG.err='GET分割：まとめで失敗（'+((r&&r.error)||'?')+'）';cb(r||{ok:false});});return;}
+      getJSON({action:'sync_part',pass:PASS,key:body.key,id:id,i:i,n:n,part:z.slice(i*PART,(i+1)*PART)},function(r){
+        if(!(r&&r.ok)){DIAG.err='GET分割：'+(i+1)+'/'+n+'回目で失敗（'+((r&&r.error)||'?')+'）';cb({ok:false,error:'part'});return;}
+        i++;nx();});
+    };
+    nx();
+  }
   function postJSON(body,cb){
-    var txt=JSON.stringify(body);
-    var verify=function(){setTimeout(function(){getJSON({action:'sync_head',pass:PASS,key:body.key},function(h){
-      cb(h&&h.ok&&h.exists&&+h.ts===+body.ts?{ok:true,applied:true,ts:+h.ts}:(h&&h.ok&&+h.ts>+body.ts?{ok:true,applied:false,ts:+h.ts}:{ok:false,error:(h&&h.error)||'unverified'}));});},2500);};
-    if(!window.fetch){verify();return;}
-    fetch(URL_,{method:'POST',body:txt,headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',redirect:'follow'})
-      .then(function(r){return r.json();}).then(function(d){cb(d||{ok:false});})
-      .catch(function(){
-        try{fetch(URL_,{method:'POST',mode:'no-cors',body:txt,headers:{'Content-Type':'text/plain;charset=UTF-8'},keepalive:txt.length<60000}).then(verify,verify);}catch(e){verify();}
-      });
+    var txt=JSON.stringify(body);DIAG={how:'',err:'',size:body.data.length,parts:0,at:Date.now()};
+    var viaGet=function(why){DIAG.how='GET分割';if(why)DIAG.err=why;
+      putViaGet(body,function(r){if(r&&r.ok){DIAG.err='';wr('sync_tr',JSON.stringify({m:'get',at:Date.now()}));}cb(r);});};
+    if(!window.fetch||trGet()){viaGet('');return;}
+    var done=false,ac=null;try{ac=new AbortController();}catch(e){}
+    var tm=setTimeout(function(){if(ac)try{ac.abort();}catch(e){}},PULL_TIMEOUT);
+    var o={method:'POST',body:txt,headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',redirect:'follow'};if(ac)o.signal=ac.signal;
+    fetch(URL_,o).then(function(r){return r.json();}).then(function(d){clearTimeout(tm);if(done)return;done=true;
+        if(d&&d.ok){DIAG.how='POST';cb(d);}else viaGet('POSTの返事：'+((d&&d.error)||'?'));})
+      .catch(function(e){clearTimeout(tm);if(done)return;done=true;viaGet('POSTが届かない（'+String(e&&e.message||e).slice(0,40)+'）');});
   }
 
   /* ---------- 小さな表示 ---------- */
@@ -204,7 +315,7 @@
     if(h===m.h&&!(m.mt>0)){return;}
     if(h===m.h){setMeta(key,{ts:m.ts,h:h,mt:0,dev:m.dev});return;}
     var ts=Math.max(Date.now(),(+m.ts||0)+1),body={action:'sync_put',pass:PASS,key:key,ts:ts,device:device(),data:s};
-    if(beacon&&navigator.sendBeacon){   // ページを離れるとき：届いたかは次に開いたときに確かめる（mt は残す）
+    if(beacon&&navigator.sendBeacon&&!trGet()){   // ページを離れるとき：届いたかは次に開いたときに確かめる（mt は残す）
       try{navigator.sendBeacon(URL_,new Blob([JSON.stringify(body)],{type:'text/plain;charset=UTF-8'}));}catch(e){}
       return;
     }
@@ -213,10 +324,10 @@
       pushing=false;
       if(r&&r.ok&&r.applied){setMeta(key,{ts:+r.ts||ts,h:h,mt:0,dev:device()});ST.state='ok';ST.last=Date.now();ST.msg='';card();toast('☁ 保存しました');return;}
       if(r&&r.ok&&r.applied===false){ST.state='ok';card();pull();return;}   // ③ クラウドのほうが新しかった
-      ST.state='offline';ST.msg='保存できませんでした（あとで送り直します）';card();
+      ST.state='offline';ST.msg='保存できませんでした（あとで送り直します）'+(DIAG.err?'：'+DIAG.err:'');card();
     });
   }
-  function schedule(){clearTimeout(PT);PT=setTimeout(function(){push('debounce');},DEBOUNCE);}
+  function schedule(){clearTimeout(PT);PT=setTimeout(function(){push('debounce');},trGet()?DEBOUNCE_GET:DEBOUNCE);}
 
   /* ---------- 記録が変わったのを知る（本体の localStorage への保存を見張る） ---------- */
   var lastP=learner();
@@ -246,7 +357,7 @@
       c.innerHTML='<div style="font-size:12px;font-weight:700;color:#6b7280;margin-bottom:6px">学習データの同期（v'+VER+'）</div>'
         +'<div style="font-size:13px;line-height:1.8">状態：<b style="color:'+col+'">'+stx+'</b>　'+label(key)+'<br>'
         +'最後に同期：'+tstr(m.ts?Math.max(+m.ts,ST.last):ST.last)+(m.mt>0?'　<span style="color:#b25e00">（この端末に未保存の変更あり）</span>':'')+'<br>'
-        +'この端末：'+device()+(ST.msg?'<br><span style="color:#b25e00">'+ST.msg+'</span>':'')+'</div>'
+        +'この端末：'+device()+(DIAG.at?'　最後の保存：'+(DIAG.how||'—')+'・'+Math.round(DIAG.size/1024)+'KB'+(DIAG.parts?'（'+DIAG.parts+'回に分けて）':''):'')+(ST.msg?'<br><span style="color:#b25e00">'+ST.msg+'</span>':'')+'</div>'
         +'<button type="button" id="SYNCNOW" style="margin-top:6px;padding:8px 12px;border-radius:8px;border:1px solid #c8d1dc;background:#fff;font-weight:700;font-family:inherit">今すぐ同期</button>'
         +(bk?'<div style="font-size:12px;color:#6b7280;margin-top:8px">予備：'+bk.from+'の記録（'+tstr(bk.ts||bk.at)+'）を保存しています　<button type="button" id="SYNCBAK" style="padding:4px 8px;border-radius:6px;border:1px solid #c8d1dc;background:#fff;font-size:12px;font-family:inherit">この予備に戻す</button></div>':'');
       document.getElementById('SYNCNOW').onclick=function(){ST.msg='';pull(function(ok){if(ok)push('manual');});};
