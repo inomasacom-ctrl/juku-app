@@ -1841,6 +1841,7 @@ function fxMerge(){
   var ch=false,nf=0;
   for(var j=0;j<AQ.length;j++){var x=AQ[j];if(!x.fix)continue;if(x.prof&&x.prof!==PROF)continue;if(!SR[x.id]){SR[x.id]={b:0,n:0,l:0,due:x.fixm?srDay(1):srDay(nf%3)};nf++;ch=true;}}
   if(srAutoSeed())ch=true;
+  if(srClean())ch=true;
   if(ch)srSave();
   fxList();
 }
@@ -1859,6 +1860,15 @@ function srAutoSeed(){
   }
   if(ch)try{localStorage.setItem('jsrs3_'+PROF,JSON.stringify(done));}catch(e){}
   return ch;
+}
+/* 2026-12-21：まちがえて全部の回を復習に入れたので、1回だけ 下16・17回（とテスト直し）以外を外す */
+function srClean(){
+  if(PROF!==1)return false;
+  var k='jsrc1_'+PROF;try{if(localStorage.getItem(k))return false;}catch(e){return false;}
+  var n=0;
+  for(var id in SR){var q=AQID[id];if(!q||q.fix)continue;if(q.series==='下'&&(q.kai===16||q.kai===17))continue;delete SR[id];n++;}
+  try{localStorage.setItem(k,'1');}catch(e){}
+  return n>0;
 }
 function fxAdd(){
   var q=ge('FXQ').value.trim(),a=ge('FXA').value.trim();
