@@ -16,13 +16,14 @@
        ④ 両方の端末で勉強していた（競合）ときは、あとで勉強したほうを使い、もう一方は端末に「予備」として残す
           （設定画面の「学習データの同期」カードから元に戻せる）
        ⑤ はじめてこの端末で同期するとき、端末とクラウドの両方に記録があれば、どちらを使うか確認する
-   ・端末に保存するもの：sync_meta（同期の状態）、sync_bak_{キー}（予備）、sync_dev（端末ID） */
+   ・端末に保存するもの：sync_meta（同期の状態）、sync_bak_{キー}（競合などの予備）、sync_bak2_{キー}（直前の置きかえ前の予備・v3）、sync_dev（端末ID）
+   ・v3：クラウドの記録で置きかえるときは、いつも置きかえ前の記録を予備に残す */
 (function(){
   'use strict';
   /* ===== 設定（study_logger.js と同じ値） ===== */
   var URL_ = 'https://script.google.com/macros/s/AKfycbxx5tzk4-OxMRn0CrmcDDCrgaE5zI8azRFCUI9P2XUGgtb_xU3OoHZachU5QGA_CynWyg/exec';
   var PASS = 'ino-family0702';
-  var VER = '2', DEBOUNCE = 15000, DEBOUNCE_GET = 60000, PULL_TIMEOUT = 20000, PART = 5000;
+  var VER = '3', DEBOUNCE = 15000, DEBOUNCE_GET = 60000, PULL_TIMEOUT = 20000, PART = 5000;
 
   var LS = window.localStorage;
   var _set = Storage.prototype.setItem, _rem = Storage.prototype.removeItem, _get = Storage.prototype.getItem;
@@ -250,7 +251,10 @@
   function apply(key,res,why,force){
     if(key!==cloudKey())return;
     if(!idle()){ST.pendingApply={key:key,res:res,why:why,force:force};ST.msg='解いている途中なので、終わってから反映します';card();return;}
-    var o=jp(res.data,{}),P=learner(),cur=collect();
+    var o=jp(res.data,{}),P=learner(),cur=collect(),curS=blobStr(cur);
+    // 置きかえる前のこの端末の記録は、必ず予備に残す（v3）。
+    // 競合・はじめての同期・予備に戻すときの予備（sync_bak_）とは別の「直前の置きかえ前」（sync_bak2_）に入れる
+    if(hasProgress(cur)&&curS!==res.data){var b1=jp(rd('sync_bak_'+key),null);if(!b1||b1.data!==curS)backup2(key,curS,+meta(key).ts||0);}
     // 端末側にあって、クラウドにないキーは消す（別の端末でリセットした場合など）
     Object.keys(cur).forEach(function(k){if(!(k in o))rm(k);});
     Object.keys(o).forEach(function(k){
@@ -263,7 +267,12 @@
     try{sessionStorage.setItem('sync_msg',why||'最新にしました');}catch(e){}
     (window.SYNC_RELOAD||function(){location.reload();})();
   }
-  function backup(key,data,ts,from){wr('sync_bak_'+key,JSON.stringify({key:key,ts:ts,at:Date.now(),from:from,data:data}));}
+  function backup(key,data,ts,from){safeWr('sync_bak_'+key,JSON.stringify({key:key,ts:ts,at:Date.now(),from:from,data:data}));}
+  function backup2(key,data,ts){safeWr('sync_bak2_'+key,JSON.stringify({key:key,ts:ts,at:Date.now(),from:'置きかえ前のこの端末',data:data}));}
+  /* 予備を書くと端末の保存容量（約5MB）が足りなくなり、アプリ本体の保存が失敗するおそれがあるので、
+     予備を入れたあとも 3.5MB 以下におさまるときだけ書く */
+  function lsSize(){var n=0;try{for(var i=0;i<LS.length;i++){var k=LS.key(i);n+=k.length+(rd(k)||'').length;}}catch(e){}return n*2;}
+  function safeWr(k,v){var old=(rd(k)||'').length*2;if(lsSize()-old+v.length*2>3.5*1024*1024){ST.msg='端末の容量が足りないため、予備を残せませんでした';return false;}wr(k,v);return rd(k)===v;}
 
   /* ---------- 読み込み（プル） ---------- */
   function pull(cb){
@@ -351,7 +360,8 @@
       var sl=document.getElementById('SLOGCARD');if(!sl||!sl.parentNode)return;
       var c=document.getElementById('SYNCCARD');
       if(!c){c=document.createElement('div');c.id='SYNCCARD';c.className=sl.className||'card';c.style.marginTop='12px';sl.parentNode.insertBefore(c,sl.nextSibling);}
-      var key=cloudKey(),m=meta(key),bk=jp(rd('sync_bak_'+key),null);
+      var key=cloudKey(),m=meta(key);
+      var baks=[['sync_bak_'+key,jp(rd('sync_bak_'+key),null)],['sync_bak2_'+key,jp(rd('sync_bak2_'+key),null)]].filter(function(x){return x[1]&&x[1].data;});
       var stx={wait:'確認中…',sync:'同期中…',ok:'✓ 最新',offline:'オフライン',off:'未設定'}[ST.state]||ST.state;
       var col=ST.state==='ok'?'#1d8c57':(ST.state==='offline'?'#b25e00':'#55606e');
       c.innerHTML='<div style="font-size:12px;font-weight:700;color:#6b7280;margin-bottom:6px">学習データの同期（v'+VER+'）</div>'
@@ -359,14 +369,14 @@
         +'最後に同期：'+tstr(m.ts?Math.max(+m.ts,ST.last):ST.last)+(m.mt>0?'　<span style="color:#b25e00">（この端末に未保存の変更あり）</span>':'')+'<br>'
         +'この端末：'+device()+(DIAG.at?'　最後の保存：'+(DIAG.how||'—')+'・'+Math.round(DIAG.size/1024)+'KB'+(DIAG.parts?'（'+DIAG.parts+'回に分けて）':''):'')+(ST.msg?'<br><span style="color:#b25e00">'+ST.msg+'</span>':'')+'</div>'
         +'<button type="button" id="SYNCNOW" style="margin-top:6px;padding:8px 12px;border-radius:8px;border:1px solid #c8d1dc;background:#fff;font-weight:700;font-family:inherit">今すぐ同期</button>'
-        +(bk?'<div style="font-size:12px;color:#6b7280;margin-top:8px">予備：'+bk.from+'の記録（'+tstr(bk.ts||bk.at)+'）を保存しています　<button type="button" id="SYNCBAK" style="padding:4px 8px;border-radius:6px;border:1px solid #c8d1dc;background:#fff;font-size:12px;font-family:inherit">この予備に戻す</button></div>':'');
+        +baks.map(function(x,i){var bk=x[1];return '<div style="font-size:12px;color:#6b7280;margin-top:8px">予備'+(baks.length>1?(i+1):'')+'：'+bk.from+'の記録（'+tstr(bk.at)+' に保存）　<button type="button" class="SYNCBAK" data-k="'+x[0]+'" style="padding:4px 8px;border-radius:6px;border:1px solid #c8d1dc;background:#fff;font-size:12px;font-family:inherit">この予備に戻す</button></div>';}).join('');
       document.getElementById('SYNCNOW').onclick=function(){ST.msg='';pull(function(ok){if(ok)push('manual');});};
-      var b=document.getElementById('SYNCBAK');
-      if(b)b.onclick=function(){
-        if(!window.confirm('予備の記録（'+bk.from+'・'+tstr(bk.ts||bk.at)+'）に戻します。いまの記録は、かわりに予備として残します。よろしいですか？'))return;
+      [].forEach.call(c.querySelectorAll('.SYNCBAK'),function(b){b.onclick=function(){
+        var bk=jp(rd(b.getAttribute('data-k')),null);if(!bk)return;
+        if(!window.confirm('予備の記録（'+bk.from+'・'+tstr(bk.at)+' に保存）に戻します。いまの記録は、かわりに予備として残します。よろしいですか？'))return;
         var cur=blobStr(collect());backup(key,cur,Date.now(),'戻す前のこの端末');
         apply(key,{data:bk.data,ts:meta(key).ts||0,device:'予備'},'予備の記録に戻しました',true);   // 戻した記録は、あとでクラウドにも保存する
-      };
+      };});
     }catch(e){}
   }
 
