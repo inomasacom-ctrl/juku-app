@@ -559,7 +559,7 @@ function prfStyle(active){return 'flex:1;padding:8px 10px;border:none;border-rad
 function styleProf(){var b1=ge('PRF1'),b2=ge('PRF2');if(b1)b1.style.cssText=prfStyle(PROF===1);if(b2)b2.style.cssText=prfStyle(PROF===2);}
 function setProf(p){PROF=p;try{localStorage.setItem('jprof',String(p));}catch(e){}styleProf();loadProf();upST();bK();upMC();try{kgRenderCfg();}catch(e){}fxMerge();srCard();}
 function bkExport(){
-  var data={p:PROF,st:ST2,hs:HS,wr:WR,ew:EW,kl:LRN,sr:SR,fx:FX},code='';
+  var data={p:PROF,st:ST2,hs:HS,wr:WR,ew:EW,kl:LRN,sr:SR,fx:FX,cl:window.COACH?COACH.data():null},code='';
   try{code=btoa(unescape(encodeURIComponent(JSON.stringify(data))));}catch(e){code='';}
   var ta=ge('BKTA');if(ta){ta.value=code;ta.focus();ta.select();}
   alert('この「コード」をコピーして、新しい端末の同じらんに貼り付け、「読み込み」を押してください。');
@@ -568,7 +568,7 @@ function bkImport(){
   var ta=ge('BKTA');if(!ta||!ta.value.trim()){alert('コードを貼り付けてください');return;}
   var data;try{data=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));}catch(e){alert('コードが正しくありません');return;}
   if(!confirm('今のプロフィール（学習者'+PROF+'）に読み込みます。今のデータは上書きされます。よろしいですか？'))return;
-  if(data.st)ST2=data.st;if(data.hs)HS=data.hs;if(data.wr)WR=data.wr;if(data.ew)EW=data.ew;if(data.sr&&typeof data.sr==='object'){SR=data.sr;srSave();}if(Array.isArray(data.fx)){FX=data.fx;fxSave();fxMerge();}
+  if(data.st)ST2=data.st;if(data.hs)HS=data.hs;if(data.wr)WR=data.wr;if(data.ew)EW=data.ew;if(data.sr&&typeof data.sr==='object'){SR=data.sr;srSave();}if(Array.isArray(data.fx)){FX=data.fx;fxSave();fxMerge();}if(data.cl&&data.cl.e){try{localStorage.setItem('jcl3_'+PROF,JSON.stringify(data.cl));}catch(e){}}
   if(data.kl&&typeof data.kl==='object'){LRN=data.kl;LRN.c=LRN.c||{};LRN.rx=LRN.rx||{};LRN.no=LRN.no||{};LRN.rep=LRN.rep||[];lrnSave();}
   svS();svH();svW();svEW();upST();bK();upMC();try{kgRenderCfg();}catch(e){}alert('読み込みました');
 }
@@ -2428,6 +2428,7 @@ function rstA(){
 </script>  
 <script src="ai_tutor.js"></script>
 <script src="study_logger.js?v=6"></script>
+<script src="study_coach.js?v=1"></script>
 <script src="study_sync.js?v=1"></script>
 <script src="pwa.js"></script>
 </body>

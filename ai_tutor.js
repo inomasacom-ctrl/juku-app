@@ -620,6 +620,7 @@
             '【累計成績】' + JSON.stringify(st),
             '【現在の×復習リスト件数】' + wrCnt + '問',
             '【直近のセッション履歴】' + JSON.stringify(hs),
+            '【1問ごとの記録の分析】' + (window.COACH ? window.COACH.text() : 'なし'),
             '【最近のAI質問ログ】' + (logs.length ? JSON.stringify(logs) : 'まだ質問ログはありません')
           ].join('\n');
 
