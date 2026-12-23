@@ -17,7 +17,7 @@
   var SLOG_URL  = 'https://script.google.com/macros/s/AKfycbxx5tzk4-OxMRn0CrmcDDCrgaE5zI8azRFCUI9P2XUGgtb_xU3OoHZachU5QGA_CynWyg/exec';   // 例：'https://script.google.com/macros/s/xxxxxxxx/exec'
   var SLOG_PASS = 'ino-family0702';   // GAS の PASSCODE と同じ文字列
 
-  var VER='6', QKEY='slog_q', LKEY='slog_last', MAXW=30, MAXURL=7000;
+  var VER='7', QKEY='slog_q', LKEY='slog_last', MAXW=30, MAXURL=7000;
   var APP=(/zukei\.html/i.test(location.pathname)||!!document.getElementById('KZAPP'))?'かんがえるパズル':(/kids_en\.html/i.test(location.pathname)||!!document.getElementById('KIDSAPP'))?'こども英語':(/eiken\.html/i.test(location.pathname)||!!document.getElementById('OM'))?'英検':'中学受験';
   var CUR=null;          // いまのセッション
 
@@ -264,6 +264,15 @@
       var d=e.detail||{};if(CUR&&CUR.ref===d.sess)close(d.complete?'完了':'途中終了');
     });
   }else if(APP==='中学受験'){
+    // 解き方みわけ（miwake.js が出す合図を受け取る）
+    document.addEventListener('mw:judge',function(e){
+      var d=e.detail||{};if(!d.sess||!d.item)return;
+      var s=sess('kz',d.sess,{label:d.label||''});
+      rec(s,d.index,{q:d.item,ok:!!d.ok,w:cut(d.item.en+'（'+(d.item.ja||'')+'）',100)});
+    });
+    document.addEventListener('mw:finish',function(e){
+      var d=e.detail||{};if(CUR&&CUR.ref===d.sess)close(d.complete?'完了':'途中終了');
+    });
     // 通常問題・特訓・模試・組み分け・漢字ランダム（書き取りなし）
     wrap('finRes',null,function(ok){
       var SE=window.SE,q=SE&&SE.qs&&SE.qs[SE.idx];if(!q)return;
