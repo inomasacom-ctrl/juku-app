@@ -1,5 +1,5 @@
 /* ===== 学習データの自動クラウド同期（study_sync.js） =====
-   index.html・honban.html（中学受験）／eiken.html（英検）／kids_en.html（こども英語）／zukei.html（かんがえるパズル）で、
+   index.html・honban.html・zentoushou.html（中学受験）／eiken.html（英検）／kids_en.html（こども英語）／zukei.html（かんがえるパズル）で、
    ほかの script のあと（study_logger.js のあと）に1行で読み込む。本体のコード・保存キーは変えない。
 
    ・「アプリ × 学習者」ごとに、localStorage の学習データをまとめて GAS（スプレッドシートの「同期」シート）に保存する
@@ -76,7 +76,7 @@
   function hasProgress(o,P){
     P=P||learner();var n=function(s){var x=jp(s,null);return x;},cnt=function(x){if(!x)return 0;if(x.length!=null)return x.length;var c=0;for(var k in x)c++;return c;};
     // 今日の復習（jsr3）は、開いただけで自動で入ることがあるので数えない
-    if(GROUP==='juken'){var st=n(o['jst3_'+P]);return !!((st&&st.total>0)||cnt(n(o['jhi3_'+P]))||cnt(n(o['jwr3_'+P]))||cnt(n(o['honban_hist_'+P])));}
+    if(GROUP==='juken'){var st=n(o['jst3_'+P]);return !!((st&&st.total>0)||cnt(n(o['jhi3_'+P]))||cnt(n(o['jwr3_'+P]))||cnt(n(o['honban_hist_'+P]))||cnt((n(o['jzt3_'+P])||{}).h)||cnt((n(o['jzt3_'+P])||{}).q));}
     if(GROUP==='eiken'){var a=n(o['ek_st_'+P]),b=n(o['ek_wst_'+P]),c=n(o['ek_ls_'+P]);return !!((a&&a.total>0)||(b&&b.total>0)||(c&&c.st&&c.st.t>0));}
     if(GROUP==='kids'){var k=n(o.kd_st);return !!(k&&(cnt(k.intro)||cnt(k.stk)));}
     if(GROUP==='zukei'){var z=n(o.kz_st);return !!(z&&(cnt(z.rec)||cnt(z.stk)||cnt(z.days)));}

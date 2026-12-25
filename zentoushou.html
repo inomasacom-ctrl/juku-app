@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="受験アプリ">
+<meta name="theme-color" content="#2558c8">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/juku-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/juku-192.png">
+<title>全統小チャレンジ（小4・6月）</title>
+<style>
+/* 色・文字・余白は index.html / honban.html と同じ */
+:root{--bg:#f5f4f0;--card:#fff;--b1:#e5e3dc;--b2:#ccc9be;--tx:#1a1917;--mt:#6b6860;--ht:#76736b;--bl:#2558c8;--blbg:#eaf0fd;--bltx:#1a3a8f;--gn:#1e7a3c;--gnbg:#eaf5ee;--gntx:#155228;--rd:#c0392b;--rdbg:#fdf0ee;--rdtx:#7a1a12;--am:#b06a00;--ambg:#fdf4e3;--amtx:#6b4000}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.7}
+.wrap{max-width:980px;margin:0 auto;padding:12px 14px calc(110px + env(safe-area-inset-bottom,0px))}
+.hide{display:none!important}
+button,select,input{font-family:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.hdr{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.hdr h1{font-size:17px;line-height:1.4}
+.hbg{font-size:11px;background:var(--blbg);color:var(--bltx);padding:2px 8px;border-radius:20px;font-weight:600}
+.hdr a{margin-left:auto;font-size:13px;font-weight:700;color:var(--bl);text-decoration:none;border:1px solid var(--bl);border-radius:8px;padding:9px 12px;white-space:nowrap;background:#fff}
+.card{background:var(--card);border:1px solid var(--b1);border-radius:12px;padding:14px;margin-bottom:12px}
+.lbl{font-size:13px;font-weight:700;color:var(--mt);margin-bottom:8px}
+.note{font-size:13px;color:var(--mt);line-height:1.75}
+.btn{border:none;border-radius:8px;padding:11px 16px;font-size:15px;font-weight:700;min-height:48px}
+.b-bl{background:var(--bl);color:#fff}.b-gn{background:var(--gn);color:#fff}.b-am{background:var(--am);color:#fff}
+.b-wh{background:#fff;color:var(--tx);border:1.5px solid var(--b2)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1;min-width:130px}
+rt{font-size:.52em;color:var(--mt);font-weight:400;-webkit-user-select:none;user-select:none}
+/* ホーム */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.tab{border:1.5px solid var(--b2);background:#fff;border-radius:10px;padding:8px 4px;font-size:16px;font-weight:700;min-height:56px;line-height:1.35}
+.tab small{display:block;font-size:11px;font-weight:600;color:var(--mt)}
+.tab[aria-selected=true]{border-color:var(--bl);background:var(--bl);color:#fff}.tab[aria-selected=true] small{color:#fff}
+.uh{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.uic{flex:0 0 56px;height:56px;border:1px solid var(--b1);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fffef9}
+.uh h2{font-size:17px;line-height:1.4}
+.st{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mt);margin-bottom:10px}.st b{color:var(--tx);font-size:15px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--b1);padding:7px 5px;text-align:left;vertical-align:top}th{color:var(--mt);font-weight:600;white-space:nowrap}
+.fld{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.fld label{flex:1;min-width:130px;font-size:12px;color:var(--mt)}
+.fld select,.fld input{display:block;width:100%;margin-top:3px;border:1px solid var(--b2);border-radius:8px;padding:10px;font-size:16px;background:#fff;min-height:46px;color:var(--tx)}
+/* 解いている画面：上の帯 */
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--b1);margin:-12px -14px 12px;padding:8px 14px calc(8px)}
+.tl{display:flex;align-items:center;gap:12px}
+.tl .no{font-weight:700;font-size:15px;white-space:nowrap}
+.tl .all{margin-left:auto;font-size:13px;color:var(--mt);white-space:nowrap}.tl .all b{font-size:19px;color:var(--tx);font-variant-numeric:tabular-nums}
+.tl .all.low b{color:var(--rd)}
+.sm{border:1.5px solid var(--b2);background:#fff;border-radius:8px;min-height:40px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.pg{height:6px;border-radius:3px;background:var(--b1);overflow:hidden;margin:7px 0}.pg i{display:block;height:6px;background:var(--bl);transition:width .3s}
+.pc{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;border-radius:8px;padding:5px 10px;background:var(--gnbg);color:var(--gntx)}
+.pc .s{font-variant-numeric:tabular-nums;white-space:nowrap}.pc .s b{font-size:18px}
+.pc .bar{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.1);overflow:hidden}.pc .bar i{display:block;height:8px;background:var(--gn);border-radius:4px}
+.pc.y{background:var(--ambg);color:var(--amtx)}.pc.y .bar i{background:var(--am)}
+.pc.r{background:var(--rdbg);color:var(--rdtx)}.pc.r .bar i{background:var(--rd)}
+/* 問題 */
+.lead{font-weight:700;margin-bottom:8px}
+.qx{font-size:17px;line-height:2.05;white-space:pre-wrap;margin-bottom:12px}
+.qx b{color:var(--rdtx);text-decoration:underline;text-underline-offset:4px}
+.fig{background:#fff;border:1px solid var(--b1);border-radius:10px;padding:10px;margin-bottom:12px;text-align:center}
+.fig svg{max-width:100%;height:auto;vertical-align:middle}
+.fig.big svg{width:100%;max-width:520px}
+.fr4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.fr4 b{display:block;font-size:16px}
+.chs{display:grid;gap:8px;margin-bottom:12px}
+.chs.g2{grid-template-columns:repeat(2,1fr)}
+.ch{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--b2);border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.75;min-height:56px;width:100%}
+.ch .in{flex:1;min-width:0}
+.ch .syms{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.ch .syms i{font-style:normal;color:var(--mt)}
+/* マークシートの丸（だ円）。えらぶと、えんぴつでぬったように黒くなる */
+.mk{flex:0 0 28px;width:28px;height:42px;border:2px solid #b5564c;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#b5564c;background:#fff}
+.on>.mk,.mk.on{background:#33312d;border-color:#33312d;color:#fff}
+.ch.on{border-color:var(--tx);background:#f7f6f2}
+.ch.ok{border-color:var(--gn);background:var(--gnbg)}.ch.ng{border-color:var(--rd);background:var(--rdbg)}
+.ch .jd{font-size:13px;font-weight:700;white-space:nowrap}.ch.ok .jd{color:var(--gntx)}.ch.ng .jd{color:var(--rdtx)}
+.ex{border-left:4px solid var(--gn);background:var(--gnbg);border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:12px;line-height:1.95}
+.ex.ng{border-left-color:var(--rd);background:var(--rdbg)}.ex .h{font-size:17px;font-weight:700}
+@media (min-width:760px){.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}.two .fig{margin-bottom:0;position:sticky;top:132px}}
+/* 下の帯 */
+.bb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--b1);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
+.bb>div{max-width:952px;margin:0 auto;display:flex;gap:8px}.bb .btn{flex:1;padding:10px 6px}.bb .btn.main{flex:2}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.nv{width:40px;height:40px;border-radius:8px;border:1.5px solid var(--b2);background:#fff;font-size:14px;font-weight:700;position:relative}
+.nv.an{background:#33312d;border-color:#33312d;color:#fff}.nv.cu{outline:3px solid var(--am);outline-offset:1px}
+.nv.fl::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--rd);border:2px solid #fff}
+.pz{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+/* 結果 */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin-bottom:12px}
+.sc{border:1px solid var(--b1);border-radius:10px;padding:10px;text-align:center;background:var(--card)}.sc .n{font-size:23px;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums}.sc .l{font-size:12px;color:var(--mt)}
+.tb{display:inline-block;height:9px;border-radius:4px;background:var(--gn);vertical-align:middle;margin-right:6px}.tb.ov{background:var(--rd)}
+.o{color:var(--gn);font-weight:800}.x{color:var(--rd);font-weight:800}
+.lk{background:none;border:none;color:var(--bl);text-decoration:underline;font-size:14px;text-align:left;padding:4px 0;line-height:1.7}
+/* おぼえる */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.si{display:flex;gap:12px;align-items:center;border:1px solid var(--b1);border-radius:10px;padding:10px;background:#fff}
+.si>svg{flex:0 0 48px}.si b{font-size:15px}.si p{font-size:13px;color:var(--mt);line-height:1.8}
+.cov .si b,.cov .si p{visibility:hidden}.cov .si.op b,.cov .si.op p{visibility:visible}.cov .si{cursor:pointer}
+/* 過去問マークシート */
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 18px}
+.mr{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--b1);padding:5px 0}
+.mr .q{flex:0 0 30px;font-weight:700;text-align:right;padding-right:6px;font-variant-numeric:tabular-nums}
+.mr .mb{border:none;background:none;padding:2px 4px;min-width:36px;display:flex;justify-content:center}
+.mr .m2{margin-left:auto;font-size:11px;min-height:36px;padding:4px 7px}.mr .m2.on{background:var(--blbg);border-color:var(--bl);color:var(--bltx)}
+.mr .t{margin-left:auto;font-size:13px;color:var(--mt);font-variant-numeric:tabular-nums}.mr .t.ov{color:var(--rd);font-weight:700}
+.mr .an{flex:1;font-size:17px}
+.jb{width:46px;height:42px;border:1.5px solid var(--b2);border-radius:8px;background:#fff;font-size:18px;font-weight:800}
+.jb.o.on{background:var(--gn);border-color:var(--gn);color:#fff}.jb.x.on{background:var(--rd);border-color:var(--rd);color:#fff}
+@media (max-width:420px){.ms{grid-template-columns:1fr}.tl{gap:8px}.ch{padding:8px 10px;gap:9px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="APPZT"></div>
+<div class="bb hide" id="BB"><div id="BBI"></div></div>
+<div class="pz hide" id="PZ"><div><div style="font-size:22px;font-weight:700">一時停止中</div><p class="note" style="margin:8px 0 16px">時計は止まっています。問題は見えません。</p><button class="btn b-bl" id="PZB" style="min-width:220px">つづける</button></div></div>
+
+<script>
+/* 問題データの入れ物。zentoushou_○○.js から ZT.unit({...}) で登録する */
+var ZT = { units: [], unit: function (u) { ZT.units.push(u); }, sym: function () { return ''; } };
+</script>
+<!-- 問題データ（教科を足すときは、ここに1行足す） -->
+<script src="zentoushou_social.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+/* =========================================================
+   設定
+   ========================================================= */
+/* 本番の形：四谷大塚の公式サイト「実施要項」小学4年生（2026年11月実施分）で確認 */
+var EXAM = { '算数': { min: 40, pt: 150 }, '国語': { min: 40, pt: 150 }, '理科': { min: 20, pt: 100 }, '社会': { min: 20, pt: 100 } };
+var SOON = {
+  '算数': '計算・一行題の「はやさ」練習と、後半の考える問題を入れる予定です。',
+  '国語': '語句・漢字と、長い文章をはやく読む練習を入れる予定です。',
+  '理科': '植物・こん虫・電気・じしゃく・光・音・天気を、図つきで入れる予定です。'
+};
+var PAST_URL = 'https://www.yotsuyaotsuka.com/toitsutest/kakomon_challenge/users/login/';
+var SAMPLE_URL = 'https://www.yotsuyaotsuka.com/toitsutest/grade4/';
+
+/* =========================================================
+   小道具
+   ========================================================= */
+var $ = function (id) { return document.getElementById(id); };
+var APP = $('APPZT'), BB = $('BB'), BBI = $('BBI');
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+/* 問題データ用：{漢字|よみ} をふりがなにする（<b> などのタグはそのまま） */
+function rb(s) { return String(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>'); }
+function plain(s) { return String(s).replace(/\{([^|{}]+)\|[^{}]+\}/g, '$1').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+function ms(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
+function jm(sec) { sec = Math.round(sec); return (sec >= 60 ? Math.floor(sec / 60) + '分' : '') + (sec % 60) + '秒'; }
+function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function same(a, b) { return a.slice().sort().join() === b.slice().sort().join(); }
+function all(sel, el) { return Array.prototype.slice.call((el || APP).querySelectorAll(sel)); }
+function on(sel, f, el) { all(sel, el).forEach(function (b) { b.onclick = function () { f(b); }; }); }
+function dstr(t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate(); }
+function maru(i) { return '①②③④⑤⑥⑦⑧⑨⑩'.charAt(i); }
+function ansOf(q) { return [].concat(q.a); }
+function unitOf(id) { return ZT.units.filter(function (u) { return u.id === id; })[0]; }
+function limitOf(qs) { var s = 0; qs.forEach(function (q) { s += q.sec; }); return Math.ceil(s / 30) * 30; }
+
+/* =========================================================
+   保存（キー jzt3_学習者番号）
+   study_sync.js は「j＋英字＋数字_学習者番号」のキーを自動で同期するので、この名前にしている。
+   { q:{問題ID:[解いた回数, 正解した回数, 最後に正解したか(1/0), 最後の秒数, 最後に目安をこえたか(1/0)]}, h:[記録…新しいものが後ろ] }
+   ========================================================= */
+var PROF = 1; try { PROF = parseInt(localStorage.getItem('jprof') || '1', 10) === 2 ? 2 : 1; } catch (e) {}
+var KEY = 'jzt3_' + PROF, RUN = 'zt_run_' + PROF;   // zt_run_ は、とちゅうの過去問（この端末だけ・同期しない）
+function load() { var d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} d = d || {}; d.q = d.q || {}; d.h = d.h || []; return d; }
+function save(f) { var d = load(); f(d); if (d.h.length > 80) d.h = d.h.slice(-80); try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; } }
+/* 学習ログ（study_logger.js）へ合図を出す。miwake.js と同じ合図なので、ロガー側の変更はいらない */
+function logJ(sess, i, en, ja, ok, label) { try { document.dispatchEvent(new CustomEvent('mw:judge', { detail: { sess: sess, index: i, item: { en: en, ja: ja, st: '全統小' }, ok: ok, label: label } })); } catch (e) {} }
+function logF(sess, comp) { try { document.dispatchEvent(new CustomEvent('mw:finish', { detail: { sess: sess, complete: comp } })); } catch (e) {} }
+/* 解いているあいだは、同期による画面の読み直しを待ってもらう */
+var BUSY = false, WANT = false;
+window.SYNC_RELOAD = function () { if (BUSY) WANT = true; else location.reload(); };
+function setBusy(b) { BUSY = b; if (!b && WANT) { WANT = false; location.reload(); } }
+
+function bar(html) { BB.className = html ? 'bb' : 'bb hide'; BBI.innerHTML = html || ''; }
+function top0() { window.scrollTo(0, 0); }
+
+/* =========================================================
+   ホーム
+   ========================================================= */
+var SUBJ = '社会';
+function home() {
+  stopTick(); S = null; P = null; bar(''); setBusy(false);
+  var d = load(), E = EXAM[SUBJ], h = '';
+  h += '<div class="hdr"><h1>全統小チャレンジ</h1><span class="hbg">小4・6月</span><span class="hbg">学習者' + (PROF === 2 ? '②' : '①') + '</span><a href="index.html">&#8592; 問題アプリへ</a></div>';
+  var run = null; try { run = JSON.parse(localStorage.getItem(RUN) || 'null'); } catch (e) {}
+  if (run) h += '<div class="card" style="border:2px solid var(--am)"><b>とちゅうの過去問があります</b><p class="note">' + esc(run.name) + '（' + esc(run.subj) + '）</p><div class="row" style="margin-top:8px"><button class="btn b-am" data-run="1">つづける</button><button class="btn b-wh" data-run="0">すてる</button></div></div>';
+  h += '<div class="tabs" role="tablist">' + ['社会', '理科', '算数', '国語'].map(function (s) {
+    var n = ZT.units.filter(function (u) { return u.subj === s; }).length;
+    return '<button class="tab" role="tab" aria-selected="' + (s === SUBJ) + '" data-s="' + s + '">' + s + '<small>' + (n ? '本番 ' + EXAM[s].min + '分' : '準備中') + '</small></button>';
+  }).join('') + '</div>';
+  var us = ZT.units.filter(function (u) { return u.subj === SUBJ; });
+  us.forEach(function (u) {
+    var c = 0, x = 0, ov = 0;
+    u.qs.forEach(function (q) { var r = d.q[q.id]; if (!r) return; c++; if (!r[2]) x++; else if (r[4]) ov++; });
+    var hs = d.h.filter(function (r) { return r.u === u.id && r.k !== 'rev'; }), L = hs[hs.length - 1];
+    h += '<div class="card"><div class="uh"><div class="uic">' + (u.icon ? ZT.sym(u.icon, 38) : '') + '</div><div><h2>' + u.title + '（' + u.qs.length + '問）</h2><p class="note">' + u.desc + '<br>目安の合計 ' + jm(limitOf(u.qs)) + '</p></div></div>'
+      + (c ? '<div class="st"><span>解いた <b>' + c + '</b> / ' + u.qs.length + '問</span><span>×がのこり <b>' + x + '</b>問</span><span>正解だけど時間オーバー <b>' + ov + '</b>問</span>' + (L ? '<span>前回 <b>' + L.o + '/' + L.n + '</b>（' + jm(L.t) + '）</span>' : '') + '</div>' : '')
+      + '<div class="row"><button class="btn b-bl" data-go="pr" data-u="' + u.id + '">練習（1問ずつ答え合わせ）</button><button class="btn b-am" data-go="hb" data-u="' + u.id + '">本番（時間を計って、最後に採点）</button></div>'
+      + '<div class="row" style="margin-top:8px">' + (x + ov ? '<button class="btn b-gn" data-go="rev" data-u="' + u.id + '">×と時間オーバーを復習（' + (x + ov) + '問）</button>' : '') + (u.study ? '<button class="btn b-wh" data-st="' + u.id + '">おぼえる（記号の一覧）</button>' : '') + '</div></div>';
+  });
+  if (!us.length) h += '<div class="card"><b>' + SUBJ + 'は準備中です</b><p class="note">' + SOON[SUBJ] + '</p></div>';
+  /* 過去問 */
+  h += '<div class="card"><div class="lbl">過去問を、時間を計って解く</div><p class="note">過去問は四谷大塚の公式ページか、前に受けたテストの用紙を使います。このアプリは「時計」と「マークシート」になります。</p>'
+    + '<div class="row" style="margin-top:10px"><button class="btn b-bl" id="PASTB">過去問マークシートをつくる</button></div>'
+    + '<p class="note" style="margin-top:8px"><a href="' + PAST_URL + '" target="_blank" rel="noopener" style="color:var(--bl);display:inline-block;padding:6px 0">公式「過去問チャレンジ」を開く</a>（はじめに、おうちの人の会員登録がいります）<br><a href="' + SAMPLE_URL + '" target="_blank" rel="noopener" style="color:var(--bl);display:inline-block;padding:6px 0">公式の小4ページ（2025年6月の問題の一部）を開く</a></p></div>';
+  /* 記録 */
+  var hh = d.h.slice(-12).reverse();
+  h += '<div class="card"><div class="lbl">これまでの記録</div>' + (hh.length ? '<table><tr><th>日</th><th>内容</th><th>正解</th><th>時間</th><th>オーバー</th></tr>' + hh.map(function (r) {
+    var u = unitOf(r.u), nm = r.k === 'past' ? esc(r.nm) + '（過去問・' + r.s + '）' : (u ? u.title : '') + '（' + ({ pr: '練習', hb: '本番', rev: '復習' }[r.k] || '') + '）';
+    return '<tr><td>' + dstr(r.d) + '</td><td>' + nm + '</td><td>' + r.o + '/' + r.n + '</td><td>' + jm(r.t) + '</td><td>' + (r.k === 'past' ? '－' : r.v + '問') + '</td></tr>';
+  }).join('') + '</table>' : '<p class="note">まだ記録はありません。まず「練習」からはじめましょう。</p>') + '</div>';
+  h += '<p class="note">本番の形（公式・小4）：算数・国語は各40分150点、理科・社会は各20分100点。マークシート式。</p>';
+  APP.innerHTML = h; top0();
+  on('.tab', function (b) { SUBJ = b.getAttribute('data-s'); home(); });
+  on('[data-go]', function (b) {
+    var u = unitOf(b.getAttribute('data-u')), m = b.getAttribute('data-go'), qs = u.qs;
+    if (m === 'rev') { var dd = load(); qs = qs.filter(function (q) { var r = dd.q[q.id]; return r && (!r[2] || r[4]); }); }
+    start(u, qs, m);
+  });
+  on('[data-st]', function (b) { study(unitOf(b.getAttribute('data-st'))); });
+  on('[data-run]', function (b) { if (b.getAttribute('data-run') === '1') { P = run; pastRun(); } else if (confirm('とちゅうの過去問をすてます。よろしいですか？')) { try { localStorage.removeItem(RUN); } catch (e) {} home(); } });
+  $('PASTB').onclick = pastSet;
+}
+
+/* =========================================================
+   おぼえる（一覧）
+   ========================================================= */
+function study(u) {
+  var gs = []; u.study.forEach(function (s) { if (gs.indexOf(s.g) < 0) gs.push(s.g); });
+  APP.innerHTML = '<div class="hdr"><h1>' + u.title + '：おぼえる</h1></div><div class="card"><div class="row"><button class="btn b-wh" id="COV">名前をかくす（自分でテスト）</button></div><p class="note" style="margin-top:6px">かくしたあと、記号をタップすると答えが見えます。</p></div><div id="SGW">'
+    + gs.map(function (g) { return '<div class="card"><div class="lbl">' + g + '</div><div class="sg">' + u.study.filter(function (s) { return s.g === g; }).map(function (s) { return '<div class="si">' + s.svg + '<div><b>' + rb(s.n) + '</b><p>' + rb(s.w) + '</p></div></div>'; }).join('') + '</div></div>'; }).join('') + '</div>';
+  bar('<button class="btn b-wh" id="BK">もどる</button><button class="btn b-bl main" id="GP">練習をはじめる</button>'); top0();
+  var w = $('SGW');
+  $('COV').onclick = function () { var c = w.className !== 'cov'; w.className = c ? 'cov' : ''; all('.si').forEach(function (e) { e.className = 'si'; }); this.textContent = c ? '名前をぜんぶ見せる' : '名前をかくす（自分でテスト）'; };
+  on('.si', function (b) { b.className = b.className === 'si' ? 'si op' : 'si'; });
+  $('BK').onclick = home; $('GP').onclick = function () { start(u, u.qs, 'pr'); };
+}
+
+/* =========================================================
+   解く（pr=練習 / hb=本番 / rev=復習）
+   練習・復習：答えるまでの時間だけを数える（解説を読む時間・一時停止は入れない）
+   本番　　　：はじめから終わりまで数えつづける。0になったら自動で終わる
+   ========================================================= */
+var S = null, TK = null, LASTT = 0;
+function stopTick() { clearInterval(TK); TK = null; }
+function start(u, qs, mode) {
+  if (!qs.length) return;
+  var L = qs.slice();
+  /* 復習はならべかえる。ふだんは「大問」がばらばらにならないように、もとの順のまま */
+  if (mode === 'rev') L = shuf(L.filter(function (q) { return !q.lead; })).concat(L.filter(function (q) { return q.lead; }));
+  S = { u: u, mode: mode, ref: [], i: 0, lim: limitOf(L), t0: Date.now(), done: false, pause: false,
+    it: L.map(function (q) { var o = q.ch.map(function (c, i) { return i; }); return { q: q, od: q.fix ? o : shuf(o), sel: [], t: 0, st: 0, fl: false }; }) };
+  setBusy(true); LASTT = Date.now(); stopTick(); TK = setInterval(tick, 250);
+  draw();
+}
+function elapsed() { if (S.mode === 'hb') return (Date.now() - S.t0) / 1000; var s = 0; S.it.forEach(function (x) { s += x.t; }); return s; }
+function tick() {
+  if (!S || S.done) return;
+  var now = Date.now(), dt = (now - LASTT) / 1000; LASTT = now;
+  var x = S.it[S.i], hb = S.mode === 'hb';
+  if (!S.pause && !x.st && (hb || !document.hidden)) x.t += hb ? dt : Math.min(dt, 1.5);   // 練習で画面がねむっていた時間は数えない
+  if (hb && elapsed() >= S.lim) { finish(true); return; }
+  paint();
+}
+function paint() {
+  var x = S.it[S.i], r = x.t / x.q.sec, c = r > 1 ? 'r' : r >= .8 ? 'y' : '', e = $('PC'); if (!e) return;
+  e.className = 'pc' + (c ? ' ' + c : '');
+  $('PCS').innerHTML = '<b>' + Math.floor(x.t) + '</b>秒 / 目安' + x.q.sec + '秒';
+  $('PCB').style.width = Math.min(100, r * 100) + '%';
+  $('PCM').textContent = r > 1 ? (S.mode === 'hb' ? '印をつけて次へ' : 'オーバー') : r >= .8 ? 'もうすぐ' : '';
+  var a = $('ALL'), left = S.lim - elapsed();
+  if (S.mode === 'hb') { a.innerHTML = 'のこり <b>' + ms(Math.ceil(left)) + '</b>'; a.className = 'all' + (left < 60 ? ' low' : ''); }
+  else a.innerHTML = '合計 <b>' + ms(Math.floor(elapsed())) + '</b>';
+}
+function chHtml(c) {
+  if (typeof c === 'string') return rb(c);
+  if (c.svg) return c.svg;
+  if (typeof c.s === 'string') return ZT.sym(c.s, 60);
+  return '<span class="syms">' + c.s.map(function (k) { return ZT.sym(k, 44); }).join('<i>→</i>') + '</span>';
+}
+function chText(q, i) { var c = q.ch[i]; if (typeof c === 'string') return plain(c); if (c.s) { var st = {}; (S && S.u.study || []).forEach(function (s) { st[s.k] = plain(s.n); }); return [].concat(c.s).map(function (k) { return st[k] || k; }).join('→'); } return '図' + (i + 1); }
+function figBig(q) { return q.fig && /viewBox="0 0 (\d+)/.test(q.fig) && +RegExp.$1 > 200; }
+function draw() {
+  var n = S.it.length, x = S.it[S.i], q = x.q, hb = S.mode === 'hb', multi = ansOf(q).length > 1, big = figBig(q);
+  var h = '<div class="top"><div class="tl"><span class="no">' + (S.i + 1) + ' / ' + n + '問</span><span class="all" id="ALL"></span>'
+    + (hb ? '<button class="sm" id="END">終える</button>' : '<button class="sm" id="PAU">一時停止</button><button class="sm" id="END">やめる</button>') + '</div>'
+    + '<div class="pg"><i style="width:' + Math.round((hb ? S.it.filter(function (y) { return y.sel.length; }).length : S.i + (x.st ? 1 : 0)) / n * 100) + '%"></i></div>'
+    + '<div class="pc" id="PC"><span class="s" id="PCS"></span><span class="bar"><i id="PCB"></i></span><span id="PCM"></span></div></div>';
+  if (hb) h += '<div class="nav" aria-label="問題番号">' + S.it.map(function (y, i) { return '<button class="nv' + (y.sel.length ? ' an' : '') + (y.fl ? ' fl' : '') + (i === S.i ? ' cu' : '') + '" data-i="' + i + '" aria-label="問' + (i + 1) + (y.sel.length ? '・答えた' : '・まだ') + (y.fl ? '・印あり' : '') + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
+  var fig = q.fig ? '<div class="fig' + (big ? ' big' : '') + '">' + q.fig + '</div>' : '';
+  var pic = q.ch.every(function (c) { return typeof c !== 'string' && !Array.isArray(c.s); });
+  var A = ansOf(q);
+  var chs = '<div class="chs' + (pic ? ' g2' : '') + '" role="group" aria-label="選択肢">' + x.od.map(function (ci, k) {
+    var sel = x.sel.indexOf(ci) >= 0, c = 'ch' + (sel ? ' on' : ''), jd = '';
+    if (x.st) { if (A.indexOf(ci) >= 0) { c += ' ok'; jd = '正解'; } else if (sel) { c += ' ng'; jd = 'まちがい'; } }
+    return '<button class="' + c + '" data-c="' + ci + '" aria-pressed="' + sel + '"' + (x.st ? ' disabled' : '') + '><span class="mk">' + (k + 1) + '</span><span class="in">' + chHtml(q.ch[ci]) + '</span>' + (jd ? '<span class="jd">' + jd + '</span>' : '') + '</button>';
+  }).join('') + '</div>';
+  var ex = '';
+  if (x.st) ex = '<div class="ex' + (x.st === 1 ? '' : ' ng') + '" id="EX" role="status"><div class="h">' + (x.st === 1 ? '○ 正解！' : x.sel.length ? '× ざんねん' : '答えをたしかめよう') + '<span style="font-size:13px;font-weight:600;margin-left:10px">' + Math.round(x.t) + '秒' + (x.t > q.sec ? '（目安を' + Math.ceil(x.t - q.sec) + '秒オーバー）' : '（目安より速い！）').replace('（目安より速い！）', x.st === 1 ? '（目安の時間内）' : '') + '</span></div>' + rb(q.ex) + '</div>';
+  var body = (q.lead ? '<p class="lead">' + rb(q.lead) + '</p>' : '');
+  var qx = '<div class="qx">' + rb(q.q) + '</div>';
+  h += '<div class="card">' + body + (big ? '<div class="two">' + fig + '<div>' + qx + chs + ex + '</div></div>' : qx + fig + chs + ex) + '</div>';
+  APP.innerHTML = h;
+  if (hb) bar('<button class="btn b-wh" id="PV"' + (S.i ? '' : ' disabled') + '>前へ</button><button class="btn b-am" id="FL">' + (x.fl ? '印をはずす' : '印をつけて次へ') + '</button><button class="btn b-bl main" id="NX">' + (S.i < n - 1 ? '次へ' : '見直して終える') + '</button>');
+  else if (x.st) bar('<button class="btn b-bl main" id="NX">' + (S.i < n - 1 ? '次の問題へ' : '結果を見る') + '</button>');
+  else bar('<button class="btn b-wh" id="DK">わからない</button><button class="btn b-gn main" id="OK"' + (x.sel.length === A.length ? '' : ' disabled') + '>' + (multi ? A.length + 'つ選んで答え合わせ' : '答え合わせ') + '</button>');
+  on('.ch', function (b) { pick(+b.getAttribute('data-c')); });
+  on('.nv', function (b) { go(+b.getAttribute('data-i')); });
+  if ($('PAU')) $('PAU').onclick = function () { pause(true); };
+  $('END').onclick = askEnd;
+  if ($('PV')) $('PV').onclick = function () { go(S.i - 1); };
+  if ($('FL')) $('FL').onclick = function () { x.fl = !x.fl; if (x.fl && S.i < n - 1) go(S.i + 1); else draw(); };
+  if ($('NX')) $('NX').onclick = next;
+  if ($('OK')) $('OK').onclick = function () { judge(false); };
+  if ($('DK')) $('DK').onclick = function () { judge(true); };
+  paint();
+}
+function pick(ci) {
+  var x = S.it[S.i], n = ansOf(x.q).length; if (x.st) return;
+  var k = x.sel.indexOf(ci);
+  if (k >= 0) x.sel.splice(k, 1); else if (n === 1) x.sel = [ci]; else { x.sel.push(ci); if (x.sel.length > n) x.sel.shift(); }
+  draw();
+}
+function go(i) { if (i < 0 || i >= S.it.length) return; S.i = i; draw(); top0(); }
+function next() { if (S.i < S.it.length - 1) go(S.i + 1); else if (S.mode === 'hb') askEnd(); else finish(false); }
+function judge(dk) {
+  var x = S.it[S.i]; if (x.st) return; if (dk) x.sel = [];
+  if (!dk && x.sel.length !== ansOf(x.q).length) return;
+  x.st = same(x.sel, ansOf(x.q)) ? 1 : 2;
+  rec1(x); logJ(S.ref, S.i, plain(x.q.q).slice(0, 48), ansOf(x.q).map(function (a) { return chText(x.q, a); }).join('・').slice(0, 30), x.st === 1, label());
+  draw(); var e = $('EX'); if (e && e.getBoundingClientRect().bottom > window.innerHeight - 80) e.scrollIntoView({ block: 'center' });
+}
+function label() { return '全統小 ' + S.u.subj + '・' + S.u.title + '（' + { pr: '練習', hb: '本番 ' + jm(Math.min(S.lim, elapsed())), rev: '復習' }[S.mode] + '）'; }
+/* 1問ぶんの成績。練習は1問ごとに保存するので、とちゅうでやめても残る */
+function rec1(x) { save(function (d) { var r = d.q[x.q.id] || [0, 0, 0, 0, 0]; d.q[x.q.id] = [r[0] + 1, r[1] + (x.st === 1 ? 1 : 0), x.st === 1 ? 1 : 0, Math.round(x.t), x.t > x.q.sec ? 1 : 0]; }); }
+function pause(b) { if (!S || S.done || S.mode === 'hb') return; S.pause = b; $('PZ').className = b ? 'pz' : 'pz hide'; if (b) $('PZB').focus(); }
+$('PZB').onclick = function () { pause(false); };
+function askEnd() {
+  if (S.mode === 'hb') {
+    var b = S.it.filter(function (x) { return !x.sel.length; }).length, f = S.it.filter(function (x) { return x.fl; }).length;
+    if (confirm((b ? 'まだ答えていない問題が ' + b + '問 あります。\n' : '') + (f ? '印をつけた問題が ' + f + '問 あります。\n' : '') + '終わりにして採点しますか？')) finish(false);
+  } else if (!S.it.some(function (x) { return x.st; })) home();
+  else if (confirm('ここまでの結果を見て終わりますか？')) finish(false);
+}
+function finish(timeup) {
+  if (S.done) return; S.done = true; stopTick(); S.timeup = timeup; S.used = Math.min(elapsed(), S.mode === 'hb' ? S.lim : 1e9);
+  if (S.mode === 'hb') {
+    var lb = label();
+    S.it.forEach(function (x, i) { x.st = same(x.sel, ansOf(x.q)) ? 1 : 2; rec1(x); logJ(S.ref, i, plain(x.q.q).slice(0, 48), ansOf(x.q).map(function (a) { return chText(x.q, a); }).join('・').slice(0, 30), x.st === 1, lb); });
+  } else S.it = S.it.filter(function (x) { return x.st; });
+  var ok = S.it.filter(function (x) { return x.st === 1; }).length, ov = S.it.filter(function (x) { return x.t > x.q.sec; }).length;
+  S.saved = save(function (d) { d.h.push({ d: Date.now(), u: S.u.id, k: S.mode, n: S.it.length, o: ok, t: Math.round(S.used), v: ov }); });
+  logF(S.ref, true);
+  result();
+}
+
+/* ---------- 結果 ---------- */
+function result() {
+  var I = S.it, n = I.length, ok = 0, ov = 0, bl = 0, us = 0, mx = 1;
+  I.forEach(function (x) { if (x.st === 1) ok++; if (x.t > x.q.sec) ov++; if (!x.sel.length) bl++; us += x.t; mx = Math.max(mx, x.t); });
+  var ng = I.filter(function (x) { return x.st !== 1; }), os = I.filter(function (x) { return x.t > x.q.sec; });
+  var tip = [];
+  if (S.timeup) tip.push('時間切れでした。1問に止まりすぎず、「印をつけて次へ」を使いましょう。');
+  if (S.mode === 'hb' && bl) tip.push('答えていない問題が' + bl + '問ありました。マークシートは、わからなくても必ずどれかをぬりましょう。');
+  if (ng.length) tip.push('まず、まちがえた' + ng.length + '問をもう一度。');
+  if (!ng.length && os.length) tip.push('全問正解！ 次は、時間オーバーした' + os.length + '問を目安の時間内に。');
+  if (!ng.length && !os.length) tip.push(S.mode === 'hb' ? '全問正解で、時間も目安どおり。この単元は合格です。' : '全問正解で、時間も目安どおり。次は「本番」にちょうせんしましょう。');
+  var h = '<div class="hdr"><h1>結果：' + S.u.title + '</h1><span class="hbg">' + { pr: '練習', hb: '本番', rev: '復習' }[S.mode] + '</span></div>'
+    + '<div class="sum"><div class="sc"><div class="n">' + ok + ' / ' + n + '</div><div class="l">正解</div></div>'
+    + '<div class="sc"><div class="n">' + Math.round(ok / n * 100) + '%</div><div class="l">正答率</div></div>'
+    + '<div class="sc"><div class="n">' + jm(S.used) + '</div><div class="l">かかった時間（目安 ' + jm(limitOf(I.map(function (x) { return x.q; }))) + '）</div></div>'
+    + '<div class="sc"><div class="n">' + Math.round(us / n) + '秒</div><div class="l">1問の平均</div></div>'
+    + '<div class="sc"><div class="n" style="color:var(' + (ov ? '--rd' : '--gn') + ')">' + ov + '問</div><div class="l">目安の時間をオーバー</div></div></div>'
+    + '<div class="card">' + tip.map(function (t) { return '<p>' + t + '</p>'; }).join('') + (S.saved ? '' : '<p class="x">記録を保存できませんでした（端末の空き容量を確認してください）。</p>')
+    + '<div class="row" style="margin-top:10px">' + (ng.length ? '<button class="btn b-bl" id="RNG">まちがえた' + ng.length + '問を復習</button>' : '') + (os.length ? '<button class="btn b-am" id="ROV">時間オーバーの' + os.length + '問を復習</button>' : '') + '</div></div>'
+    + '<div class="card"><div class="lbl">1問ごとの時間（赤い棒は目安オーバー）</div><table><tr><th>問</th><th></th><th>時間</th><th>問題（タップで解説）</th></tr>'
+    + I.map(function (x, i) { var o = x.t > x.q.sec; return '<tr><td>' + (i + 1) + '</td><td class="' + (x.st === 1 ? 'o' : 'x') + '">' + (x.st === 1 ? '○' : '×') + '</td><td style="white-space:nowrap"><span class="tb' + (o ? ' ov' : '') + '" style="width:' + Math.max(3, Math.round(x.t / mx * 60)) + 'px"></span>' + Math.round(x.t) + '秒<span class="note"> / ' + x.q.sec + '</span></td><td><button class="lk" data-e="' + i + '" aria-expanded="false">' + esc(plain(x.q.q).slice(0, 34)) + (plain(x.q.q).length > 34 ? '…' : '') + '</button><div class="hide" id="E' + i + '"></div></td></tr>'; }).join('') + '</table></div>';
+  APP.innerHTML = h; top0();
+  bar('<button class="btn b-wh" id="HM">ホームへ</button><button class="btn b-bl main" id="AG">もう一度</button>');
+  $('HM').onclick = home;
+  var u = S.u, md = S.mode, qs = I.map(function (x) { return x.q; });
+  $('AG').onclick = function () { start(u, qs, md); };
+  if ($('RNG')) $('RNG').onclick = function () { start(u, ng.map(function (x) { return x.q; }), 'rev'); };
+  if ($('ROV')) $('ROV').onclick = function () { start(u, os.map(function (x) { return x.q; }), 'rev'); };
+  on('[data-e]', function (b) {
+    var i = +b.getAttribute('data-e'), e = $('E' + i), x = I[i], q = x.q, sh = e.className === 'hide';
+    if (sh && !e.innerHTML) e.innerHTML = '<div style="padding:8px 0">' + (q.fig ? '<div class="fig" style="max-width:360px">' + q.fig + '</div>' : '') + '<div style="white-space:pre-wrap;line-height:2">' + rb(q.q) + '</div><div style="margin:6px 0"><b class="o">正解</b>　' + ansOf(q).map(function (a) { return chHtml(q.ch[a]); }).join('　') + '</div>' + (x.st === 1 ? '' : '<div style="margin:6px 0"><b class="x">あなた</b>　' + (x.sel.length ? x.sel.map(function (a) { return chHtml(q.ch[a]); }).join('　') : '答えなし') + '</div>') + '<div class="note">' + rb(q.ex) + '</div></div>';
+    e.className = sh ? '' : 'hide'; b.setAttribute('aria-expanded', sh);
+  });
+}
+
+/* =========================================================
+   過去問マークシート（問題は紙か公式ページ。ここは時計とマークだけ）
+   ========================================================= */
+var P = null;
+function pastSet() {
+  APP.innerHTML = '<div class="hdr"><h1>過去問マークシート</h1></div><div class="card"><div class="fld"><label>教科<select id="PS">' + ['算数', '国語', '理科', '社会'].map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></label><label>時間（分）<input id="PM" type="number" inputmode="numeric" min="1" max="90" value="40"></label></div>'
+    + '<div class="fld"><label>マークする数（小問の数）<input id="PN" type="number" inputmode="numeric" min="1" max="80" value="25"></label><label>1問の選択肢<select id="PC2"><option>4</option><option>5</option><option selected>6</option><option>8</option><option>10</option></select></label></div>'
+    + '<div class="fld"><label>名前（あとで見分けるため）<input id="PNM" maxlength="24" value="過去問"></label></div>'
+    + '<p class="note">時間は、小4の本番と同じにしてあります。問題の用紙を見て、マークする数を合わせてください。</p></div>';
+  bar('<button class="btn b-wh" id="BK">もどる</button><button class="btn b-bl main" id="GP">テストをはじめる</button>'); top0();
+  $('PS').onchange = function () { $('PM').value = EXAM[this.value].min; };
+  $('BK').onclick = home;
+  $('GP').onclick = function () {
+    var cl = function (v, a, b, d) { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(a, Math.min(b, v)); };
+    var n = cl($('PN').value, 1, 80, 25), it = []; for (var i = 0; i < n; i++) it.push({ m: [], t: 0, w: 0, r: 0 });
+    var s = $('PS').value; P = { subj: s, min: cl($('PM').value, 1, 90, EXAM[s].min), c: +$('PC2').value, name: $('PNM').value.trim() || '過去問', t0: Date.now(), last: Date.now(), it: it, end: 0 };
+    pastRun();
+  };
+}
+function keepP() { try { localStorage.setItem(RUN, JSON.stringify(P)); } catch (e) {} }
+function pastRun() {
+  setBusy(true); stopTick(); keepP();
+  if (P.end) { pastMark(); return; }
+  APP.innerHTML = '<div class="top"><div class="tl"><span class="no">' + esc(P.subj) + '</span><span class="note" id="PCT"></span><span class="all" id="ALL"></span></div><div class="pg"><i id="PGI"></i></div></div>'
+    + '<div class="card"><div class="lbl">' + esc(P.name) + '（' + P.min + '分）　2つ選ぶ問題は「2つ」を押してからマーク</div><div class="ms">' + P.it.map(function (x, i) {
+      var h = '<div class="mr" data-r="' + i + '"><span class="q">' + (i + 1) + '</span>'; for (var k = 0; k < P.c; k++) h += '<button class="mb" data-k="' + k + '" aria-label="問' + (i + 1) + 'の' + (k + 1) + '"><span class="mk"' + (P.c > 6 ? ' style="width:22px;flex-basis:22px;font-size:12px;height:36px"' : '') + '>' + (k + 1) + '</span></button>';
+      return h + '<button class="sm m2">2つ</button></div>';
+    }).join('') + '</div></div>';
+  if (P.c > 6) all('.mb').forEach(function (b) { b.style.minWidth = '26px'; b.style.padding = '2px 1px'; });
+  bar('<button class="btn b-bl main" id="PE">終わりにして答え合わせ</button>'); top0();
+  all('.mr').forEach(function (r) {
+    var x = P.it[+r.getAttribute('data-r')];
+    var pt = function () { all('.mk', r).forEach(function (m, k) { m.className = 'mk' + (x.m.indexOf(k) >= 0 ? ' on' : ''); }); r.querySelector('.m2').className = 'sm m2' + (x.w ? ' on' : ''); };
+    pt();
+    on('.mb', function (b) {
+      var k = +b.getAttribute('data-k'), j = x.m.indexOf(k);
+      if (j >= 0) x.m.splice(j, 1); else if (x.w) x.m.push(k); else x.m = [k];
+      var now = Date.now(); x.t += (now - P.last) / 1000; P.last = now;   // 前のマークからの時間を、この問題の時間とみなす
+      pt(); keepP(); ptick();
+    }, r);
+    r.querySelector('.m2').onclick = function () { x.w = x.w ? 0 : 1; if (!x.w) x.m = x.m.slice(0, 1); pt(); keepP(); };
+  });
+  $('PE').onclick = function () { var b = P.it.filter(function (x) { return !x.m.length; }).length; if (confirm((b ? 'マークしていない問題が ' + b + '問 あります。\n' : '') + '終わりにしますか？')) pastEnd(); };
+  TK = setInterval(ptick, 500); ptick();
+}
+function ptick() {
+  if (!P || P.end || !$('PCT')) return;
+  var e = (Date.now() - P.t0) / 1000, L = P.min * 60, n = P.it.length, m = P.it.filter(function (x) { return x.m.length; }).length, tg = Math.min(n, Math.floor(e / (L * .95) * n));
+  $('ALL').innerHTML = 'のこり <b>' + ms(Math.ceil(L - e)) + '</b>'; $('ALL').className = 'all' + (L - e < 180 ? ' low' : '');
+  $('PCT').textContent = 'マーク ' + m + '/' + n + '（目標 ' + tg + '）'; $('PGI').style.width = Math.min(100, e / L * 100) + '%';
+  if (e >= L) { alert('時間です。えんぴつを置きましょう。'); pastEnd(); }
+}
+function pastEnd() { if (P.end) return; P.end = Math.min(Date.now(), P.t0 + P.min * 60000); keepP(); stopTick(); pastMark(); }
+function pastMark() {
+  var avg = P.min * 60 / P.it.length;
+  APP.innerHTML = '<div class="hdr"><h1>答え合わせ：' + esc(P.name) + '（' + esc(P.subj) + '）</h1></div><div class="card"><p>公式の解答を見て、○か×を押してください。</p><p class="note">右の時間は、前のマークからかかった時間です。赤は、1問の平均（' + Math.round(avg) + '秒）の2倍をこえた問題です。</p></div><div class="card"><div class="ms">' + P.it.map(function (x, i) {
+    return '<div class="mr" data-r="' + i + '"><span class="q">' + (i + 1) + '</span><span class="an">' + (x.m.length ? x.m.slice().sort(function (a, b) { return a - b; }).map(maru).join(' ') : '<span class="x">空らん</span>') + '</span><span class="t' + (x.t > avg * 2 ? ' ov' : '') + '" style="margin-right:8px">' + (x.t ? Math.round(x.t) + '秒' : '') + '</span><button class="jb o' + (x.r === 1 ? ' on' : '') + '" data-v="1" aria-label="問' + (i + 1) + '正解">○</button><button class="jb x' + (x.r === 2 ? ' on' : '') + '" data-v="2" aria-label="問' + (i + 1) + 'まちがい">×</button></div>';
+  }).join('') + '</div></div>';
+  bar('<span id="PSC" style="flex:1;align-self:center;font-weight:700"></span><button class="btn b-bl main" id="PSV">記録して終わる</button>'); top0();
+  P.it.forEach(function (x) { if (!x.m.length) x.r = 2; }); var sc = function () { var o = P.it.filter(function (x) { return x.r === 1; }).length, r = P.it.filter(function (x) { return x.r; }).length; $('PSC').textContent = '○ ' + o + ' / ' + P.it.length; $('PSV').disabled = r < P.it.length; $('PSV').textContent = r < P.it.length ? 'あと' + (P.it.length - r) + '問' : '記録して終わる'; };
+  all('.mr').forEach(function (r) { var x = P.it[+r.getAttribute('data-r')], bs = all('.jb', r), f = function () { bs.forEach(function (b) { var v = +b.getAttribute('data-v'); b.className = 'jb ' + (v === 1 ? 'o' : 'x') + (x.r === v ? ' on' : ''); }); }; f(); bs.forEach(function (b) { b.onclick = function () { x.r = +b.getAttribute('data-v'); f(); sc(); keepP(); }; }); });
+  sc();
+  $('PSV').onclick = function () {
+    var o = P.it.filter(function (x) { return x.r === 1; }).length, u = Math.round((P.end - P.t0) / 1000), ref = [], lb = '全統小 過去問 ' + P.subj + '・' + P.name + '（' + jm(u) + '）';
+    if (!save(function (d) { d.h.push({ d: Date.now(), k: 'past', nm: P.name, s: P.subj, n: P.it.length, o: o, t: u, v: 0, ng: P.it.map(function (x, i) { return x.r === 1 ? 0 : i + 1; }).filter(Boolean) }); })) { alert('記録を保存できませんでした。端末の空き容量を確認してください。'); return; }
+    P.it.forEach(function (x, i) { logJ(ref, i, P.name + ' 問' + (i + 1), 'マーク ' + (x.m.length ? x.m.map(maru).join('') : 'なし'), x.r === 1, lb); }); logF(ref, true);
+    try { localStorage.removeItem(RUN); } catch (e) {} home();
+  };
+}
+
+/* =========================================================
+   キーボード（PC）：1〜9でマーク、Enterで決定・次へ
+   ========================================================= */
+document.addEventListener('keydown', function (e) {
+  if (!S || S.done || S.pause || e.ctrlKey || e.metaKey || e.altKey) return;
+  var x = S.it[S.i];
+  if (/^[1-9]$/.test(e.key) && +e.key <= x.od.length) { pick(x.od[+e.key - 1]); e.preventDefault(); }
+  else if (e.key === 'Enter' && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) { var b = $('OK') || $('NX'); if (b && !b.disabled) b.click(); e.preventDefault(); }
+});
+window.addEventListener('beforeunload', function (e) { if (S && !S.done && S.mode === 'hb') { e.preventDefault(); e.returnValue = ''; } });
+
+/* テスト・確認用 */
+ZT._s = function () { return S; }; ZT._p = function () { return P; };
+if (ZT.units.length) home();
+else APP.innerHTML = '<div class="hdr"><h1>全統小チャレンジ</h1><a href="index.html">&#8592; 問題アプリへ</a></div><div class="card">問題データ（zentoushou_social.js）を読み込めませんでした。zentoushou.html と同じ場所に置いてあるか確認してください。</div>';
+})();
+</script>
+<script src="study_logger.js?v=8"></script>
+<script src="study_sync.js?v=2"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
