@@ -83,6 +83,18 @@ th,td{border-bottom:1px solid var(--b1);padding:7px 5px;text-align:left;vertical
 .ex{border-left:4px solid var(--gn);background:var(--gnbg);border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:12px;line-height:1.95}
 .ex.ng{border-left-color:var(--rd);background:var(--rdbg)}.ex .h{font-size:17px;font-weight:700}
 @media (min-width:760px){.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}.two .fig{margin-bottom:0;position:sticky;top:132px}}
+/* 白地図・表 */
+.jmap{display:block;width:100%!important;max-width:none!important;border-radius:8px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.mapf{padding:6px}.mapf .jmap{height:min(66vh,760px)}
+.mpb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mpb .sm{flex:1;min-height:44px}
+.mst{font-size:14px;color:var(--mt);margin-bottom:12px;line-height:1.8}
+@media (max-width:759px){.mapf .jmap{height:auto;max-height:58vh}}
+/* 横向き：左に地図、右に問題。縦向き・スマホ：問題→地図→選択肢の順にたてにならべる */
+@media (min-width:760px) and (orientation:landscape){.two.mp{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.mapf .jmap{height:calc(100vh - 262px);min-height:380px;max-height:820px}}
+@media (max-width:759px),(orientation:portrait){.two.mp{display:flex;flex-direction:column;align-items:stretch;gap:0}.two.mp>div:not(.fig){display:contents}.two.mp .qx{order:1}.two.mp .fig{order:2;margin-bottom:12px;position:static}.two.mp .mst,.two.mp .chs,.two.mp .btn{order:3}.two.mp .ex{order:4}.two.mp .chs{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:760px) and (orientation:portrait){.mapf .jmap{height:min(56vh,720px)}}
+button rt{color:inherit}
+.tbf{overflow-x:auto}.tbf>b{display:block;margin-bottom:6px}.tbf table{width:auto;min-width:min(100%,380px);margin:0 auto;font-size:15px}.tbf th,.tbf td{border:1px solid #8b8880;padding:6px 12px;text-align:center;color:var(--tx)}.tbf th{background:#f5f4f0}
 /* 下の帯 */
 .bb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--b1);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
 .bb>div{max-width:952px;margin:0 auto;display:flex;gap:8px}.bb .btn{flex:1;padding:10px 6px}.bb .btn.main{flex:2}
@@ -126,6 +138,8 @@ var ZT = { units: [], unit: function (u) { ZT.units.push(u); }, sym: function ()
 </script>
 <!-- 問題データ（教科を足すときは、ここに1行足す） -->
 <script src="zentoushou_social.js?v=1"></script>
+<script src="zentoushou_map.js?v=1"></script>
+<script src="zentoushou_kurashi.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -199,6 +213,7 @@ function home() {
   }).join('') + '</div>';
   var us = ZT.units.filter(function (u) { return u.subj === SUBJ; });
   us.forEach(function (u) {
+    if (u.map) { h += mapCard(u, d); return; }
     var c = 0, x = 0, ov = 0;
     u.qs.forEach(function (q) { var r = d.q[q.id]; if (!r) return; c++; if (!r[2]) x++; else if (r[4]) ov++; });
     var hs = d.h.filter(function (r) { return r.u === u.id && r.k !== 'rev'; }), L = hs[hs.length - 1];
@@ -215,7 +230,7 @@ function home() {
   /* 記録 */
   var hh = d.h.slice(-12).reverse();
   h += '<div class="card"><div class="lbl">これまでの記録</div>' + (hh.length ? '<table><tr><th>日</th><th>内容</th><th>正解</th><th>時間</th><th>オーバー</th></tr>' + hh.map(function (r) {
-    var u = unitOf(r.u), nm = r.k === 'past' ? esc(r.nm) + '（過去問・' + r.s + '）' : (u ? u.title : '') + '（' + ({ pr: '練習', hb: '本番', rev: '復習' }[r.k] || '') + '）';
+    var u = unitOf(r.u), nm = r.k === 'past' ? esc(r.nm) + '（過去問・' + r.s + '）' : (r.nm ? esc(r.nm) : u ? u.title : '') + '（' + ({ pr: '練習', hb: '本番', rev: '復習' }[r.k] || '') + '）';
     return '<tr><td>' + dstr(r.d) + '</td><td>' + nm + '</td><td>' + r.o + '/' + r.n + '</td><td>' + jm(r.t) + '</td><td>' + (r.k === 'past' ? '－' : r.v + '問') + '</td></tr>';
   }).join('') + '</table>' : '<p class="note">まだ記録はありません。まず「練習」からはじめましょう。</p>') + '</div>';
   h += '<p class="note">本番の形（公式・小4）：算数・国語は各40分150点、理科・社会は各20分100点。マークシート式。</p>';
@@ -229,6 +244,52 @@ function home() {
   on('[data-st]', function (b) { study(unitOf(b.getAttribute('data-st'))); });
   on('[data-run]', function (b) { if (b.getAttribute('data-run') === '1') { P = run; pastRun(); } else if (confirm('とちゅうの過去問をすてます。よろしいですか？')) { try { localStorage.removeItem(RUN); } catch (e) {} home(); } });
   $('PASTB').onclick = pastSet;
+  mapCardOn();
+}
+
+/* =========================================================
+   白地図のカード（ホーム）と「おぼえる」
+   ========================================================= */
+var MK = 'L', MR = '', MN = '10';
+function mapRev(d) { var a = []; for (var id in d.q) if (id.slice(0, 2) === 'mp' && (!d.q[id][2] || d.q[id][4])) a.push(id); return a; }
+function mapN() { return ZT.map.list(MK, MR === '' ? null : +MR, MN === '' ? 0 : +MN); }
+function mapCard(u, d) {
+  var M = ZT.map, op = function (v, t, s) { return '<option value="' + v + '"' + (v === s ? ' selected' : '') + '>' + t + '</option>'; }, rv = mapRev(d).length;
+  var got = function (k) { return M.ALL.filter(function (c) { var r = d.q['mp' + k + ('0' + c).slice(-2)]; return r && r[2]; }).length; };
+  return '<div class="card"><div class="uh"><div class="uic">' + M.shape(1, 46) + '</div><div><h2>' + u.title + '</h2><p class="note">' + rb(u.desc) + '</p></div></div>'
+    + '<div class="st">' + ['L', 'N', 'S', 'C'].map(function (k) { return '<span>' + M.KIND[k].n + ' <b>' + got(k) + '</b> / ' + (k === 'C' ? 46 : 47) + '</span>'; }).join('') + '</div>'
+    + '<div class="fld"><label>種類<select id="MK">' + op('L', '位置あて（地図をタップ）', MK) + op('N', '県名あて', MK) + op('S', '形あて', MK) + op('C', '県庁所在地', MK) + op('D', '県庁所在地（県名とちがう18道県）', MK) + '</select></label>'
+    + '<label>はんい<select id="MR">' + op('', '全国', MR) + M.RG.map(function (n, i) { return op(String(i), plain(n), MR); }).join('') + '</select></label>'
+    + '<label>問題数<select id="MN">' + op('10', '10問まで', MN) + op('', '全部', MN) + '</select></label></div><p class="note" id="MI" style="margin-bottom:8px"></p>'
+    + '<div class="row"><button class="btn b-bl" data-mg="pr">練習（1問ずつ答え合わせ）</button><button class="btn b-am" data-mg="hb">本番（時間を計って、最後に採点）</button></div>'
+    + '<div class="row" style="margin-top:8px">' + (rv ? '<button class="btn b-gn" data-mg="rev">×と時間オーバーを復習（' + rv + '問）</button>' : '') + '<button class="btn b-wh" data-mg="st">おぼえる（地図をさわって調べる）</button></div>'
+    + '<p class="note" style="margin-top:8px;font-size:12px">地図：「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。小さな島は省いています。</p></div>';
+}
+function mapCardOn() {
+  if (!$('MK')) return;
+  var inf = function () { var q = mapN(); $('MI').textContent = q.length + '問・目安 ' + jm(limitOf(q)); };
+  ['MK', 'MR', 'MN'].forEach(function (id) { $(id).onchange = function () { MK = $('MK').value; MR = $('MR').value; MN = $('MN').value; inf(); }; }); inf();
+  on('[data-mg]', function (b) {
+    var m = b.getAttribute('data-mg'), u = unitOf('map'); if (m === 'st') { mapStudy(); return; }
+    if (m === 'rev') { start({ id: 'map', map: true, subj: '社会', title: '白地図' }, shuf(mapRev(load())).slice(0, 20).map(ZT.map.byId), 'rev'); return; }
+    start({ id: 'map', map: true, subj: '社会', title: '白地図・' + (MK === 'D' ? '県庁所在地18' : ZT.map.KIND[MK].n) + '（' + (MR === '' ? '全国' : plain(ZT.map.RG[+MR])) + '）' }, mapN(), m);
+  });
+}
+function mapStudy() {
+  var M = ZT.map, z = null, sel = null, nm = false;
+  bar('<button class="btn b-wh" id="BK">もどる</button>'); $('BK').onclick = home; top0();
+  var dr = function () {
+    var lab = z != null && nm ? M.ALL.filter(function (c) { return M.P[c][5] === z; }) : []; if (sel && lab.indexOf(sel) < 0) lab.push(sel);
+    var hl = {}; if (sel) hl[sel] = '#7fa3ee';
+    APP.innerHTML = '<div class="hdr"><h1>白地図：おぼえる</h1></div><div class="card"><div class="mpb" style="margin:0 0 10px">' + ['全国'].concat(M.RG).map(function (n, i) { return '<button class="sm" data-z="' + (i - 1) + '"' + ((z == null ? -1 : z) === i - 1 ? ' style="background:var(--bl);color:#fff;border-color:var(--bl)"' : '') + '>' + rb(n) + '</button>'; }).join('') + '</div>'
+      + '<div class="two mp"><div class="fig mapf">' + M.draw({ z: z, only: z, hl: hl, lab: lab, cap: true, big: sel, tap: true }) + '</div><div>'
+      + (z != null ? '<button class="btn b-wh" id="NMB" style="width:100%;margin-bottom:12px">' + (nm ? '名前をかくす' : '名前をぜんぶ見せる') + '</button>' : '')
+      + (sel ? '<div class="ex" style="background:var(--blbg);border-color:var(--bl)"><div class="h" style="font-size:20px">' + M.P[sel][1] + '<span class="note" style="margin-left:8px">' + M.P[sel][2] + '</span></div>' + rb(M.note(sel)) + '</div>' : '<p class="mst">' + (z == null ? '地方のボタンを押すか、地図をタップすると大きくなります。' : '県をタップすると、名前と県庁所在地が出ます。') + '</p>') + '</div></div></div>';
+    on('[data-z]', function (b) { var v = +b.getAttribute('data-z'); z = v < 0 ? null : v; sel = null; dr(); });
+    on('.jmap [data-p]', function (e) { var c = +e.getAttribute('data-p'), R = M.P[c][5]; if (z == null) z = R; else if (R === z) sel = c; else return; dr(); });
+    if ($('NMB')) $('NMB').onclick = function () { nm = !nm; dr(); };
+  };
+  dr();
 }
 
 /* =========================================================
@@ -281,39 +342,55 @@ function paint() {
   if (S.mode === 'hb') { a.innerHTML = 'のこり <b>' + ms(Math.ceil(left)) + '</b>'; a.className = 'all' + (left < 60 ? ' low' : ''); }
   else a.innerHTML = '合計 <b>' + ms(Math.floor(elapsed())) + '</b>';
 }
+function optHtml(q, a) { return q.mp && !q.ch.length ? rb('<b>' + ZT.map.P[a][1] + '</b>') : chHtml(q.ch[a]); }
 function chHtml(c) {
   if (typeof c === 'string') return rb(c);
   if (c.svg) return c.svg;
   if (typeof c.s === 'string') return ZT.sym(c.s, 60);
   return '<span class="syms">' + c.s.map(function (k) { return ZT.sym(k, 44); }).join('<i>→</i>') + '</span>';
 }
-function chText(q, i) { var c = q.ch[i]; if (typeof c === 'string') return plain(c); if (c.s) { var st = {}; (S && S.u.study || []).forEach(function (s) { st[s.k] = plain(s.n); }); return [].concat(c.s).map(function (k) { return st[k] || k; }).join('→'); } return '図' + (i + 1); }
-function figBig(q) { return q.fig && /viewBox="0 0 (\d+)/.test(q.fig) && +RegExp.$1 > 200; }
+function chText(q, i) { if (q.mp && !q.ch.length) return ZT.map.P[i][1]; var c = q.ch[i]; if (c && c.t) return c.t; if (typeof c === 'string') return plain(c); if (c.s) { var st = {}; (S && S.u.study || []).forEach(function (s) { st[s.k] = plain(s.n); }); return [].concat(c.s).map(function (k) { return st[k] || k; }).join('→'); } return '図' + (i + 1); }
+function figBig(q) { return q.mp ? false : q.fig && /viewBox="0 0 (\d+)/.test(q.fig) && +RegExp.$1 > 200; }
 function draw() {
-  var n = S.it.length, x = S.it[S.i], q = x.q, hb = S.mode === 'hb', multi = ansOf(q).length > 1, big = figBig(q);
+  var n = S.it.length, x = S.it[S.i], q = x.q, hb = S.mode === 'hb', multi = ansOf(q).length > 1, big = figBig(q), mp = q.mp, tap = mp && mp.k === 'L', mapOn = mp && (tap || mp.k === 'N' || x.st);
   var h = '<div class="top"><div class="tl"><span class="no">' + (S.i + 1) + ' / ' + n + '問</span><span class="all" id="ALL"></span>'
     + (hb ? '<button class="sm" id="END">終える</button>' : '<button class="sm" id="PAU">一時停止</button><button class="sm" id="END">やめる</button>') + '</div>'
     + '<div class="pg"><i style="width:' + Math.round((hb ? S.it.filter(function (y) { return y.sel.length; }).length : S.i + (x.st ? 1 : 0)) / n * 100) + '%"></i></div>'
     + '<div class="pc" id="PC"><span class="s" id="PCS"></span><span class="bar"><i id="PCB"></i></span><span id="PCM"></span></div></div>';
   if (hb) h += '<div class="nav" aria-label="問題番号">' + S.it.map(function (y, i) { return '<button class="nv' + (y.sel.length ? ' an' : '') + (y.fl ? ' fl' : '') + (i === S.i ? ' cu' : '') + '" data-i="' + i + '" aria-label="問' + (i + 1) + (y.sel.length ? '・答えた' : '・まだ') + (y.fl ? '・印あり' : '') + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
   var fig = q.fig ? '<div class="fig' + (big ? ' big' : '') + '">' + q.fig + '</div>' : '';
-  var pic = q.ch.every(function (c) { return typeof c !== 'string' && !Array.isArray(c.s); });
+  if (mapOn) {
+    big = true;
+    fig = (x.st || !q.fig ? '' : fig) + '<div class="fig mapf">' + ZT.map.view(q, x)
+      + (x.st ? '' : tap ? (mp.r == null && x.z != null || !hb && (mp.r != null || x.z != null) && !x.hint ? '<div class="mpb">' + (mp.r == null && x.z != null ? '<button class="sm" id="MZO">全国にもどす</button>' : '') + (!hb && !x.hint ? '<button class="sm" id="MHT">ヒント（ほかの県の名前を見る）</button>' : '') + '</div>' : '')
+        : '<div class="mpb"><button class="sm" id="MZN">' + (x.z === null ? '大きく見る' : '全国の地図で見る') + '</button></div>') + '</div>';
+  }
+  var pic = q.ch.length && q.ch.every(function (c) { return typeof c !== 'string' && !Array.isArray(c.s); });
   var A = ansOf(q);
   var chs = '<div class="chs' + (pic ? ' g2' : '') + '" role="group" aria-label="選択肢">' + x.od.map(function (ci, k) {
     var sel = x.sel.indexOf(ci) >= 0, c = 'ch' + (sel ? ' on' : ''), jd = '';
     if (x.st) { if (A.indexOf(ci) >= 0) { c += ' ok'; jd = '正解'; } else if (sel) { c += ' ng'; jd = 'まちがい'; } }
     return '<button class="' + c + '" data-c="' + ci + '" aria-pressed="' + sel + '"' + (x.st ? ' disabled' : '') + '><span class="mk">' + (k + 1) + '</span><span class="in">' + chHtml(q.ch[ci]) + '</span>' + (jd ? '<span class="jd">' + jd + '</span>' : '') + '</button>';
   }).join('') + '</div>';
+  if (tap && !x.st) chs = '<p class="mst">' + (x.sel.length ? '青くなったところでよければ「' + (hb ? '次へ' : '答え合わせ') + '」。ちがうときは、もう一度タップ。' : mp.r == null && x.z == null ? 'まず、地図のその県があるあたりをタップすると、大きくなります。' : 'その県をタップすると、青くなります。') + '</p>';
+  if (tap && x.st && !hb) chs = '<p class="mst">緑が正解' + (x.st === 2 && x.sel.length ? '、赤があなたの選んだところ（' + ZT.map.P[x.sel[0]][1] + '）' : '') + (x.hint ? '。ヒントを使ったので、復習にもう一度出ます' : '') + '。赤い点は県庁のあるところです。</p>';
   var ex = '';
-  if (x.st) ex = '<div class="ex' + (x.st === 1 ? '' : ' ng') + '" id="EX" role="status"><div class="h">' + (x.st === 1 ? '○ 正解！' : x.sel.length ? '× ざんねん' : '答えをたしかめよう') + '<span style="font-size:13px;font-weight:600;margin-left:10px">' + Math.round(x.t) + '秒' + (x.t > q.sec ? '（目安を' + Math.ceil(x.t - q.sec) + '秒オーバー）' : '（目安より速い！）').replace('（目安より速い！）', x.st === 1 ? '（目安の時間内）' : '') + '</span></div>' + rb(q.ex) + '</div>';
+  if (x.st) ex = '<div class="ex' + (x.st === 1 ? '' : ' ng') + '" id="EX" role="status"><div class="h">' + (x.st === 1 ? (x.hint ? '○ 正解（ヒントあり）' : '○ 正解！') : x.sel.length ? '× ざんねん' : '答えをたしかめよう') + '<span style="font-size:13px;font-weight:600;margin-left:10px">' + Math.round(x.t) + '秒' + (x.t > q.sec ? '（目安を' + Math.ceil(x.t - q.sec) + '秒オーバー）' : '（目安より速い！）').replace('（目安より速い！）', x.st === 1 ? '（目安の時間内）' : '') + '</span></div>' + rb(q.ex) + '</div>';
   var body = (q.lead ? '<p class="lead">' + rb(q.lead) + '</p>' : '');
   var qx = '<div class="qx">' + rb(q.q) + '</div>';
-  h += '<div class="card">' + body + (big ? '<div class="two">' + fig + '<div>' + qx + chs + ex + '</div></div>' : qx + fig + chs + ex) + '</div>';
+  h += '<div class="card">' + body + (big ? '<div class="two' + (mapOn ? ' mp' : '') + '">' + fig + '<div>' + qx + chs + ex + '</div></div>' : qx + fig + chs + ex) + '</div>';
   APP.innerHTML = h;
   if (hb) bar('<button class="btn b-wh" id="PV"' + (S.i ? '' : ' disabled') + '>前へ</button><button class="btn b-am" id="FL">' + (x.fl ? '印をはずす' : '印をつけて次へ') + '</button><button class="btn b-bl main" id="NX">' + (S.i < n - 1 ? '次へ' : '見直して終える') + '</button>');
   else if (x.st) bar('<button class="btn b-bl main" id="NX">' + (S.i < n - 1 ? '次の問題へ' : '結果を見る') + '</button>');
   else bar('<button class="btn b-wh" id="DK">わからない</button><button class="btn b-gn main" id="OK"' + (x.sel.length === A.length ? '' : ' disabled') + '>' + (multi ? A.length + 'つ選んで答え合わせ' : '答え合わせ') + '</button>');
   on('.ch', function (b) { pick(+b.getAttribute('data-c')); });
+  if (mapOn && !x.st) {
+    if (tap) all('.jmap [data-p]').forEach(function (e) { e.onclick = function () { mapTap(+e.getAttribute('data-p')); }; });
+    if (tap && mp.r == null && x.z == null) $('APPZT').querySelector('.jmap').onclick = function (e) { if (e.target === this) mapNear(e, this); };
+    if ($('MZO')) $('MZO').onclick = function () { x.z = null; x.sel = []; draw(); };
+    if ($('MHT')) $('MHT').onclick = function () { x.hint = true; draw(); };
+    if ($('MZN')) $('MZN').onclick = function () { x.z = x.z === null ? undefined : null; draw(); };
+  }
   on('.nv', function (b) { go(+b.getAttribute('data-i')); });
   if ($('PAU')) $('PAU').onclick = function () { pause(true); };
   $('END').onclick = askEnd;
@@ -323,6 +400,17 @@ function draw() {
   if ($('OK')) $('OK').onclick = function () { judge(false); };
   if ($('DK')) $('DK').onclick = function () { judge(true); };
   paint();
+}
+/* 位置あて：全国のときは、1回目のタップでその地方を大きくし、2回目で県を選ぶ（せまい県の押しまちがいをふせぐ） */
+function mapTap(c) {
+  var x = S.it[S.i], m = x.q.mp, R = ZT.map.P[c][5]; if (x.st) return;
+  if (m.r == null && x.z == null) x.z = R; else if (R === (m.r == null ? x.z : m.r)) x.sel = x.sel[0] === c ? [] : [c]; else return;
+  draw();
+}
+function mapNear(e, v) {   // 海をタップしたときは、いちばん近い県の地方を大きくする
+  var t = v.createSVGPoint(), b = null, d0 = 1e9; t.x = e.clientX; t.y = e.clientY; t = t.matrixTransform(v.getScreenCTM().inverse());
+  ZT.map.ALL.forEach(function (c) { var q = ZT.map.P[c][6], d = Math.pow(q[0] - t.x, 2) + Math.pow(q[1] - t.y, 2); if (d < d0) { d0 = d; b = c; } });
+  if (d0 < 14400) mapTap(b);
 }
 function pick(ci) {
   var x = S.it[S.i], n = ansOf(x.q).length; if (x.st) return;
@@ -341,7 +429,7 @@ function judge(dk) {
 }
 function label() { return '全統小 ' + S.u.subj + '・' + S.u.title + '（' + { pr: '練習', hb: '本番 ' + jm(Math.min(S.lim, elapsed())), rev: '復習' }[S.mode] + '）'; }
 /* 1問ぶんの成績。練習は1問ごとに保存するので、とちゅうでやめても残る */
-function rec1(x) { save(function (d) { var r = d.q[x.q.id] || [0, 0, 0, 0, 0]; d.q[x.q.id] = [r[0] + 1, r[1] + (x.st === 1 ? 1 : 0), x.st === 1 ? 1 : 0, Math.round(x.t), x.t > x.q.sec ? 1 : 0]; }); }
+function rec1(x) { save(function (d) { var r = d.q[x.q.id] || [0, 0, 0, 0, 0]; d.q[x.q.id] = [r[0] + 1, r[1] + (x.st === 1 ? 1 : 0), x.st === 1 && !x.hint ? 1 : 0, Math.round(x.t), x.t > x.q.sec ? 1 : 0]; }); }
 function pause(b) { if (!S || S.done || S.mode === 'hb') return; S.pause = b; $('PZ').className = b ? 'pz' : 'pz hide'; if (b) $('PZB').focus(); }
 $('PZB').onclick = function () { pause(false); };
 function askEnd() {
@@ -358,7 +446,7 @@ function finish(timeup) {
     S.it.forEach(function (x, i) { x.st = same(x.sel, ansOf(x.q)) ? 1 : 2; rec1(x); logJ(S.ref, i, plain(x.q.q).slice(0, 48), ansOf(x.q).map(function (a) { return chText(x.q, a); }).join('・').slice(0, 30), x.st === 1, lb); });
   } else S.it = S.it.filter(function (x) { return x.st; });
   var ok = S.it.filter(function (x) { return x.st === 1; }).length, ov = S.it.filter(function (x) { return x.t > x.q.sec; }).length;
-  S.saved = save(function (d) { d.h.push({ d: Date.now(), u: S.u.id, k: S.mode, n: S.it.length, o: ok, t: Math.round(S.used), v: ov }); });
+  S.saved = save(function (d) { d.h.push({ d: Date.now(), u: S.u.id, nm: S.u.map ? S.u.title : undefined, k: S.mode, n: S.it.length, o: ok, t: Math.round(S.used), v: ov }); });
   logF(S.ref, true);
   result();
 }
@@ -393,7 +481,7 @@ function result() {
   if ($('ROV')) $('ROV').onclick = function () { start(u, os.map(function (x) { return x.q; }), 'rev'); };
   on('[data-e]', function (b) {
     var i = +b.getAttribute('data-e'), e = $('E' + i), x = I[i], q = x.q, sh = e.className === 'hide';
-    if (sh && !e.innerHTML) e.innerHTML = '<div style="padding:8px 0">' + (q.fig ? '<div class="fig" style="max-width:360px">' + q.fig + '</div>' : '') + '<div style="white-space:pre-wrap;line-height:2">' + rb(q.q) + '</div><div style="margin:6px 0"><b class="o">正解</b>　' + ansOf(q).map(function (a) { return chHtml(q.ch[a]); }).join('　') + '</div>' + (x.st === 1 ? '' : '<div style="margin:6px 0"><b class="x">あなた</b>　' + (x.sel.length ? x.sel.map(function (a) { return chHtml(q.ch[a]); }).join('　') : '答えなし') + '</div>') + '<div class="note">' + rb(q.ex) + '</div></div>';
+    if (sh && !e.innerHTML) e.innerHTML = '<div style="padding:8px 0">' + (q.fig ? '<div class="fig" style="max-width:360px">' + q.fig + '</div>' : '') + '<div style="white-space:pre-wrap;line-height:2">' + rb(q.q) + '</div><div style="margin:6px 0"><b class="o">正解</b>　' + ansOf(q).map(function (a) { return optHtml(q, a); }).join('　') + '</div>' + (x.st === 1 ? '' : '<div style="margin:6px 0"><b class="x">あなた</b>　' + (x.sel.length ? x.sel.map(function (a) { return optHtml(q, a); }).join('　') : '答えなし') + '</div>') + '<div class="note">' + rb(q.ex) + '</div></div>';
     e.className = sh ? '' : 'hide'; b.setAttribute('aria-expanded', sh);
   });
 }
