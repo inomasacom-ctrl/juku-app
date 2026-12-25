@@ -74,7 +74,7 @@ function coachAnalyze(L, nowSec, days) {
 /* === COACH_CORE ここまで === */
 (function(){
   'use strict';
-  var VER='1',MAXE=800,DAYS=28,LVL=['基本','標準','S入門','S中堅','S上位','S最難','特訓'],L=null,LP=0;
+  var VER='2',MAXE=800,DAYS=28,LVL=['基本','標準','S入門','S中堅','S上位','S最難','特訓'],L=null,LP=0;
   function g(i){return document.getElementById(i);}
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function cut(s,n){s=String(s==null?'':s).replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s;}
@@ -149,7 +149,7 @@ function coachAnalyze(L, nowSec, days) {
     safe(function(){
       if(!q)return;
       if(FLIP){if(LAST)fix(LAST,function(e){e[4]=1;e[7]=0;e[8]='';});return;}
-      LAST=push(q,ok,SE.tuse,SE.ttgt,SE.tx?5:0,ans,0);
+      LAST=push(q,ok,SE.tuse,(SE.qs&&SE.qs._yomi)?0:SE.ttgt,SE.tx?5:0,ans,0);   /* 紙で解いた長文は目安の時間を0にする（速い・遅いの判定に使わない） */
       if(!ok&&!SE.tx)chips(q);
     });
     return r;

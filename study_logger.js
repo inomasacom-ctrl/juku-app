@@ -17,7 +17,7 @@
   var SLOG_URL  = 'https://script.google.com/macros/s/AKfycbxx5tzk4-OxMRn0CrmcDDCrgaE5zI8azRFCUI9P2XUGgtb_xU3OoHZachU5QGA_CynWyg/exec';   // 例：'https://script.google.com/macros/s/xxxxxxxx/exec'
   var SLOG_PASS = 'ino-family0702';   // GAS の PASSCODE と同じ文字列
 
-  var VER='7', QKEY='slog_q', LKEY='slog_last', MAXW=30, MAXURL=7000;
+  var VER='8', QKEY='slog_q', LKEY='slog_last', MAXW=30, MAXURL=7000;
   var APP=(/zukei\.html/i.test(location.pathname)||!!document.getElementById('KZAPP'))?'かんがえるパズル':(/kids_en\.html/i.test(location.pathname)||!!document.getElementById('KIDSAPP'))?'こども英語':(/eiken\.html/i.test(location.pathname)||!!document.getElementById('OM'))?'英検':'中学受験';
   var CUR=null;          // いまのセッション
 
@@ -203,6 +203,7 @@
     var sub=subs.length>=4?'全科目':subs.join('・');
     if(s.kind==='kj')return '漢字書き取り '+rg;
     if(s.kind==='ic')return '一問一答スピード（'+sub+' '+rg+'）';
+    if(s.ref&&s.ref._yomi){var y=s.ref._yomi;return '長文「'+cut(y.t,30)+'」'+rg+(y.say?'・説明'+y.say:'');}   // 長文を紙で読む（yomi.js）
     return (m.gm?'組み分け対策 ':'')+(m.kjr?'漢字ランダム ':'')+sub+' '+rg;
   }
   function diffOf(s){

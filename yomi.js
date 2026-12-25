@@ -1,164 +1,261 @@
 /* ===== 長文を紙で読む（yomi.js） =====
-   index.html で、miwake.js のあと・study_sync.js の前に1行で読み込む。questions.json と本体のコードは変えない。
-   ・ホームのカードで長文をえらび、「印刷する」で本文と設問を縦書き・A4たて（2段）で印刷する
-   ・「答えを入れる」で、その長文の設問だけを順番に出す。紙で解くので、この間はアプリの時間の判定をしない（紙に始めと終わりの時刻を書く）
-   ・最後の設問のあと、結果の前に「30秒で説明してみて」を出し、◎△を記録する
-   ・保存キー：jym3_{学習者} = {v:1, d:{passage_id:[日付, 正解数, 問数, '◎'|'△'|'']}}（同期にも自動で入る）
-   ・学習ログ：問題の配列に付けた _yomi（題名・◎△）を study_logger.js が読み、メールに「長文「題名」…・説明△」と出る */
+   index.html で miwake.js のあと・study_sync.js の前に1行で読み込む。古い iPad でも動くよう ES5 だけで書いている。
+   ・ホームのカード（#YCARD）：長文をえらぶ → 「印刷する」／「答えを入れる」
+   ・印刷：本文＋設問＋下書きらん＋問いかけ。A4たて・縦書き・2段。答えは印刷しない。始めと終わりの時刻を書くらんつき
+   ・答えを入れる：SE.qs にその長文の設問を入れて始める。SE.qs._yomi={id,t,say} が目印
+     紙で解くので、この間は tmMode() が 'off' を返す（時間オーバーにしない）
+   ・最後の設問のあと、shR の前に「まとめタイム」（◎／△／今日はとばす）
+   ・保存キー jym3_{学習者}：{v:1, d:{passage_id:[日付, 正解数, 問数, '◎'|'△'|'']}}（同期に自動で入る）
+   ・使っている本体の関数・変数：SE・shP・rnQ・shR・tmMode・stpT・SERNM・AQ・PROF・ge
+   ・長文の設問は、画面で選択肢を並べかえない（本体 chPrep の passage_id の条件）。この条件をなくすと、紙と画面の記号がずれる */
 (function(){
   'use strict';
+  var VER='1';
+  /* 1段の大きさ（mm）。端末の余白が大きくても入るよう、A4より小さめ */
+  var W=158,H=110,HEAD=12,GAP=6,FS=12,LH=1.75;
   function g(i){return document.getElementById(i);}
-  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-  function key(){return 'jym3_'+(window.PROF===2?2:1);}
-  function load(){var d=null;try{d=JSON.parse(localStorage.getItem(key())||'null');}catch(e){}return d&&d.v===1&&d.d?d:{v:1,d:{}};}
-  function save(d){try{localStorage.setItem(key(),JSON.stringify(d));}catch(e){}}
-  /* 文の種類ごとの問いかけ */
-  function prompt_(q){
-    var t=(q.passage_theme||'')+(q.unit||'');
-    if(/説明文|論説文/.test(t))return '筆者がいちばん言いたいことは何だった？';
-    if(/物語|小説/.test(t))return 'だれが、どんなことがあって、どう変わったお話だった？';
-    if(/詩/.test(t))return 'どんなようすや気持ちを書いた詩だった？';
-    return 'つまり、どんなお話だった？';
-  }
-  function list(){   // 長文の一覧（新しい回から）
-    var by={},out=[];
-    (window.AQ||[]).forEach(function(q){if(!q.passage_id||!q.passage)return;if(!by[q.passage_id]){by[q.passage_id]=[];out.push(by[q.passage_id]);}by[q.passage_id].push(q);});
-    out.forEach(function(a){a.sort(function(x,y){return (x.qno||0)-(y.qno||0);});});
-    return out.sort(function(a,b){return (b[0].kai-a[0].kai)||(a[0].diff==='標準'?-1:1);});
-  }
-  function title(q){return (q.passage_title||'長文').replace(/（(オリジナルの物語|詩)）$/,'');}
-  function find(id){return list().filter(function(a){return a[0].passage_id===id;})[0];}
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function P(){return window.PROF===2?2:1;}
+  function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function load(){var o=null;try{o=JSON.parse(localStorage.getItem('jym3_'+P())||'null');}catch(e){}if(!o||o.v!==1||!o.d)o={v:1,d:{}};return o;}
+  function save(o){try{localStorage.setItem('jym3_'+P(),JSON.stringify(o));}catch(e){}}
 
-  /* ---------- 印刷 ---------- */
-  /* 1ページ＝2段。端末の印刷の余白が大きくても入るように、A4より小さめに作る */
-  var W=172,H=116;   // 1段の大きさ（mm）
-  function css(){
-    if(g('YCSS'))return;var s=document.createElement('style');s.id='YCSS';
-    s.textContent='#YPRINT{display:none}'
-      +'#YPRINT.mz{display:block;position:absolute;left:0;top:0;visibility:hidden;z-index:-1}'
-      +'#YPRINT .yp{width:'+W+'mm;height:245mm;overflow:hidden;margin:0 auto;color:#000;background:#fff;page-break-inside:avoid;break-inside:avoid}'
-      +'#YPRINT .yp+.yp{page-break-before:always;break-before:page}'
-      +'#YPRINT .yh{font:11px/1.5 sans-serif;display:flex;justify-content:space-between;height:6mm;border-bottom:.3mm solid #000}'
-      +'#YPRINT .yt{width:'+W+'mm;height:'+H+'mm;margin-top:3mm;writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;text-orientation:mixed;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;font-size:4mm;line-height:7.2mm;overflow:hidden}'
-      +'#YPRINT .yt p{margin:0;min-width:7.2mm}'
-      +'#YPRINT .yq{font-weight:700}#YPRINT .gp{margin-right:4mm!important}#YPRINT .yc{padding-top:4mm;text-indent:0}'
-      +'#YPRINT .tt{font-size:5.2mm;font-weight:700}'
-      +'#YPRINT .tc{-webkit-text-combine:horizontal;text-combine-upright:all}#YPRINT .up{text-orientation:upright;-webkit-text-orientation:upright}'
-      +'#YPRINT .bx{width:30mm;height:'+(H-2)+'mm;border:.3mm solid #888;box-sizing:border-box;margin:0 2mm;font-size:3.2mm;line-height:5mm;color:#666;padding:1mm}'
-      +'#YPRINT .or{border:.5mm solid #000;padding:2mm 1.5mm;margin:0 3mm;height:'+(H-6)+'mm;box-sizing:border-box}'
-      +'@page{size:A4 portrait;margin:14mm 12mm}'
-      +'@media print{html.ypr body>*:not(#YPRINT){display:none!important}html.ypr #YPRINT{display:block!important}html.ypr,html.ypr body{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important;position:static!important;display:block!important}}';
-    document.head.appendChild(s);
+  /* ---------- 長文の一覧 ---------- */
+  var SORD={'上':1,'下':2,'5上':3,'5下':4};
+  function list(){
+    var AQ=window.AQ||[],M={},out=[],i,q;
+    var SN=window.SERNM||{};
+    for(i=0;i<AQ.length;i++){q=AQ[i];if(!q.passage_id||!q.passage||!SN[q.series])continue;
+      if(!M[q.passage_id]){M[q.passage_id]={id:q.passage_id,t:q.passage_title||'長文',th:q.passage_theme||'',sr:q.series,k:q.kai,diff:q.diff,qs:[]};out.push(M[q.passage_id]);}
+      M[q.passage_id].qs.push(q);}
+    for(i=0;i<out.length;i++)out[i].qs.sort(function(a,b){return (a.qno||0)-(b.qno||0);});
+    out.sort(function(a,b){var x=(SORD[b.sr]||0)-(SORD[a.sr]||0);if(x)return x;if(b.k!==a.k)return b.k-a.k;return a.id<b.id?-1:1;});
+    return out;
   }
-  /* 文を、1文字ずつ（数字は2〜3けたをひとまとめ）に分ける */
-  function atoms(t){
-    return (String(t).match(/[0-9]{1,3}(?![0-9])|[A-Za-z]|[\s\S]/g)||[]).map(function(c){
-      if(/^[0-9]{2,3}$/.test(c))return '<span class="tc">'+c+'</span>';
-      if(/^[0-9A-Za-z]$/.test(c))return '<span class="up">'+c+'</span>';
-      return esc(c);});
-  }
-  function blocks(qs){   // [クラス, 文] または [クラス, null, html]
-    var q=qs[0],B=[['tt',title(q)]],poem=/詩/.test((q.passage_title||'')+(q.unit||''));
-    var p=q.passage.replace(/\r/g,'');if(!poem)p=p.replace(/\n{2,}/g,'\n');
-    p.split('\n').forEach(function(l){B.push(['',l]);});
-    B.push(['NEW','']);
-    qs.forEach(function(x){
-      x.question.split('\n').forEach(function(l,i){if(l.trim())B.push([i?'yc':'yq gp',l]);});
-      if(x.fmt==='choice')(x.choices||[]).forEach(function(c,i){B.push(['yc',LBS[i]+'．'+trC(c)]);});
-      else if(!x.nuki&&/[0-9０-９]+字.*(説明|書き|答え)/.test(x.question))B.push(['bx',null,'下書き']);
-    });
-    B.push(['or',null,'<b>まとめタイム（おうちの人に30秒で話そう）</b><br>'+esc(prompt_(q))]);
-    return B;
-  }
-  function build(qs){
-    css();var old=g('YPRINT');if(old)old.parentNode.removeChild(old);
-    var root=document.createElement('div');root.id='YPRINT';root.className='mz';document.body.appendChild(root);
-    var q=qs[0],page=null,tier=null,n=0,lim=0;
-    function newTier(){
-      if(n%2===0){page=document.createElement('div');page.className='yp';root.appendChild(page);
-        page.innerHTML='<div class="yh"><span>国語 '+esc((window.SERNM&&SERNM[q.series]?SERNM[q.series]+' ':'')+'第'+q.kai+'回 '+title(q))+'</span><span>'+(n?'':'目安15分　はじめ　　：　　　おわり　　：　　　')+(n/2+1)+'ページ</span></div>';}
-      tier=document.createElement('div');tier.className='yt';page.appendChild(tier);n++;lim=tier.getBoundingClientRect().width*0.99;
-    }
-    function fits(){   // 縦書きは右から左へのびる。最後のかたまりの左はしが、段の中にあるか
-      var b=tier.getBoundingClientRect(),l=tier.lastChild;if(!l)return true;
-      return b.right-l.getBoundingClientRect().left<=lim;
-    }
-    newTier();
-    blocks(qs).forEach(function(b){
-      var el;
-      if(b[0]==='NEW'){el=document.createElement('div');el.style.cssText='width:0;height:'+H+'mm;border-left:.4mm solid #000;margin:0 4mm';tier.appendChild(el);if(!fits()){tier.removeChild(el);newTier();}return;}
-      if(b[1]===null){el=document.createElement('div');el.className=b[0];el.innerHTML=b[2];tier.appendChild(el);if(!fits()){tier.removeChild(el);newTier();tier.appendChild(el);}return;}
-      var a=atoms(b[1]),first=true;
-      if(!a.length)a=['　'];
-      while(a.length){
-        el=document.createElement('p');el.className=b[0]+(first?'':' ct');if(!first)el.style.marginRight='0';el.innerHTML=a.join('');tier.appendChild(el);
-        if(fits())break;
-        var lo=0,hi=a.length;   // 入る文字数をさがす
-        while(lo<hi){var m=(lo+hi+1)>>1;el.innerHTML=a.slice(0,m).join('');if(fits())lo=m;else hi=m-1;}
-        while(lo>0&&lo<a.length&&/^[、。」』）？！…ー]$/.test(a[lo]))lo--;   // 段の頭に句読点を置かない
-        if(lo<1){tier.removeChild(el);if(!tier.firstChild)break;newTier();continue;}
-        el.innerHTML=a.slice(0,lo).join('');a=a.slice(lo);first=false;newTier();
-      }
-    });
-    root.className='';
-    return root;
-  }
-  function doPrint(id){
-    var qs=find(id);if(!qs)return;
-    build(qs);document.documentElement.classList.add('ypr');
-    window.print();
-  }
-
-  /* ---------- 答えを入れる ---------- */
-  function start(id){
-    var qs=find(id);if(!qs)return;qs=qs.slice();
-    qs._yomi={id:id,t:title(qs[0]),say:''};
-    window.SE={qs:qs,idx:0,res:[],done:false,sel:null,subs:null};
-    shP(1);rnQ();
-  }
-  function cur(){var S=window.SE;return S&&S.qs&&S.qs._yomi;}
-  var tm=window.tmMode;if(typeof tm==='function')window.tmMode=function(){return cur()?'off':tm.apply(this,arguments);};
-  /* 結果の前に「まとめタイム」 */
-  function ask(y,done){
-    var o=document.createElement('div');o.id='YASK';o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;background:rgba(30,35,50,.55);display:flex;align-items:center;justify-content:center;padding:18px';
-    var B='flex:1;border:none;border-radius:12px;padding:16px 8px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;color:#fff;';
-    o.innerHTML='<div style="background:#fff;color:#222;border-radius:18px;max-width:520px;width:100%;padding:22px;text-align:center"><div style="font-size:15px;font-weight:700;color:#7a5b00">&#128172; まとめタイム</div>'
-      +'<div style="font-size:21px;font-weight:800;line-height:1.6;margin:10px 0">'+esc(prompt_(SE.qs[0]))+'</div><div style="font-size:15px;line-height:1.6;margin-bottom:16px">本文を見ないで、おうちの人に30秒で話してみよう</div>'
-      +'<div style="display:flex;gap:10px"><button type="button" data-v="◎" style="'+B+'background:#1e7a3c">◎ 言えた</button><button type="button" data-v="△" style="'+B+'background:#c77700">△ あやしい</button></div>'
-      +'<button type="button" data-v="" style="border:none;background:none;color:#777;font-size:13px;margin-top:14px;font-family:inherit;padding:8px">今日はとばす</button></div>';
-    document.body.appendChild(o);
-    [].forEach.call(o.querySelectorAll('button'),function(b){b.onclick=function(){o.parentNode.removeChild(o);y.say=b.getAttribute('data-v');done();};});
-  }
-  var sr=window.shR;
-  if(typeof sr==='function')window.shR=function(){
-    var y=cur(),self=this,ar=arguments;
-    if(!y||y.done||g('YASK'))return sr.apply(this,arguments);
-    if(window.stpT)stpT();
-    ask(y,function(){
-      y.done=true;
-      try{var S=window.SE,d=load(),t=new Date();d.d[y.id]=[t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2),S.res.filter(Boolean).length,S.qs.length,y.say];save(d);}catch(e){}
-      sr.apply(self,ar);
-    });
+  function find(id){var L=list();for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;}
+  function kind(p){var s=p.th+' '+(p.qs[0]&&p.qs[0].unit||'');if(/詩/.test(s))return 'shi';if(/説明|論説/.test(s))return 'set';return 'mono';}
+  var SAY={
+    mono:'この話で、中心になる人物の気持ちはどう変わった？ きっかけになった出来事といっしょに、おうちの人に説明しよう。',
+    set:'筆者がいちばん言いたいことは何？ そう言える理由（例）を一つあげて、おうちの人に説明しよう。',
+    shi:'作者がいちばん伝えたいことは何？ どの言葉からそう思ったかもあわせて、おうちの人に説明しよう。'
   };
 
   /* ---------- ホームのカード ---------- */
   function card(){
-    var ref=g('MWCARD')||g('SRCARD');if(!ref||!window.AQ||!AQ.length)return;
-    var L=list();if(!L.length)return;var c=g('YCARD'),d=load().d;
-    if(!c){c=document.createElement('div');c.id='YCARD';c.style.cssText='background:#fff;border:2px solid #b0507f;border-radius:12px;padding:12px 14px;margin:0 0 14px';ref.parentNode.insertBefore(c,ref.nextSibling);}
-    var old=g('YSEL')&&c.getAttribute('data-p')===key()?g('YSEL').value:'',pick='';
-    if(old&&!d[old])pick=old;
-    if(!pick){var u=L.filter(function(a){return !d[a[0].passage_id];}),s=u.filter(function(a){return a[0].diff==='標準';});pick=((s[0]||u[0]||L[0])[0]).passage_id;}
-    c.setAttribute('data-p',key());
-    var B='border:none;border-radius:10px;color:#fff;font-size:15px;font-weight:800;padding:11px 14px;font-family:inherit;cursor:pointer;';
-    c.innerHTML='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:15px">&#128214; 長文を紙で読む</b><span style="font-size:12px;color:var(--mt)">印刷して解く → 答えだけ入れる</span></div>'
-      +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select id="YSEL" style="flex:1 1 220px;min-width:0">'+L.map(function(a){var q=a[0],r=d[q.passage_id];
-        return '<option value="'+esc(q.passage_id)+'"'+(q.passage_id===pick?' selected':'')+'>'+(r?'✓ ':'')+'第'+q.kai+'回 '+esc(q.diff)+'「'+esc(title(q))+'」'+(r?' '+r[1]+'/'+r[2]+(r[3]||''):'')+'</option>';}).join('')+'</select>'
-      +'<button type="button" id="YPR" style="'+B+'background:#b0507f">&#128424; 印刷する</button><button type="button" id="YGO" style="'+B+'background:#2558c8">答えを入れる</button></div>';
-    g('YPR').onclick=function(){doPrint(g('YSEL').value);};
-    g('YGO').onclick=function(){start(g('YSEL').value);};
+    var sr=g('SRCARD');if(!sr)return;
+    var L=list();if(!L.length)return;
+    var c=g('YCARD');
+    if(!c){
+      c=document.createElement('div');c.id='YCARD';c.className='card';c.style.marginBottom='12px';
+      var after=sr.nextSibling;
+      sr.parentNode.insertBefore(c,after);
+      c.innerHTML='<div class="lbl">&#128196; 長文を紙で読む（印刷して解く）</div>'
+        +'<select id="YSEL" style="width:100%;margin-bottom:8px"></select>'
+        +'<div id="YINFO" style="font-size:13px;color:var(--mt);margin-bottom:8px;min-height:18px"></div>'
+        +'<div style="display:flex;gap:8px">'
+        +'<button type="button" id="YPR" class="srbtn" style="flex:1">&#128424; 印刷する</button>'
+        +'<button type="button" id="YANS" class="srbtn" style="flex:1">&#9999;&#65039; 答えを入れる</button></div>'
+        +'<div style="font-size:12px;color:var(--mt);margin-top:8px;line-height:1.6">紙で解いたら「答えを入れる」で答え合わせ。紙の記号（ア〜エ）と画面の記号は同じです。時間は計りません。</div>';
+      g('YPR').onclick=function(){var p=find(g('YSEL').value);if(p)print1(p);};
+      g('YANS').onclick=function(){var p=find(g('YSEL').value);if(p)start(p);};
+      g('YSEL').onchange=info;
+    }
+    var sel=g('YSEL'),cv=sel.value,R=load().d,h='',lastK=null,open=false;
+    for(var i=0;i<L.length;i++){var p=L[i],key=p.sr+'|'+p.k;
+      if(key!==lastK){if(open)h+='</optgroup>';h+='<optgroup label="'+esc((window.SERNM[p.sr]||p.sr)+' 第'+p.k+'回')+'">';open=true;lastK=key;}
+      var r=R[p.id];
+      h+='<option value="'+esc(p.id)+'">'+(r?'✓ ':'')+esc(p.t)+'（'+esc(p.diff)+'）</option>';}
+    if(open)h+='</optgroup>';
+    sel.innerHTML=h;
+    if(cv&&find(cv))sel.value=cv;
+    info();
   }
-  function safe(f){try{f();}catch(e){if(window.console)console.log('yomi',e);}}
-  ['shP','setProf','rnW'].forEach(function(n){var o=window[n];if(typeof o!=='function')return;window[n]=function(){var r=o.apply(this,arguments);safe(card);return r;};});
-  window.YOMI={list:list,build:build,start:start,card:card};
+  function info(){
+    var el=g('YINFO'),p=find(g('YSEL').value);if(!el||!p)return;
+    var r=load().d[p.id],k=kind(p);
+    el.innerHTML=esc({mono:'物語',set:'説明文',shi:'詩'}[k])+'・設問'+p.qs.length+'問'
+      +(r?'　前回 '+esc(r[0].slice(5).replace('-','/'))+'：'+r[1]+'/'+r[2]+'問 正解'+(r[3]?'・説明'+r[3]:''):'　まだ解いていません');
+  }
+
+  /* ---------- 答えを入れる ---------- */
+  function start(p){
+    var qs=p.qs.slice();
+    qs._yomi={id:p.id,t:p.t,say:'',k:kind(p)};
+    window.SE={qs:qs,idx:0,res:[],done:false,sel:null,subs:null};
+    var cs=document.querySelectorAll('.wc');for(var i=0;i<cs.length;i++)cs[i].classList.remove('on');
+    shP(1);rnQ();
+  }
+  function isY(){var S=window.SE;return !!(S&&S.qs&&S.qs._yomi);}
+  if(typeof window.tmMode==='function'){
+    var tm0=window.tmMode;
+    window.tmMode=function(){try{if(isY()&&g('PG1')&&g('PG1').classList.contains('on'))return 'off';}catch(e){}return tm0.apply(this,arguments);};
+  }
+
+  /* ---------- まとめタイム（shR の前） ---------- */
+  if(typeof window.shR==='function'){
+    var shR0=window.shR;
+    window.shR=function(){
+      var S=window.SE,self=this,args=arguments;
+      if(!isY()||S.qs._yomi.done)return shR0.apply(self,args);
+      var y=S.qs._yomi;
+      try{stpT();}catch(e){}
+      var ov=document.createElement('div');ov.id='YSUM';
+      ov.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px';
+      var b='padding:12px 10px;border-radius:10px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;';
+      ov.innerHTML='<div style="background:#fff;border-radius:14px;max-width:460px;width:100%;padding:18px 16px;line-height:1.7">'
+        +'<div style="font-size:17px;font-weight:700;margin-bottom:6px">&#128483; まとめタイム</div>'
+        +'<div style="font-size:15px;margin-bottom:10px">'+esc(SAY[y.k])+'</div>'
+        +'<div style="font-size:12px;color:#777;margin-bottom:10px">説明を聞いたら、おうちの人がえらんでください。</div>'
+        +'<div style="display:flex;flex-direction:column;gap:8px">'
+        +'<button type="button" data-v="◎" style="'+b+'border:none;background:#2bb673;color:#fff">◎ 自分の言葉で説明できた</button>'
+        +'<button type="button" data-v="△" style="'+b+'border:none;background:#f5a623;color:#fff">△ 少しだけ・本文を見ながら</button>'
+        +'<button type="button" data-v="" style="'+b+'border:1.5px solid #bbb;background:#fff;color:#555">今日はとばす</button></div></div>';
+      document.body.appendChild(ov);
+      var bs=ov.querySelectorAll('button');
+      for(var i=0;i<bs.length;i++)bs[i].onclick=function(){
+        y.say=this.getAttribute('data-v');y.done=true;
+        var c=0;for(var j=0;j<S.res.length;j++)if(S.res[j])c++;
+        var o=load();o.d[y.id]=[today(),c,S.qs.length,y.say];save(o);
+        if(ov.parentNode)ov.parentNode.removeChild(ov);
+        shR0.apply(self,args);
+      };
+    };
+  }
+
+  /* ---------- 印刷 ---------- */
+  var CSS='#YPRINT{position:absolute;left:-10000px;top:0;width:'+W+'mm;background:#fff;color:#000}'
+    +'#YPRINT .yp{width:'+W+'mm;height:'+(HEAD+H*2+GAP+2)+'mm;overflow:hidden;page-break-after:always;break-after:page;position:relative}'
+    +'#YPRINT .yp.last{page-break-after:auto;break-after:auto}'
+    +'#YPRINT .yh{height:'+HEAD+'mm;font-size:10pt;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #000;padding-bottom:1mm;box-sizing:border-box;font-family:sans-serif}'
+    +'#YPRINT .yh span{white-space:nowrap;overflow:hidden}'
+    +'#YPRINT .yh b{font-size:10.5pt}'
+    +'#YPRINT .yd{width:'+W+'mm;height:'+H+'mm;margin-top:'+(GAP/2)+'mm;overflow:hidden;writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;-ms-writing-mode:tb-rl;'
+    +'font-size:'+FS+'pt;line-height:'+LH+';font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP","MS Mincho",serif;box-sizing:border-box}'
+    +'#YPRINT .yd+.yd{border-top:1px dashed #999;padding-top:0}'
+    +'#YPRINT .ytx{white-space:pre-wrap}'
+    +'#YPRINT .ytt{font-weight:bold;font-size:'+(FS+2)+'pt;margin-left:4mm}'
+    +'#YPRINT .yq{margin-right:4mm}'
+    +'#YPRINT .yq .yqt{font-weight:bold}'
+    +'#YPRINT .yc{padding-top:1em}'
+    +'#YPRINT .ya{margin-left:5mm}'
+    +'#YPRINT .yab{margin-left:2mm;border:1px solid #555;height:'+(H-4)+'mm;box-sizing:border-box;'
+    +'background-image:repeating-linear-gradient(to left,transparent 0,transparent 8.6mm,#bbb 8.6mm,#bbb 9mm)}'
+    +'#YPRINT .yal{font-size:9pt;color:#444}'
+    +'#YPRINT .yk{display:inline-block;border:1px solid #555;width:1.6em;height:3.2em;vertical-align:middle}'
+    +'#YPRINT .bl{font-weight:bold}'
+    +'@media print{'
+    +'@page{size:A4 portrait;margin:12mm}'
+    +'html,body{height:auto!important;min-height:0!important;overflow:visible!important;position:static!important;background:#fff!important}'
+    +'body>*{display:none!important}'
+    +'body>#YPRINT{display:block!important;position:static!important;left:auto!important;margin:0 auto!important}'
+    +'}';
+  function css(){if(g('YCSS'))return;var s=document.createElement('style');s.id='YCSS';s.appendChild(document.createTextNode(CSS));(document.head||document.documentElement).appendChild(s);}
+  function fmt(t){
+    var h=esc(t);
+    h=h.replace(/(【[0-9０-９]+段落】|【文章[ＡＢAB]】)/g,'<span class="bl">$1</span>');
+    return h;
+  }
+  var KN=['〇','一','二','三','四','五','六','七','八','九','十'];
+  function kan(n){if(n<=10)return KN[n];if(n<20)return '十'+(n%10?KN[n%10]:'');return KN[Math.floor(n/10)]+'十'+(n%10?KN[n%10]:'');}
+  function kanNum(s){ /* 「十六字」などを数に */
+    var m=/([一二三四五六七八九十]+)字/.exec(s);if(!m)return 0;var t=m[1],n=0,i=t.indexOf('十');
+    function v(c){return KN.indexOf(c);}
+    if(i<0)return v(t);n=(i===0?1:v(t.charAt(0)))*10;if(i<t.length-1)n+=v(t.charAt(t.length-1));return n;
+  }
+  function need(q){  /* 答えに使う字数のめやす */
+    var s=q.question||'',m=/(\d+)\s*[〜～~]\s*(\d+)\s*字/.exec(s),n=0;
+    if(m)n=+m[2];else{m=/(\d+)\s*字/.exec(s);if(m)n=+m[1];else n=kanNum(s);}
+    if(!n)n=String(q.answer||'').length;
+    return n;
+  }
+  function qBlock(q,n){
+    var s=String(q.question||'').replace(/^【問\s*[0-9０-９]+\s*/,'【');
+    s=s.replace(/^【）】/,'').replace(/^【】/,'');
+    var h='<div class="yq"><div class="yqt">問'+kan(n)+'</div><div>'+fmt(s)+'</div></div>';
+    if(q.fmt==='choice'&&q.choices&&q.choices.length){
+      var a=[h];
+      for(var i=0;i<q.choices.length;i++)a.push('<div class="yc">'+fmt(q.choices[i])+'</div>');
+      a.push('<div class="yc ya">答え <span class="yk"></span></div>');
+      return a;
+    }
+    var per=Math.floor((H-6)/(FS*0.3528*1.05)),cols=Math.max(2,Math.ceil(need(q)/per)+1);
+    if(/記述|説明しなさい|書きなさい/.test(q.question||''))cols+=1;
+    return [h,'<div class="yab" style="width:'+(cols*9)+'mm"></div>'];
+  }
+  function sayBlock(p){
+    return '<div class="yq"><div class="yqt">おうちの人に説明しよう</div><div>'+esc(SAY[kind(p)])+'</div></div>'
+      +'<div class="yab" style="width:27mm"></div><div class="yal" style="margin-left:2mm">メモ</div>';
+  }
+  function build(p){
+    css();
+    var old=g('YPRINT');if(old)old.parentNode.removeChild(old);
+    var root=document.createElement('div');root.id='YPRINT';document.body.appendChild(root);
+    var pages=[],box=null,nb=0;
+    var tt=p.t.length>18?p.t.slice(0,18)+'…':p.t,hd='<b>'+esc(tt)+'</b>　'+esc((window.SERNM[p.sr]||p.sr)+' 第'+p.k+'回');
+    function newBox(){
+      if(nb%2===0){
+        var pg=document.createElement('div');pg.className='yp';
+        pg.innerHTML='<div class="yh"><span>'+hd+'</span><span>はじめ　　時　　分　／　おわり　　時　　分　<span class="ypn"></span></span></div>';
+        root.appendChild(pg);pages.push(pg);
+      }
+      box=document.createElement('div');box.className='yd';pages[pages.length-1].appendChild(box);nb++;
+    }
+    function over(){return box.scrollWidth>box.clientWidth+1;}
+    function addBlock(html){
+      var d=document.createElement('div');d.innerHTML=html;
+      var kids=[];while(d.firstChild){kids.push(d.firstChild);box.appendChild(d.firstChild);}
+      if(over()&&box.childNodes.length>kids.length){
+        for(var i=0;i<kids.length;i++)box.removeChild(kids[i]);
+        newBox();for(var j=0;j<kids.length;j++)box.appendChild(kids[j]);
+      }
+    }
+    /* 1つの設問はなるべく同じ段に。1段に入りきらないときだけ、選択肢ごとに分ける */
+    function addGroup(a){
+      var all=a.join('');
+      var d=document.createElement('div');d.innerHTML=all;
+      var kids=[];while(d.firstChild){kids.push(d.firstChild);box.appendChild(d.firstChild);}
+      if(!over())return;
+      for(var i=0;i<kids.length;i++)box.removeChild(kids[i]);
+      if(box.childNodes.length){newBox();for(var j=0;j<kids.length;j++)box.appendChild(kids[j]);if(!over())return;for(j=0;j<kids.length;j++)box.removeChild(kids[j]);}
+      for(var k=0;k<a.length;k++)addBlock(a[k]);
+    }
+    function addText(t,first){
+      var rest=t;
+      while(rest.length){
+        var el=document.createElement('div');el.className='ytx';box.appendChild(el);
+        el.innerHTML=fmt(rest);
+        if(!over())return;
+        var lo=0,hi=rest.length;
+        while(lo<hi){var mid=Math.ceil((lo+hi)/2);el.innerHTML=fmt(rest.slice(0,mid));if(over())hi=mid-1;else lo=mid;}
+        if(lo===0){box.removeChild(el);newBox();continue;}
+        el.innerHTML=fmt(rest.slice(0,lo));
+        rest=rest.slice(lo).replace(/^\n/,'');
+        newBox();
+      }
+    }
+    newBox();
+    addBlock('<div class="ytt">'+esc(p.t)+'</div>');
+    addText(String(p.qs[0].passage||'').replace(/\r/g,''));
+    for(var i=0;i<p.qs.length;i++)addGroup(qBlock(p.qs[i],i+1));
+    addBlock(sayBlock(p));
+    pages[pages.length-1].className+=' last';
+    for(var k=0;k<pages.length;k++){var pn=pages[k].querySelector('.ypn');if(pn)pn.textContent=(k+1)+'/'+pages.length;}
+    return pages.length;
+  }
+  function print1(p){
+    build(p);
+    setTimeout(function(){try{window.print();}catch(e){alert('印刷できませんでした。ブラウザのメニューから「印刷」をえらんでください。');}},300);
+  }
+
+  /* ---------- 表示のタイミング ---------- */
+  if(typeof window.shP==='function'){
+    var shP0=window.shP;
+    window.shP=function(n){var r=shP0.apply(this,arguments);if(n===0)try{card();}catch(e){}return r;};
+  }
+  if(typeof window.setProf==='function'){
+    var sp0=window.setProf;
+    window.setProf=function(){var r=sp0.apply(this,arguments);try{card();}catch(e){}return r;};
+  }
+  var tries=0,tk=setInterval(function(){tries++;if((window.AQ&&window.AQ.length)||tries>120){clearInterval(tk);try{card();}catch(e){}}},500);
+  window.YOMI={ver:VER,list:list,build:build,start:start,card:card};
 })();
