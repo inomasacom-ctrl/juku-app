@@ -3,13 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<!-- オフライン対応（PWA） -->
-<link rel="manifest" href="./manifest_zukei.json">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="パズル">
-<meta name="theme-color" content="#2bb673">
-<link rel="apple-touch-icon" sizes="180x180" href="./icons/zukei-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/zukei-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>かんがえる パズル</title>
 <style>
@@ -257,9 +250,9 @@ function svg(vb,inner){return '<svg viewBox="'+vb+'" xmlns="http://www.w3.org/20
 function polyEl(pts,fill,sw){return '<polygon points="'+P(pts)+'" fill="'+(fill||'#fff')+'" stroke="#3a3226" stroke-width="'+(sw||3)+'" stroke-linejoin="round"/>';}
 
 /* ---------- 保存 ---------- */
-function fresh(){return {v:1,lv:{},rec:{},tot:{},days:{},stk:[],today:null,rq:{},cfg:{sn:{katachi:3,kazu:3,kotoba:2},up:3,guide:1}};}
+function fresh(){return {v:1,lv:{},rec:{},tot:{},days:{},stk:[],today:null,rq:{},wk:{},seen:{},cfg:{sn:{katachi:3,kazu:3,kotoba:2},up:3,guide:1}};}
 var S=fresh();
-function fix(){var f=fresh();for(var k in f)if(!(k in S))S[k]=f[k];for(var c in f.cfg)if(!(c in S.cfg))S.cfg[c]=f.cfg[c];if(!S.rq)S.rq={};}
+function fix(){var f=fresh();for(var k in f)if(!(k in S))S[k]=f[k];for(var c in f.cfg)if(!(c in S.cfg))S.cfg[c]=f.cfg[c];if(!S.rq)S.rq={};if(!S.wk)S.wk={};if(!S.seen)S.seen={};}
 function load(){try{var d=JSON.parse(localStorage.getItem('kz_st')||'null');if(d&&d.v===1){S=d;fix();}}catch(e){}}
 function save(){try{localStorage.setItem('kz_st',JSON.stringify(S));}catch(e){}}
 function dayN(){var n=0;for(var k in S.days)if(S.days[k]&&k!==todayStr())n++;return n+1;}
@@ -269,17 +262,27 @@ function snTotal(){var n=0;STEPS.forEach(function(st){n+=snOf(st);});return n;}
 /* ステップの中の種類えらび：順番に回す（かたよらない）＋3問以上なら、いちばんレベルの低い種類を1つ入れる */
 function pickTypes(st,n){
   var out=[],q=(S.rq[st.id]||[]).slice(),g=0;
-  if(n>=3){var mn=Math.min.apply(null,st.types.map(lvOf));out.push(pick(st.types.filter(function(t){return lvOf(t)===mn;})));}
+  var wk=st.types.filter(function(t){return S.wk[t];});
+  if(n>=2&&wk.length)out.push(pick(wk));                       // ① 前にまちがえた種類（2問以上のステップ）
+  if(n>=3){var mn=Math.min.apply(null,st.types.map(lvOf)),lo=st.types.filter(function(t){return lvOf(t)===mn&&out.indexOf(t)<0;});
+    if(lo.length)out.push(pick(lo));}                          // ② いちばんレベルの低い種類（3問以上のステップ）
   while(out.length<n&&g<60){g++;if(!q.length)q=shuf(st.types);var t=q.shift();if(out.indexOf(t)>=0&&out.length<st.types.length)continue;out.push(t);}
   S.rq[st.id]=q;return shuf(out);
 }
 function lvOf(t){return Math.max(1,Math.min(S.lv[t]||1,TY[t].max));}
 /* レベル調整：連続正解でアップ、2回つづけて×でダウン */
+/* レベル調整（種類ごと。レベルが変わったら数え直し）
+   上がる：設定の数だけ連続正解、または最近5問で4問以上正解
+   下がる：2問つづけてまちがえる、または最近5問で正解が2問以下
+   → 正解と不正解をくり返す（○×○×）ままでも止まらない。正答率6割くらいなら、そのレベルにとどまる */
 function lvUpd(t,ok){
   var r=(S.rec[t]||[]).concat([ok?1:0]),lv=lvOf(t),up=S.cfg.up||3,ch=0,n=r.length;
-  if(ok&&n>=up&&r.slice(-up).every(function(x){return x;})&&lv<TY[t].max){S.lv[t]=lv+1;r=[];ch=1;}
-  else if(!ok&&n>=2&&!r[n-2]&&lv>1){S.lv[t]=lv-1;r=[];ch=-1;}
-  S.rec[t]=r.slice(-10);return ch;
+  var last5=n>=5?r.slice(-5).reduce(function(a,b){return a+b;},0):-1;
+  if(ok&&lv<TY[t].max&&((n>=up&&r.slice(-up).every(function(x){return x;}))||last5>=4)){S.lv[t]=lv+1;r=[];ch=1;}
+  else if(!ok&&lv>1&&((n>=2&&!r[n-2])||(last5>=0&&last5<=2))){S.lv[t]=lv-1;r=[];ch=-1;}
+  S.rec[t]=r.slice(-10);
+  if(ok)delete S.wk[t];else S.wk[t]=1;   // まちがえた種類は、次の日に優先して出す
+  return ch;
 }
 
 /* ---------- 読み上げ（日本語） ---------- */
@@ -566,7 +569,7 @@ function genDots(lv){
   while(!ks&&g<50){g++;ks=dotsTarget(N,c[1],!!c[2]);}
   if(!ks)return null;
   var mir=!!c[3],goal=mir?ks.map(function(k){var p=kSeg(k);return dKey([N-1-p[0][0],p[0][1]],[N-1-p[1][0],p[1][1]]);}):ks;
-  var q={prompt:mir?'かがみに うつした ように かこう':'おてほんと おなじに かこう',
+  var q={sig:'d'+lv+':'+ks.slice().sort().join(';'),prompt:mir?'かがみに うつした ように かこう':'おてほんと おなじに かこう',
     say:mir?'まんなかに かがみが あるよ。かがみに うつった ように、てんと てんを タッチして せんを かこう。':'おてほんと おなじに なるように、てんと てんを じゅんばんに タッチして、せんを かこう。',
     ngMsg:'みどりが こたえだよ',st:{strokes:[],sel:null}};
   q.custom=function(body){
@@ -813,7 +816,7 @@ function genMem(lv){
     var ti=rnd(3);ask={prompt:items[ti]+' は どこに あった？',say:'この えは、どこに あったかな？ ばしょを タッチしてね。',top:'<div class="erow" style="font-size:70px">'+emo(items[ti])+'</div>',
       opts:range(9).map(function(){return '';}),ocls:'cell',g9:true,ans:cells[ti]};}
   show=grid?pgridHtml(grid):(lv===4?prowHtml(items):'<div class="erow" style="font-size:64px">'+items.map(function(e){return emo(e);}).join('')+'</div>');
-  q={prompt:'よく みて おぼえてね',say:'よく みて、おぼえてね。'};
+  q={sig:'m'+lv+':'+show+'#'+ask.prompt+'#'+ask.ans,prompt:'よく みて おぼえてね',say:'よく みて、おぼえてね。'};
   q.custom=function(body){
     body.innerHTML='<div class="stim">'+show+'</div><div class="tbar"><i id="MBAR"></i></div><button class="big gn" id="MGO" type="button">おぼえた！</button>';
     var t0=Date.now(),me=q,tm=setInterval(function(){
@@ -890,10 +893,22 @@ function startDaily(){
 }
 function startExtra(types){QZ={types:types,i:0,ok:0,extra:true};ensureDS(true);shP(1);showQ();}
 function moreTypes(){var a=[];STEPS.forEach(function(st){a=a.concat(pickTypes(st,2));});return a;}
+/* 同じ問題をさける：種類ごとに最近20問の「中身」を覚えておき、同じものが出たら作り直す（8回まで） */
+function qSig(q){
+  if(q.sig)return q.sig;
+  var o=(q.opts||[]).slice().sort().join('|'),t=String(q.top||'').replace(/hk\d+/g,'');
+  var s=t+'#'+o+'#'+q.prompt,h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);
+}
 function makeQ(type){
-  var lv=lvOf(type),q=null;
-  while(!q&&lv>=1){try{q=GEN[type](lv);}catch(e){q=null;}if(!q)lv--;}
-  q.type=type;q.lv=lv;return q;
+  var seen=S.seen[type]||[],best=null;
+  for(var a=0;a<8;a++){
+    var lv=lvOf(type),q=null;
+    while(!q&&lv>=1){try{q=GEN[type](lv);}catch(e){q=null;}if(!q)lv--;}
+    q.type=type;q.lv=lv;best=q;
+    if(seen.indexOf(qSig(q))<0)break;
+  }
+  seen.push(qSig(best));S.seen[type]=seen.slice(-20);
+  return best;
 }
 function showQ(){
   var type=QZ.types[QZ.i],q=makeQ(type);QZ.cur=q;QZ.lock=false;
@@ -971,8 +986,8 @@ function parentShow(){
     +'できた日：<b>'+days+'</b>日（シール '+S.stk.length+'まい）<br>'
     +'といた問題：<b>'+all+'</b>問（正解 '+ok+'問'+(all?'・'+Math.round(ok/all*100)+'%':'')+'）<br>'
     +'1日の流れ：'+STEPS.map(function(st){return st.ic+st.ja+' '+snOf(st)+'問';}).join(' → ')+'（計'+tot+'問・約5〜8分）<br>'
-    +'ステップの中では種類を順番に回し、3問以上のステップには、いちばんレベルの低い種類を1問入れます。<br>'
-    +'問題は毎回その場で作るので、丸暗記にはなりません。レベルは '+(S.cfg.up||3)+'問連続正解で上がり、2問続けてまちがえると1つ下がります。</div>';
+    +'ステップの中では種類を順番に回します。まちがえた種類（2問以上のステップ）と、いちばんレベルの低い種類（3問以上のステップ）を優先して入れます。'
+    +'問題は毎回その場で作るので、丸暗記にはなりません。<br>レベルは種類ごとに変わります。<b>上がる</b>：'+(S.cfg.up||3)+'問連続正解、または最近5問で4問以上正解。<b>下がる</b>：2問続けてまちがえる、または最近5問で正解2問以下。<br>まちがえた種類は次の日に優先して出し、最近出た問題と同じものはさけます。</div>';
   var h='<div class="lbl">種類ごとの レベル（−／＋で手で変えられます）</div><table><tr><th>種類</th><th>レベル</th><th>正解</th></tr>';
   STEPS.forEach(function(st){
     h+='<tr><th colspan="3" style="padding-top:12px">'+st.ic+' '+st.ja+'</th></tr>';
@@ -1017,7 +1032,5 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <script src="study_logger.js?v=6"></script>
-<script src="study_sync.js?v=1"></script>
-<script src="pwa.js"></script>
 </body>
 </html>
