@@ -624,10 +624,10 @@ document.addEventListener('DOMContentLoaded',function(){
   ge('KJOK').addEventListener('click',function(){kjNext(true);});
   ge('KJNG').addEventListener('click',function(){kjNext(false);});
   ge('KJEND').addEventListener('click',function(){if(KJ.ok+KJ.ng>0){kjFinish();}else{shP(0);}});
-  ge('ICALL').addEventListener('click',function(){icAll();});
-  ge('ICOK').addEventListener('click',function(){icNext(true,'good');});
-  ge('ICHD').addEventListener('click',function(){icNext(true,'hard');});
-  ge('ICNG').addEventListener('click',function(){icNext(false,'again');});
+  ge('ICALL').addEventListener('click',function(){if(!icOpenLock())icAll();});
+  ge('ICOK').addEventListener('click',function(){if(!icJudgeLock())icNext(true,'good');});
+  ge('ICHD').addEventListener('click',function(){if(!icJudgeLock())icNext(true,'hard');});
+  ge('ICNG').addEventListener('click',function(){if(!icJudgeLock())icNext(false,'again');});
   ge('SRSEED').addEventListener('click',function(){srSeed();});
   ge('FXADD').addEventListener('click',function(){fxAdd();});
   ge('SRN').addEventListener('change',function(){try{localStorage.setItem('jsrn3',this.value);}catch(e){}});
@@ -1032,6 +1032,13 @@ function icTimer(){
     if(IC.left<=0){IC.timeup=true;icStop();icAll();}
   },100);
 }
+/* 読まずに連打するのを防ぐ（2026-12-26）
+   ・問題が出て1秒は答えを開けない。答えが出て0.7秒は判定ボタンを押せない
+   ・読むのに必要な時間（1秒に12文字。1.5〜3秒）より早く答えを開いた「すぐ言えた」は、段階を上げずに明日もう一度出す */
+var IC_OPEN=1000,IC_JUDGE=700;
+function icOpenLock(){return !!IC.t0&&Date.now()-IC.t0<IC_OPEN;}
+function icJudgeLock(){return !IC.t1||Date.now()-IC.t1<IC_JUDGE;}
+function icReadSec(){return Math.max(1.5,Math.min(3,(IC.rl||0)/12));}
 function icStart(qs,srs){
   var lim=parseInt(ge('FICT')?ge('FICT').value:'8',10);
   IC={qs:qs,i:0,ok:0,ng:0,hd:0,wrong:[],total:0,revealed:0,tid:null,left:0,lim:(isNaN(lim)?0:lim),timeup:false,srs:!!srs,rq:{}};
@@ -1040,7 +1047,7 @@ function icStart(qs,srs){
 function icRender(){
   if(IC.qs[IC.i])IC.qs[IC.i]=qVar(IC.qs[IC.i]);
   var q=IC.qs[IC.i];if(!q){icFinish();return;}
-  IC.timeup=false;IC.total=0;IC.revealed=0;
+  IC.timeup=false;IC.total=0;IC.revealed=0;IC.t1=0;IC.fast=false;
   ge('ICPOS').textContent=(IC.i+1)+' / '+IC.qs.length;
   var tg=ge('ICTAG');
   tg.textContent=q.subject+'・'+lblKai(q.series,q.kai)+(q.unit?'・'+q.unit:'');
@@ -1052,7 +1059,7 @@ function icRender(){
     var b=document.createElement('span');
     b.className='cz';b.appendChild(document.createTextNode(txt));
     if(ruby){var r=document.createElement('span');r.className='czr';r.textContent='('+ruby+')';b.appendChild(r);}
-    b.addEventListener('click',function(){icOpen(this);});
+    b.addEventListener('click',function(){if(!icOpenLock())icOpen(this);});
     return b;
   }
   if(q.fmt==='cloze'&&q.cloze){
@@ -1076,6 +1083,10 @@ function icRender(){
     wrap.appendChild(chip(q.answer||'',''));
     box.appendChild(wrap);
   }
+  /* 読む文字の数（かくれている答えは数えない） */
+  IC.rl=0;var cn=box.querySelectorAll('span,div');
+  if(q.fmt==='cloze'&&q.cloze){for(var ci=0;ci<cn.length;ci++)if(!/(^|\s)(cz|czr|qsvg)(\s|$)/.test(cn[ci].className||''))IC.rl+=(cn[ci].textContent||'').length;}
+  else IC.rl=(q.question||'').length;
   var hs=(q.hints&&q.hints.length)?q.hints[0]:(q.hint||'');
   if(/^漢字・(書き|用例)/.test(q.unit||''))hs='';
   ge('ICHINT').textContent=hs?('ヒント：'+hs):'';
@@ -1084,6 +1095,8 @@ function icRender(){
   ge('ICJUDGE').style.display='none';
   try{ge('MAIN').scrollTop=0;}catch(e){}
   IC.t0=Date.now();
+  var ab=ge('ICALL'),t0=IC.t0;ab.style.opacity='0.4';
+  setTimeout(function(){if(IC.t0===t0)ab.style.opacity='1';},IC_OPEN);
   icTimer();
 }
 function icOpen(el){
@@ -1100,12 +1113,16 @@ function icDone(){
   icStop();
   var q=IC.qs[IC.i];
   ge('ICALL').style.display='none';
-  ge('ICJUDGE').style.display='flex';
+  var jb=ge('ICJUDGE'),t1=Date.now();IC.t1=t1;
+  jb.style.display='flex';jb.style.opacity='0.4';
+  setTimeout(function(){if(IC.t1===t1)jb.style.opacity='1';},IC_JUDGE);
   var n=[];
-  /* 答えを開くまでの時間で「すぐ言えた」のめやすを出す（3秒。答えが2つ以上なら5秒。漢字の書きは対象外） */
+  /* 答えを開くまでの時間で「すぐ言えた」のめやすを出す（読む時間＋3秒。答えが2つ以上なら＋5秒。漢字の書きは対象外） */
   var el=IC.t0?(Date.now()-IC.t0)/1000:0,ok=ge('ICOK');
   var multi=IC.total>1||/[・／]/.test((q&&q.answer)||'');
-  var lim=multi?5:3,kj=/^漢字・書き/.test((q&&q.unit)||'');
+  var rs=icReadSec(),lim=Math.round((multi?5:3)+rs),kj=/^漢字・書き/.test((q&&q.unit)||'');
+  IC.fast=!IC.timeup&&el>0&&el<rs;
+  if(IC.fast)n.push('\u26a0 はやすぎるよ。問題を読んでから答えを開こう。（「すぐ言えた」でも、あしたもう一度出ます）');
   if(!kj&&el>lim){ok.style.opacity='0.35';ok.textContent='すぐ言えた';n.push('\u23f1 答えを開くまで'+Math.round(el)+'秒（「すぐ言えた」は'+lim+'秒以内がめやす）');}
   else{ok.style.opacity='1';ok.textContent='すぐ言えた';if(!kj&&el>0)n.push('\u23f1 '+Math.round(el)+'秒');}
   if(IC.timeup)n.push('\u23f1 時間切れ');
@@ -1118,14 +1135,15 @@ function icNext(ok,r){
   var q=IC.qs[IC.i];
   if(r==='good'&&IC.timeup)r='hard';  /* 時間切れで答えが出たときは「すぐ言えた」にしない */
   if(ok){IC.ok++;if(r==='hard')IC.hd++;}else{IC.ng++;if(q)IC.wrong.push(q);}
-  if(q){srRate(q.id,r||(ok?'good':'again'));
+  var ff=ok&&r==='good'&&IC.fast;
+  if(q){srRate(q.id,ff?'fast':(r||(ok?'good':'again')));
     /* 今日の復習では、言えなかった問題をこの回の最後にもう一度出す */
     if(IC.srs&&r==='again'&&!IC.rq[q.id]){IC.rq[q.id]=1;var rq={};for(var kq in q)if(kq!=='_var')rq[kq]=q[kq];IC.qs.push(AQID[q.id]||rq);}}
   if(q){
     try{
       var sub=q.subject,id=q.id;
       ST2.total++;if(!ST2.sub[sub])ST2.sub[sub]={t:0,c:0};ST2.sub[sub].t++;
-      if(ok){ST2.correct++;ST2.sub[sub].c++;delete WR[id];ewApply(id,true);}
+      if(ok){ST2.correct++;ST2.sub[sub].c++;if(!ff){delete WR[id];ewApply(id,true);}}
       else{WR[id]=1;ewApply(id,false);}
       svS();svW();svEW();upST();
     }catch(e){}
@@ -1795,6 +1813,7 @@ function srRate(id,r){
   var s=SR[id]||{b:0,n:0,l:0};
   s.n=(s.n||0)+1;s.last=todayStr();
   if(r==='good'){s.b=Math.min(6,(s.b||0)+1);s.due=srDay(SR_INT[s.b]);}
+  else if(r==='fast'){s.b=s.b||0;s.due=srDay(1);}   /* はやすぎた：段階はそのまま、明日もう一度 */
   else if(r==='hard'){s.b=Math.min(s.b||0,1);s.due=srDay(1);}
   else{s.b=0;s.l=(s.l||0)+1;s.due=srDay(1);}
   SR[id]=s;srSave();
