@@ -80,7 +80,7 @@ th,td{border-bottom:1px solid var(--b1);padding:7px 5px;text-align:left;vertical
 .ch.on{border-color:var(--tx);background:#f7f6f2}
 .ch.ok{border-color:var(--gn);background:var(--gnbg)}.ch.ng{border-color:var(--rd);background:var(--rdbg)}
 .ch .jd{font-size:13px;font-weight:700;white-space:nowrap}.ch.ok .jd{color:var(--gntx)}.ch.ng .jd{color:var(--rdtx)}
-.ex{border-left:4px solid var(--gn);background:var(--gnbg);border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:12px;line-height:1.95}
+.ex{white-space:pre-line;border-left:4px solid var(--gn);background:var(--gnbg);border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:12px;line-height:1.95}
 .ex.ng{border-left-color:var(--rd);background:var(--rdbg)}.ex .h{font-size:17px;font-weight:700}
 @media (min-width:760px){.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}.two .fig{margin-bottom:0;position:sticky;top:132px}}
 /* 白地図・表 */
@@ -95,6 +95,9 @@ th,td{border-bottom:1px solid var(--b1);padding:7px 5px;text-align:left;vertical
 @media (min-width:760px) and (orientation:portrait){.mapf .jmap{height:min(56vh,720px)}}
 button rt{color:inherit}
 .tbf{overflow-x:auto}.tbf>b{display:block;margin-bottom:6px}.tbf table{width:auto;min-width:min(100%,380px);margin:0 auto;font-size:15px}.tbf th,.tbf td{border:1px solid #8b8880;padding:6px 12px;text-align:center;color:var(--tx)}.tbf th{background:#f5f4f0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px}.fr i{font-style:normal;padding:0 5px}.fr i+i{border-top:1.6px solid currentColor}
+.kn{font-weight:700;margin-right:2px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-bottom:8px}.sets .btn{text-align:left;line-height:1.5}.sets small{display:block;font-size:12px;font-weight:600;color:var(--mt)}
 /* 下の帯 */
 .bb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--b1);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
 .bb>div{max-width:952px;margin:0 auto;display:flex;gap:8px}.bb .btn{flex:1;padding:10px 6px}.bb .btn.main{flex:2}
@@ -141,6 +144,7 @@ var ZT = { units: [], unit: function (u) { ZT.units.push(u); }, sym: function ()
 <script src="zentoushou_map.js?v=1"></script>
 <script src="zentoushou_kurashi.js?v=1"></script>
 <script src="zentoushou_science.js?v=1"></script>
+<script src="zentoushou_math.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -150,7 +154,6 @@ var ZT = { units: [], unit: function (u) { ZT.units.push(u); }, sym: function ()
 /* 本番の形：四谷大塚の公式サイト「実施要項」小学4年生（2026年11月実施分）で確認 */
 var EXAM = { '算数': { min: 40, pt: 150 }, '国語': { min: 40, pt: 150 }, '理科': { min: 20, pt: 100 }, '社会': { min: 20, pt: 100 } };
 var SOON = {
-  '算数': '計算・一行題の「はやさ」練習と、後半の考える問題を入れる予定です。',
   '国語': '語句・漢字と、長い文章をはやく読む練習を入れる予定です。'
 };
 var PAST_URL = 'https://www.yotsuyaotsuka.com/toitsutest/kakomon_challenge/users/login/';
@@ -207,6 +210,8 @@ function home() {
   h += '<div class="hdr"><h1>全統小チャレンジ</h1><span class="hbg">小4・6月</span><span class="hbg">学習者' + (PROF === 2 ? '②' : '①') + '</span><a href="index.html">&#8592; 問題アプリへ</a></div>';
   var run = null; try { run = JSON.parse(localStorage.getItem(RUN) || 'null'); } catch (e) {}
   if (run) h += '<div class="card" style="border:2px solid var(--am)"><b>とちゅうの過去問があります</b><p class="note">' + esc(run.name) + '（' + esc(run.subj) + '）</p><div class="row" style="margin-top:8px"><button class="btn b-am" data-run="1">つづける</button><button class="btn b-wh" data-run="0">すてる</button></div></div>';
+  var rq = null; try { rq = JSON.parse(localStorage.getItem(RUNQ) || 'null'); } catch (e) {}
+  if (rq && unitOf(rq.u)) h += '<div class="card" style="border:2px solid var(--am)"><b>とちゅうの本番があります</b><p class="note">' + unitOf(rq.u).subj + '・' + unitOf(rq.u).title + '　' + (Date.now() - rq.t0 >= rq.lim * 1000 ? '時間切れ（採点だけできます）' : 'のこり ' + ms(rq.lim - (Date.now() - rq.t0) / 1000)) + '</p><div class="row" style="margin-top:8px"><button class="btn b-am" data-rq="1">つづける</button><button class="btn b-wh" data-rq="0">すてる</button></div></div>';
   h += '<div class="tabs" role="tablist">' + ['社会', '理科', '算数', '国語'].map(function (s) {
     var n = ZT.units.filter(function (u) { return u.subj === s; }).length;
     return '<button class="tab" role="tab" aria-selected="' + (s === SUBJ) + '" data-s="' + s + '">' + s + '<small>' + (n ? '本番 ' + EXAM[s].min + '分' : '準備中') + '</small></button>';
@@ -218,10 +223,11 @@ function home() {
     var c = 0, x = 0, ov = 0;
     u.qs.forEach(function (q) { var r = d.q[q.id]; if (!r) return; c++; if (!r[2]) x++; else if (r[4]) ov++; });
     var hs = d.h.filter(function (r) { return r.u === u.id && r.k !== 'rev'; }), L = hs[hs.length - 1];
-    h += '<div class="card"><div class="uh"><div class="uic">' + (u.ic || (u.icon ? ZT.sym(u.icon, 38) : '')) + '</div><div><h2>' + u.title + '（' + u.qs.length + '問）</h2><p class="note">' + u.desc + '<br>目安の合計 ' + jm(limitOf(u.qs)) + '</p></div></div>'
-      + (c ? '<div class="st"><span>解いた <b>' + c + '</b> / ' + u.qs.length + '問</span><span>×がのこり <b>' + x + '</b>問</span><span>正解だけど時間オーバー <b>' + ov + '</b>問</span>' + (L ? '<span>前回 <b>' + L.o + '/' + L.n + '</b>（' + jm(L.t) + '）</span>' : '') + '</div>' : '')
-      + '<div class="row"><button class="btn b-bl" data-go="pr" data-u="' + u.id + '">練習（1問ずつ答え合わせ）</button><button class="btn b-am" data-go="hb" data-u="' + u.id + '">本番（時間を計って、最後に採点）</button></div>'
-      + '<div class="row" style="margin-top:8px">' + (x + ov ? '<button class="btn b-gn" data-go="rev" data-u="' + u.id + '">×と時間オーバーを復習（' + (x + ov) + '問）</button>' : '') + (u.study ? '<button class="btn b-wh" data-st="' + u.id + '">おぼえる（記号の一覧）</button>' : '') + '</div></div>';
+    h += '<div class="card"><div class="uh"><div class="uic">' + (u.ic || (u.icon ? ZT.sym(u.icon, 38) : '')) + '</div><div><h2>' + u.title + '（' + u.qs.length + '問）</h2><p class="note">' + rb(u.desc) + '<br>目安の合計 ' + jm(limitOf(u.qs)) + '</p></div></div>'
+      + (c && !u.hbOnly ? '<div class="st"><span>解いた <b>' + c + '</b> / ' + u.qs.length + '問</span><span>×がのこり <b>' + x + '</b>問</span><span>正解だけど時間オーバー <b>' + ov + '</b>問</span>' + (L ? '<span>前回 <b>' + L.o + '/' + L.n + '</b>（' + jm(L.t) + '）</span>' : '') + '</div>' : '')
+      + (u.sets ? '<div class="sets">' + u.sets.map(function (t) { var qs = u.qs.filter(function (q) { return q.set === t[0]; }), k = qs.filter(function (q) { var r = d.q[q.id]; return r && r[2]; }).length; return '<button class="btn b-wh" data-go="pr" data-u="' + u.id + '" data-set="' + t[0] + '">大問' + t[0] + '　' + rb(t[1]) + '<small>できた ' + k + ' / ' + qs.length + '問・目安 ' + jm(limitOf(qs)) + '</small></button>'; }).join('') + '</div>' : '')
+      + '<div class="row">' + (u.hbOnly ? '' : u.sets ? '' : '<button class="btn b-bl" data-go="pr" data-u="' + u.id + '">練習（1問ずつ答え合わせ）</button>') + '<button class="btn b-am" data-go="hb" data-u="' + u.id + '">' + (u.sets ? '4つ通して本番（最後に採点）' : '本番（時間を計って、最後に採点）') + '</button></div>'
+      + '<div class="row" style="margin-top:8px">' + (x + ov && !u.hbOnly ? '<button class="btn b-gn" data-go="rev" data-u="' + u.id + '">×と時間オーバーを復習（' + (x + ov) + '問）</button>' : '') + (u.study ? '<button class="btn b-wh" data-st="' + u.id + '">おぼえる（記号の一覧）</button>' : '') + '</div></div>';
   });
   if (!us.length) h += '<div class="card"><b>' + SUBJ + 'は準備中です</b><p class="note">' + SOON[SUBJ] + '</p></div>';
   /* 過去問 */
@@ -241,17 +247,22 @@ function home() {
     var u = unitOf(b.getAttribute('data-u')), m = b.getAttribute('data-go'), qs = u.mix ? mixPool(u) : u.qs;
     if (m === 'rev') { var dd = load(); qs = qs.filter(function (q) { var r = dd.q[q.id]; return r && (!r[2] || r[4]); }); }
     else if (u.mix) qs = mixPick(qs, u.pick);
+    var st = +b.getAttribute('data-set'); if (st) qs = qs.filter(function (q) { return q.set === st; });
+    qs = fresh(u, qs);
     start(u, qs, m);
   });
   on('[data-st]', function (b) { study(unitOf(b.getAttribute('data-st'))); });
   on('[data-run]', function (b) { if (b.getAttribute('data-run') === '1') { P = run; pastRun(); } else if (confirm('とちゅうの過去問をすてます。よろしいですか？')) { try { localStorage.removeItem(RUN); } catch (e) {} home(); } });
   $('PASTB').onclick = pastSet;
+  on('[data-rq]', function (b) { if (b.getAttribute('data-rq') === '1') resumeS(rq); else if (confirm('とちゅうの本番をすてます。よろしいですか？')) { dropS(); home(); } });
   mapCardOn();
 }
 
 /* =========================================================
    総合演習（ほかの単元の問題から、分野がかたよらないように選ぶ。成績は、もとの単元と共通）
    ========================================================= */
+/* 数が毎回かわる問題（u.regen）は、ここで新しい数にする */
+function fresh(u, qs) { return u.regen ? qs.map(function (q) { return u.regen(q.id); }) : qs; }
 function mixPool(u) { var a = []; u.mix.forEach(function (id) { a = a.concat(unitOf(id).qs); }); return a; }
 function mixPick(qs, n) {
   var by = {}, ks, out = []; shuf(qs).forEach(function (q) { (by[q.g] = by[q.g] || []).push(q); });
@@ -371,7 +382,13 @@ function chHtml(c) {
 }
 function chText(q, i) { if (q.mp && !q.ch.length) return ZT.map.P[i][1]; var c = q.ch[i]; if (c && c.t) return c.t; if (typeof c === 'string') return plain(c); if (c.s) { var st = {}; (S && S.u.study || []).forEach(function (s) { st[s.k] = plain(s.n); }); return [].concat(c.s).map(function (k) { return st[k] || k; }).join('→'); } return '図' + (i + 1); }
 function figBig(q) { return q.mp ? false : q.fig && /viewBox="0 0 (\d+)/.test(q.fig) && +RegExp.$1 > 200; }
+/* 長い本番（15分以上）は、とちゅうのようすをこの端末に残す。アプリを切りかえて画面が消えても、つづきからできる（時計は進む） */
+var RUNQ = 'zt_runq_' + PROF;
+function keepS() { if (S.mode !== 'hb' || S.lim < 900 || S.u.map) return; try { localStorage.setItem(RUNQ, JSON.stringify({ u: S.u.id, i: S.i, lim: S.lim, t0: S.t0, it: S.it })); } catch (e) {} }
+function dropS() { try { localStorage.removeItem(RUNQ); } catch (e) {} }
+function resumeS(o) { var u = unitOf(o.u); if (!u) { dropS(); home(); return; } S = { u: u, mode: 'hb', ref: [], i: o.i, lim: o.lim, t0: o.t0, done: false, pause: false, it: o.it }; setBusy(true); LASTT = Date.now(); stopTick(); if (elapsed() >= S.lim) { finish(true); return; } TK = setInterval(tick, 250); draw(); }
 function draw() {
+  keepS();
   var n = S.it.length, x = S.it[S.i], q = x.q, hb = S.mode === 'hb', multi = ansOf(q).length > 1, big = figBig(q), mp = q.mp, tap = mp && mp.k === 'L', mapOn = mp && (tap || mp.k === 'N' || x.st);
   var h = '<div class="top"><div class="tl"><span class="no">' + (S.i + 1) + ' / ' + n + '問</span><span class="all" id="ALL"></span>'
     + (hb ? '<button class="sm" id="END">終える</button>' : '<button class="sm" id="PAU">一時停止</button><button class="sm" id="END">やめる</button>') + '</div>'
@@ -460,7 +477,7 @@ function askEnd() {
   else if (confirm('ここまでの結果を見て終わりますか？')) finish(false);
 }
 function finish(timeup) {
-  if (S.done) return; S.done = true; stopTick(); S.timeup = timeup; S.used = Math.min(elapsed(), S.mode === 'hb' ? S.lim : 1e9);
+  if (S.done) return; S.done = true; stopTick(); if (S.mode === 'hb') dropS(); S.timeup = timeup; S.used = Math.min(elapsed(), S.mode === 'hb' ? S.lim : 1e9);
   if (S.mode === 'hb') {
     var lb = label();
     S.it.forEach(function (x, i) { x.st = same(x.sel, ansOf(x.q)) ? 1 : 2; rec1(x); logJ(S.ref, i, plain(x.q.q).slice(0, 48), ansOf(x.q).map(function (a) { return chText(x.q, a); }).join('・').slice(0, 30), x.st === 1, lb); });
@@ -497,7 +514,7 @@ function result() {
   $('HM').onclick = home;
   var u = S.u, md = S.mode, qs = I.map(function (x) { return x.q; });
   if (u.mix && md !== 'rev') $('AG').textContent = 'ちがう' + u.pick + '問に進む';
-  $('AG').onclick = function () { start(u, u.mix && md !== 'rev' ? mixPick(mixPool(u), u.pick) : qs, md); };
+  $('AG').onclick = function () { start(u, u.mix && md !== 'rev' ? mixPick(mixPool(u), u.pick) : fresh(u, qs), md); };
   if ($('RNG')) $('RNG').onclick = function () { start(u, ng.map(function (x) { return x.q; }), 'rev'); };
   if ($('ROV')) $('ROV').onclick = function () { start(u, os.map(function (x) { return x.q; }), 'rev'); };
   on('[data-e]', function (b) {
