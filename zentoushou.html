@@ -72,7 +72,7 @@ th,td{border-bottom:1px solid var(--b1);padding:7px 5px;text-align:left;vertical
 .chs{display:grid;gap:8px;margin-bottom:12px}
 .chs.g2{grid-template-columns:repeat(2,1fr)}
 .ch{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--b2);border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.75;min-height:56px;width:100%}
-.ch .in{flex:1;min-width:0}
+.ch .in{flex:1;min-width:0}.ch .in>svg{max-width:100%;height:auto;display:block}
 .ch .syms{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.ch .syms i{font-style:normal;color:var(--mt)}
 /* マークシートの丸（だ円）。えらぶと、えんぴつでぬったように黒くなる */
 .mk{flex:0 0 28px;width:28px;height:42px;border:2px solid #b5564c;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#b5564c;background:#fff}
@@ -140,6 +140,7 @@ var ZT = { units: [], unit: function (u) { ZT.units.push(u); }, sym: function ()
 <script src="zentoushou_social.js?v=1"></script>
 <script src="zentoushou_map.js?v=1"></script>
 <script src="zentoushou_kurashi.js?v=1"></script>
+<script src="zentoushou_science.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -150,8 +151,7 @@ var ZT = { units: [], unit: function (u) { ZT.units.push(u); }, sym: function ()
 var EXAM = { '算数': { min: 40, pt: 150 }, '国語': { min: 40, pt: 150 }, '理科': { min: 20, pt: 100 }, '社会': { min: 20, pt: 100 } };
 var SOON = {
   '算数': '計算・一行題の「はやさ」練習と、後半の考える問題を入れる予定です。',
-  '国語': '語句・漢字と、長い文章をはやく読む練習を入れる予定です。',
-  '理科': '植物・こん虫・電気・じしゃく・光・音・天気を、図つきで入れる予定です。'
+  '国語': '語句・漢字と、長い文章をはやく読む練習を入れる予定です。'
 };
 var PAST_URL = 'https://www.yotsuyaotsuka.com/toitsutest/kakomon_challenge/users/login/';
 var SAMPLE_URL = 'https://www.yotsuyaotsuka.com/toitsutest/grade4/';
@@ -214,10 +214,11 @@ function home() {
   var us = ZT.units.filter(function (u) { return u.subj === SUBJ; });
   us.forEach(function (u) {
     if (u.map) { h += mapCard(u, d); return; }
+    if (u.mix) { h += mixCard(u, d); return; }
     var c = 0, x = 0, ov = 0;
     u.qs.forEach(function (q) { var r = d.q[q.id]; if (!r) return; c++; if (!r[2]) x++; else if (r[4]) ov++; });
     var hs = d.h.filter(function (r) { return r.u === u.id && r.k !== 'rev'; }), L = hs[hs.length - 1];
-    h += '<div class="card"><div class="uh"><div class="uic">' + (u.icon ? ZT.sym(u.icon, 38) : '') + '</div><div><h2>' + u.title + '（' + u.qs.length + '問）</h2><p class="note">' + u.desc + '<br>目安の合計 ' + jm(limitOf(u.qs)) + '</p></div></div>'
+    h += '<div class="card"><div class="uh"><div class="uic">' + (u.ic || (u.icon ? ZT.sym(u.icon, 38) : '')) + '</div><div><h2>' + u.title + '（' + u.qs.length + '問）</h2><p class="note">' + u.desc + '<br>目安の合計 ' + jm(limitOf(u.qs)) + '</p></div></div>'
       + (c ? '<div class="st"><span>解いた <b>' + c + '</b> / ' + u.qs.length + '問</span><span>×がのこり <b>' + x + '</b>問</span><span>正解だけど時間オーバー <b>' + ov + '</b>問</span>' + (L ? '<span>前回 <b>' + L.o + '/' + L.n + '</b>（' + jm(L.t) + '）</span>' : '') + '</div>' : '')
       + '<div class="row"><button class="btn b-bl" data-go="pr" data-u="' + u.id + '">練習（1問ずつ答え合わせ）</button><button class="btn b-am" data-go="hb" data-u="' + u.id + '">本番（時間を計って、最後に採点）</button></div>'
       + '<div class="row" style="margin-top:8px">' + (x + ov ? '<button class="btn b-gn" data-go="rev" data-u="' + u.id + '">×と時間オーバーを復習（' + (x + ov) + '問）</button>' : '') + (u.study ? '<button class="btn b-wh" data-st="' + u.id + '">おぼえる（記号の一覧）</button>' : '') + '</div></div>';
@@ -237,14 +238,33 @@ function home() {
   APP.innerHTML = h; top0();
   on('.tab', function (b) { SUBJ = b.getAttribute('data-s'); home(); });
   on('[data-go]', function (b) {
-    var u = unitOf(b.getAttribute('data-u')), m = b.getAttribute('data-go'), qs = u.qs;
+    var u = unitOf(b.getAttribute('data-u')), m = b.getAttribute('data-go'), qs = u.mix ? mixPool(u) : u.qs;
     if (m === 'rev') { var dd = load(); qs = qs.filter(function (q) { var r = dd.q[q.id]; return r && (!r[2] || r[4]); }); }
+    else if (u.mix) qs = mixPick(qs, u.pick);
     start(u, qs, m);
   });
   on('[data-st]', function (b) { study(unitOf(b.getAttribute('data-st'))); });
   on('[data-run]', function (b) { if (b.getAttribute('data-run') === '1') { P = run; pastRun(); } else if (confirm('とちゅうの過去問をすてます。よろしいですか？')) { try { localStorage.removeItem(RUN); } catch (e) {} home(); } });
   $('PASTB').onclick = pastSet;
   mapCardOn();
+}
+
+/* =========================================================
+   総合演習（ほかの単元の問題から、分野がかたよらないように選ぶ。成績は、もとの単元と共通）
+   ========================================================= */
+function mixPool(u) { var a = []; u.mix.forEach(function (id) { a = a.concat(unitOf(id).qs); }); return a; }
+function mixPick(qs, n) {
+  var by = {}, ks, out = []; shuf(qs).forEach(function (q) { (by[q.g] = by[q.g] || []).push(q); });
+  while (out.length < Math.min(n, qs.length)) { ks = shuf(Object.keys(by).filter(function (k) { return by[k].length; })); ks.forEach(function (k) { if (out.length < n) out.push(by[k].pop()); }); }
+  return shuf(out);
+}
+function mixCard(u, d) {
+  var qs = mixPool(u), c = 0, x = 0; qs.forEach(function (q) { var r = d.q[q.id]; if (!r) return; c++; if (!r[2] || r[4]) x++; });
+  var hs = d.h.filter(function (r) { return r.u === u.id && r.k !== 'rev'; }), L = hs[hs.length - 1];
+  return '<div class="card"><div class="uh"><div class="uic">' + u.ic + '</div><div><h2>' + u.title + '（' + u.pick + '問）</h2><p class="note">' + rb(u.desc) + '<br>目安の合計 約' + Math.round(limitOf(qs) / qs.length * u.pick / 60) + '分</p></div></div>'
+    + (c ? '<div class="st"><span>全分野で解いた <b>' + c + '</b> / ' + qs.length + '問</span>' + (L ? '<span>前回 <b>' + L.o + '/' + L.n + '</b>（' + jm(L.t) + '）</span>' : '') + '</div>' : '')
+    + '<div class="row"><button class="btn b-bl" data-go="pr" data-u="' + u.id + '">練習（1問ずつ答え合わせ）</button><button class="btn b-am" data-go="hb" data-u="' + u.id + '">本番（時間を計って、最後に採点）</button></div>'
+    + (x ? '<div class="row" style="margin-top:8px"><button class="btn b-gn" data-go="rev" data-u="' + u.id + '">全分野の×と時間オーバーを復習（' + x + '問）</button></div>' : '') + '</div>';
 }
 
 /* =========================================================
@@ -476,7 +496,8 @@ function result() {
   bar('<button class="btn b-wh" id="HM">ホームへ</button><button class="btn b-bl main" id="AG">もう一度</button>');
   $('HM').onclick = home;
   var u = S.u, md = S.mode, qs = I.map(function (x) { return x.q; });
-  $('AG').onclick = function () { start(u, qs, md); };
+  if (u.mix && md !== 'rev') $('AG').textContent = 'ちがう' + u.pick + '問に進む';
+  $('AG').onclick = function () { start(u, u.mix && md !== 'rev' ? mixPick(mixPool(u), u.pick) : qs, md); };
   if ($('RNG')) $('RNG').onclick = function () { start(u, ng.map(function (x) { return x.q; }), 'rev'); };
   if ($('ROV')) $('ROV').onclick = function () { start(u, os.map(function (x) { return x.q; }), 'rev'); };
   on('[data-e]', function (b) {

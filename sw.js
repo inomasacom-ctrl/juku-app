@@ -7,7 +7,7 @@
    ・古い iPad の Safari でも動くように、ES5 の書き方だけで書いている
    ========================================================= */
 var APP_PREFIX = 'juku-app-cache-';   /* この名前で始まるキャッシュだけを管理する（同じ github.io の別アプリは消さない） */
-var CACHE_VERSION = 'v6';             /* 下の PRECACHE_URLS を変えたときだけ v2, v3… と上げる */
+var CACHE_VERSION = 'v7';             /* 下の PRECACHE_URLS を変えたときだけ v2, v3… と上げる */
 var CACHE_NAME = APP_PREFIX + CACHE_VERSION;
 
 /* はじめに保存しておくファイル。ないファイルがあってもエラーにはならない（とばすだけ） */
@@ -19,6 +19,7 @@ var PRECACHE_URLS = [
   './zentoushou_social.js',
   './zentoushou_map.js',
   './zentoushou_kurashi.js',
+  './zentoushou_science.js',
   './eiken.html',
   './kids_en.html',
   './zukei.html',
