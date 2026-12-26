@@ -168,6 +168,7 @@ textarea{width:100%;height:70px;font-size:11px;border:1px solid var(--b2);border
           <button data-v="grad">卒業チャレンジ<small>一度まちがえた問題</small></button>
         </div>
         <div class="mc" id="MC">---</div>
+        <div id="LVT" style="font-size:12px;color:var(--mt);text-align:center;margin:-4px 0 10px;line-height:1.6"></div>
         <button class="stbtn" id="STBTN">スタート &#9654;</button>
       </div>
     </div>
@@ -254,7 +255,23 @@ function loadProf(){
   ST=lsGet(K('st'),null)||freshST();if(!ST.cat)ST.cat={};
   WR=lsGet(K('wr'),{})||{};EW=lsGet(K('ew'),{})||{};HS=lsGet(K('hi'),[])||[];
   DAY=lsGet(K('day'),{d:'',n:0})||{d:'',n:0};
-  lsLoad();fullLoad();
+  lsLoad();fullLoad();lvLoad();
+}
+/* ---- 5問コースのレベル（まず基本だけ → できてきたら標準も） ----
+   保存：ek_lv_{P} = {up:0か1, r:[1,0,…]}。r は5問コースの「新しい基本の問題」の1回目の○×（最近20問）
+   20問中14問以上正解で up=1 になり、5問の内わけが「基本3＋標準2」に変わる（一度上がったら下がらない） */
+var LV={up:0,r:[]},LV_N=20,LV_OK=14,LV_STD=2,LV_IDS={};
+function lvFresh(o){o=(o&&typeof o==='object')?o:{};return {up:o.up?1:0,r:(o.r instanceof Array)?o.r.slice(-LV_N):[]};}
+function lvLoad(){LV=lvFresh(lsGet(K('lv'),null));LV_IDS={};}
+function lvSum(){var n=0;for(var i=0;i<LV.r.length;i++)if(LV.r[i])n++;return n;}
+function isStd(q){return q.diff!=='基本';}
+/* 1回目の答えだけ数える（解き直し・復習・10問コースは数えない）。上がったときだけ true */
+function lvAdd(q,ok){
+  if(!LV_IDS[q.id])return false;
+  delete LV_IDS[q.id];if(isStd(q))return false;
+  LV.r.push(ok?1:0);LV.r=LV.r.slice(-LV_N);
+  var up=!LV.up&&LV.r.length>=LV_N&&lvSum()>=LV_OK;if(up)LV.up=1;
+  lsSet(K('lv'),LV);return up;
 }
 /* ---- 3つ全部できた日（単語10語・問題5問・リスニング1問） ----
    保存：ek_full_{P} = {days:{'YYYY-MM-DD':1}}。端末ごと・学習者ごと */
@@ -359,20 +376,28 @@ function rvPick(p){
   for(var i=0;i<p.length;i++){var q=p[i];
     if(WR[q.id])wr.push(q);
     else if((q.id in EW)&&ewCnt(EW[q.id])<TH&&ewDate(EW[q.id])!==td)gr.push(q);}
-  return shArr(wr).concat(shArr(gr)).slice(0,RV_MAX);
+  var a=shArr(wr).concat(shArr(gr));
+  if(!LV.up)a=a.filter(function(q){return !isStd(q);}).concat(a.filter(isStd));  /* 基本だけの間は、復習も基本を先に */
+  return a.slice(0,RV_MAX);
 }
 function rvCount(p){return rvPick(p).length;}
 function pick(p){
   var rv=rvPick(p),used={};for(var i=0;i<rv.length;i++)used[rv[i].id]=1;
   var rest=p.filter(function(q){return !used[q.id];});
-  var main=pick0(rest.length>=nOf()?rest:p);
+  var main;LV_IDS={};
+  if(CNT==='5'){
+    var ba=rest.filter(function(q){return !isStd(q);}),sd=rest.filter(isStd);
+    main=LV.up?pick0(ba,nOf()-LV_STD).concat(pick0(sd,LV_STD)):pick0(ba,nOf());
+    if(main.length<nOf())main=pick0(rest.length>=nOf()?rest:p);
+    main.forEach(function(q){LV_IDS[q.id]=1;});
+  }else main=pick0(rest.length>=nOf()?rest:p);
   var out=main.filter(function(q){return !used[q.id];}).slice(0,nOf()).concat(rv);
   SE_RV=used;
   return shArr(out);
 }
 var SE_RV={};
-function pick0(p){
-  var n=nOf();
+function pick0(p,n){
+  if(!n)n=nOf();
   if(MODE!=='mix')return shArr(p).slice(0,n);
   var by={},cats=[];
   for(var i=0;i<p.length;i++){var c=p[i].cat;if(!by[c]){by[c]=[];cats.push(c);}by[c].push(p[i]);}
@@ -404,6 +429,7 @@ function upMC(){
   el.textContent=lbl+'：'+n+'問'+(rvn?'＋復習'+rvn+'問':'')+'（該当 '+p.length+'問）　×リスト '+wr+'問';
   el.style.color=n?'var(--mt)':'var(--rd)';
   ge('STBTN').disabled=!n;
+  ge('LVT').textContent=CNT!=='5'?'':(LV.up?'レベル2：基本3問＋標準2問':'レベル1：基本だけ（最近'+LV_N+'問で'+LV_OK+'問正解するとレベル2　いま '+lvSum()+'/'+LV.r.length+'）');
 }
 function bindOpt(id,setter){
   var bs=ge(id).querySelectorAll('button');
@@ -524,6 +550,7 @@ function finish(q,ok,userAns){
   else{WR[q.id]=1;ews=ewApply(q.id,false);SE.wrong.push(q);}
   var td=todayStr();if(DAY.d!==td)DAY={d:td,n:0};DAY.n++;
   SE.res[SE.idx]=ok;svAll();
+  if(lvAdd(q,ok))SE.lvup=true;
   var full=q.tts||'',h='<div class="exp '+(ok?'ok':'ng')+'">';
   h+='<div class="exh">'+(ok?'&#9989; 正解！':'&#10060; ざんねん')+'</div>';
   if(q.fmt==='reorder'){
@@ -559,7 +586,7 @@ function showResult(){
   ge('RL').textContent='問正解（'+p+'%）';
   ge('RM').textContent=p===100?'🎉 パーフェクト！':p>=80?'🌟 すばらしい！':p>=60?'👍 よくできました':'💪 まちがえた問題をもう一度見ておこう';
   var n=(DAY.d===todayStr())?DAY.n:0;
-  ge('RT').textContent=n>=5?'今日は '+n+'問。英語は今日はここまででOK！':'今日は '+n+'問。';
+  ge('RT').textContent=(SE.lvup?'🎉 レベル2になりました！次から標準の問題も出ます。　':'')+(n>=5?'今日は '+n+'問。英語は今日はここまででOK！':'今日は '+n+'問。');
   var rb='';
   if(SE.wrong.length)rb+='<button class="rpb" id="RETRY" type="button">まちがえた'+SE.wrong.length+'問をもう一度</button>';
   rb+='<button class="rpb'+(SE.wrong.length?' sub':'')+'" id="HBTN" type="button">ホームへ</button>';
@@ -589,7 +616,7 @@ function upCfg(){
   ge('THI').textContent='卒業のルールは中学受験アプリの設定と共通です（いま：'+(DD?'別の日に':'')+'連続'+TH+'回正解で卒業）。';
 }
 function bkExport(){
-  var data={app:'eiken',v:1,p:PROF,st:ST,wr:WR,ew:EW,hi:HS,day:DAY,ls:LSD,full:FULL},code='';
+  var data={app:'eiken',v:1,p:PROF,st:ST,wr:WR,ew:EW,hi:HS,day:DAY,ls:LSD,full:FULL,lv:LV},code='';
   try{code=btoa(unescape(encodeURIComponent(JSON.stringify(data))));}catch(e){}
   var ta=ge('BKTA');ta.value=code;ta.focus();ta.select();
   alert('このコードをコピーして、新しい端末の英検アプリの設定画面に貼り付け、「読み込み」を押してください。');
@@ -599,12 +626,12 @@ function bkImport(){
   var d;try{d=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));}catch(e){alert('コードが正しくありません');return;}
   if(d.app!=='eiken'){alert('これは英検アプリのコードではありません（中学受験アプリのコードは、中学受験アプリの設定画面で読み込んでください）');return;}
   if(!confirm('学習者'+PROF+'の英検データに読み込みます。今のデータは上書きされます。よろしいですか？'))return;
-  ST=d.st||freshST();if(!ST.cat)ST.cat={};WR=d.wr||{};EW=d.ew||{};HS=d.hi||[];DAY=d.day||{d:'',n:0};LSD=lsFresh(d.ls);lsSave();FULL=d.full||{days:{}};if(!FULL.days)FULL.days={};lsSet(K('full'),FULL);
+  ST=d.st||freshST();if(!ST.cat)ST.cat={};WR=d.wr||{};EW=d.ew||{};HS=d.hi||[];DAY=d.day||{d:'',n:0};LSD=lsFresh(d.ls);lsSave();FULL=d.full||{days:{}};if(!FULL.days)FULL.days={};lsSet(K('full'),FULL);LV=lvFresh(d.lv);lsSet(K('lv'),LV);
   svAll();upHome();alert('読み込みました');
 }
 function rstA(){
   if(!confirm('学習者'+PROF+'の英検の成績・×リスト・卒業カウントをリセットしますか？（中学受験アプリの成績には影響しません）'))return;
-  ST=freshST();WR={};EW={};HS=[];DAY={d:'',n:0};LSD=lsFresh();lsSave();FULL={days:{}};lsSet(K('full'),FULL);svAll();upHome();alert('リセットしました');
+  ST=freshST();WR={};EW={};HS=[];DAY={d:'',n:0};LSD=lsFresh();lsSave();FULL={days:{}};lsSet(K('full'),FULL);LV=lvFresh();lsSet(K('lv'),LV);svAll();upHome();alert('リセットしました');
 }
 
 
