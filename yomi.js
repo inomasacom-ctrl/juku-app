@@ -9,19 +9,31 @@
      引く所は LINES（設問id → [[本文の引用, 理由]…]）。questions.json の設問に lines を付ければ、そちらを使う
    ・最後の設問のあと、shR の前に「まとめタイム」（◎／△／今日はとばす）
    ・保存キー jym3_{学習者}：{v:1, d:{passage_id:[日付, 正解数, 問数, '◎'|'△'|'']}}（同期に自動で入る）
+   ・印刷した回数（v5）：同じキーの p:{passage_id:[回数, 最後の日付]}。「印刷する」を押した回数で、やめても数えるので －／＋ で直せる
    ・使っている本体の関数・変数：SE・shP・rnQ・shR・tmMode・stpT・SERNM・AQ・PROF・ge
    ・長文の設問は、画面で選択肢を並べかえない（本体 chPrep の passage_id の条件）。この条件をなくすと、紙と画面の記号がずれる */
 (function(){
   'use strict';
-  var VER='4';
+  var VER='5';
   /* 1段の大きさ（mm）。端末の余白が大きくても入るよう、A4より小さめ */
   var W=158,H=106,HEAD=12,GAP=6,FOOT=13,FS=12,LH=1.75;
   function g(i){return document.getElementById(i);}
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function P(){return window.PROF===2?2:1;}
   function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
-  function load(){var o=null;try{o=JSON.parse(localStorage.getItem('jym3_'+P())||'null');}catch(e){}if(!o||o.v!==1||!o.d)o={v:1,d:{}};return o;}
+  function load(){var o=null;try{o=JSON.parse(localStorage.getItem('jym3_'+P())||'null');}catch(e){}if(!o||o.v!==1||!o.d)o={v:1,d:{}};
+    if(!o.p){   /* 回数を数える前に印刷ずみの長文（学習者1・第17回の3つ）。読むだけでは保存しない（開いただけで同期に「勉強した」と思わせないため） */
+      o.p={};if(P()===1){o.p['ko-4ge-17-01']=[1,''];o.p['ko-4ge-17-02']=[1,''];o.p['k17-mono-01']=[1,''];}
+    }
+    return o;}
   function save(o){try{localStorage.setItem('jym3_'+P(),JSON.stringify(o));}catch(e){}}
+
+  function pcnt(o,id){return (o.p[id]&&o.p[id][0])||0;}
+  function padd(id,n){   /* 印刷した回数を n 回ふやす（へらす） */
+    var o=load(),c=Math.max(0,pcnt(o,id)+n);
+    if(c)o.p[id]=[c,n>0?today():(o.p[id][1]||'')];else delete o.p[id];
+    save(o);
+  }
 
   /* ---------- 長文の一覧 ---------- */
   var SORD={'上':1,'下':2,'5上':3,'5下':4};
@@ -71,11 +83,11 @@
       g('YANS').onclick=function(){var p=find(g('YSEL').value);if(p)start(p);};
       g('YSEL').onchange=info;
     }
-    var sel=g('YSEL'),cv=sel.value,R=load().d,h='',lastK=null,open=false;
+    var sel=g('YSEL'),cv=sel.value,O=load(),R=O.d,h='',lastK=null,open=false;
     for(var i=0;i<L.length;i++){var p=L[i],key=p.sr+'|'+p.k;
       if(key!==lastK){if(open)h+='</optgroup>';h+='<optgroup label="'+esc((window.SERNM[p.sr]||p.sr)+' 第'+p.k+'回')+'">';open=true;lastK=key;}
       var r=R[p.id];
-      h+='<option value="'+esc(p.id)+'">'+(r?'✓ ':'')+esc(p.t)+'（'+esc(p.diff)+'）</option>';}
+      h+='<option value="'+esc(p.id)+'">'+(r?'✓ ':'')+(pcnt(O,p.id)?'\uD83D\uDDA8'+pcnt(O,p.id)+'回 ':'')+esc(p.t)+'（'+esc(p.diff)+'）</option>';}
     if(open)h+='</optgroup>';
     sel.innerHTML=h;
     if(cv&&find(cv))sel.value=cv;
@@ -83,9 +95,16 @@
   }
   function info(){
     var el=g('YINFO'),p=find(g('YSEL').value);if(!el||!p)return;
-    var r=load().d[p.id],k=kind(p);
+    var O=load(),r=O.d[p.id],k=kind(p),n=pcnt(O,p.id),pd=n&&O.p[p.id][1];
     el.innerHTML=esc({mono:'物語',set:'説明文',shi:'詩'}[k])+'・設問'+p.qs.length+'問・目標'+tgt(p).g+'分（のびても'+tgt(p).m+'分）'
-      +(r?'　前回 '+esc(r[0].slice(5).replace('-','/'))+'：'+r[1]+'/'+r[2]+'問 正解'+(r[3]?'・説明'+r[3]:''):'　まだ解いていません');
+      +(r?'　前回 '+esc(r[0].slice(5).replace('-','/'))+'：'+r[1]+'/'+r[2]+'問 正解'+(r[3]?'・説明'+r[3]:''):'　まだ解いていません')
+      +'<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><b style="color:'+(n?'#1f7a4d':'var(--mt)')+'">&#128424; '+(n?'印刷 '+n+'回'+(pd?'（最後 '+(+pd.slice(5,7))+'/'+(+pd.slice(8))+'）':''):'まだ印刷していません')+'</b>'
+      +'<span style="margin-left:auto;font-size:12px">回数を直す</span><button type="button" data-n="-1" aria-label="印刷の回数を1へらす">－</button><button type="button" data-n="1" aria-label="印刷の回数を1ふやす">＋</button></div>';
+    var bs=el.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++){
+      bs[i].style.cssText='width:36px;height:32px;border:1.5px solid #bbb;border-radius:8px;background:#fff;color:#333;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer';
+      bs[i].onclick=function(){padd(p.id,+this.getAttribute('data-n'));card();};
+    }
   }
 
   /* ---------- 答えを入れる ---------- */
@@ -429,7 +448,10 @@
     for(var k=0;k<pages.length;k++){var pn=pages[k].querySelector('.ypn');if(pn)pn.textContent=(k+1)+'/'+pages.length;}
     return pages.length;
   }
+  var PT=0;
   function print1(p){
+    if(Date.now()-PT>5000){padd(p.id,1);card();}   /* 続けて2度押しても1回 */
+    PT=Date.now();
     build(p);
     setTimeout(function(){try{window.print();}catch(e){alert('印刷できませんでした。ブラウザのメニューから「印刷」をえらんでください。');}},300);
   }
