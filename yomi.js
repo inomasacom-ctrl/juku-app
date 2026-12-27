@@ -1,7 +1,7 @@
 /* ===== 長文を紙で読む（yomi.js） =====
    index.html で miwake.js のあと・study_sync.js の前に1行で読み込む。古い iPad でも動くよう ES5 だけで書いている。
    ・ホームのカード（#YCARD）：長文をえらぶ → 「印刷する」／「答えを入れる」
-   ・印刷：本文＋設問＋下書きらん＋問いかけ。A4たて・縦書き・2段。答えは印刷しない。始めと終わりの時刻を書くらんつき
+   ・印刷：本文＋設問＋下書きらん＋問いかけ。A4たて・縦書き・2段。答えは印刷しない。1枚目に目標時間・のびてもここまでの時間と、時刻を書くらんつき（v3）
    ・答えを入れる：SE.qs にその長文の設問を入れて始める。SE.qs._yomi={id,t,say} が目印
      紙で解くので、この間は tmMode() が 'off' を返す（時間オーバーにしない）
    ・記述の設問には「紙に書いた → 答え合わせへ」ボタンを出す（打ち直さずに、模範解答とチェック項目へ進む。v2）
@@ -11,7 +11,7 @@
    ・長文の設問は、画面で選択肢を並べかえない（本体 chPrep の passage_id の条件）。この条件をなくすと、紙と画面の記号がずれる */
 (function(){
   'use strict';
-  var VER='2';
+  var VER='3';
   /* 1段の大きさ（mm）。端末の余白が大きくても入るよう、A4より小さめ */
   var W=158,H=110,HEAD=12,GAP=6,FS=12,LH=1.75;
   function g(i){return document.getElementById(i);}
@@ -41,6 +41,14 @@
     shi:'作者がいちばん伝えたいことは何？ どの言葉からそう思ったかもあわせて、おうちの人に説明しよう。'
   };
 
+  /* 時間（分）：のびても＝設問の目安（time）の合計。目標＝標準はその8割、S は9割。早くなったら TG を小さくする */
+  var TG={std:0.8,s:0.9};
+  function tgt(p){
+    var t=0;for(var i=0;i<p.qs.length;i++)t+=(+p.qs[i].time||180);
+    var mx=Math.floor(t/60),r=/^S/.test(p.diff||'')?TG.s:TG.std;
+    return {g:Math.floor(mx*r+0.4),m:mx};
+  }
+
   /* ---------- ホームのカード ---------- */
   function card(){
     var sr=g('SRCARD');if(!sr)return;
@@ -56,7 +64,7 @@
         +'<div style="display:flex;gap:8px">'
         +'<button type="button" id="YPR" class="srbtn" style="flex:1">&#128424; 印刷する</button>'
         +'<button type="button" id="YANS" class="srbtn" style="flex:1">&#9999;&#65039; 答えを入れる</button></div>'
-        +'<div style="font-size:12px;color:var(--mt);margin-top:8px;line-height:1.6">紙で解いたら「答えを入れる」で答え合わせ。紙の記号（ア〜エ）と画面の記号は同じです。時間は計りません。</div>';
+        +'<div style="font-size:12px;color:var(--mt);margin-top:8px;line-height:1.6">紙で解いたら「答えを入れる」で答え合わせ。紙の記号（ア〜エ）と画面の記号は同じです。時間は時計で計ろう（目標は1枚目に印刷されます）。</div>';
       g('YPR').onclick=function(){var p=find(g('YSEL').value);if(p)print1(p);};
       g('YANS').onclick=function(){var p=find(g('YSEL').value);if(p)start(p);};
       g('YSEL').onchange=info;
@@ -74,7 +82,7 @@
   function info(){
     var el=g('YINFO'),p=find(g('YSEL').value);if(!el||!p)return;
     var r=load().d[p.id],k=kind(p);
-    el.innerHTML=esc({mono:'物語',set:'説明文',shi:'詩'}[k])+'・設問'+p.qs.length+'問'
+    el.innerHTML=esc({mono:'物語',set:'説明文',shi:'詩'}[k])+'・設問'+p.qs.length+'問・目標'+tgt(p).g+'分（のびても'+tgt(p).m+'分）'
       +(r?'　前回 '+esc(r[0].slice(5).replace('-','/'))+'：'+r[1]+'/'+r[2]+'問 正解'+(r[3]?'・説明'+r[3]:''):'　まだ解いていません');
   }
 
@@ -152,6 +160,13 @@
     +'#YPRINT .yh{height:'+HEAD+'mm;font-size:10pt;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #000;padding-bottom:1mm;box-sizing:border-box;font-family:sans-serif}'
     +'#YPRINT .yh span{white-space:nowrap;overflow:hidden}'
     +'#YPRINT .yh b{font-size:10.5pt}'
+    +'#YPRINT .yp.first .yh{height:6mm;border-bottom:none}'
+    +'#YPRINT .ytm{height:'+(HEAD+8-6)+'mm;box-sizing:border-box;display:flex;border:1.5px solid #000;font-family:sans-serif;color:#000}'
+    +'#YPRINT .ytm>div{flex:1;box-sizing:border-box;padding:1mm 1.5mm;border-left:1px solid #000;text-align:center;white-space:nowrap;overflow:hidden;font-size:9pt;line-height:1.35}'
+    +'#YPRINT .ytm>div:first-child{border-left:none}'
+    +'#YPRINT .ytm .big{flex:2}'
+    +'#YPRINT .ytm b{font-size:12pt}'
+    +'#YPRINT .ytm small{font-size:7.5pt}'
     +'#YPRINT .yd{width:'+W+'mm;height:'+H+'mm;margin-top:'+(GAP/2)+'mm;overflow:hidden;writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;-ms-writing-mode:tb-rl;'
     +'font-size:'+FS+'pt;line-height:'+LH+';font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP","MS Mincho",serif;box-sizing:border-box}'
     +'#YPRINT .yd+.yd{border-top:1px dashed #999;padding-top:0}'
@@ -163,6 +178,7 @@
     +'#YPRINT .ya{margin-left:5mm}'
     +'#YPRINT .yab{margin-left:2mm;border:1px solid #555;height:'+(H-4)+'mm;box-sizing:border-box;'
     +'background-image:repeating-linear-gradient(to left,transparent 0,transparent 8.6mm,#bbb 8.6mm,#bbb 9mm)}'
+    +'#YPRINT .yp.first .yd{height:'+(H-4)+'mm}#YPRINT .yp.first .yab{height:'+(H-8)+'mm}'
     +'#YPRINT .yal{font-size:9pt;color:#444}'
     +'#YPRINT .yk{display:inline-block;border:1px solid #555;width:1.6em;height:3.2em;vertical-align:middle}'
     +'#YPRINT .bl{font-weight:bold}'
@@ -217,8 +233,12 @@
     var tt=p.t.length>18?p.t.slice(0,18)+'…':p.t,hd='<b>'+esc(tt)+'</b>　'+esc((window.SERNM[p.sr]||p.sr)+' 第'+p.k+'回');
     function newBox(){
       if(nb%2===0){
-        var pg=document.createElement('div');pg.className='yp';
-        pg.innerHTML='<div class="yh"><span>'+hd+'</span><span>はじめ　　時　　分　／　おわり　　時　　分　<span class="ypn"></span></span></div>';
+        var pg=document.createElement('div'),ti=tgt(p),jf='　　時　　分';pg.className='yp'+(nb?'':' first');
+        pg.innerHTML='<div class="yh"><span>'+hd+'</span><span class="ypn"></span></div>'
+          +(nb?'':'<div class="ytm"><div>はじめ<br>'+jf+'</div>'
+            +'<div class="big"><b>目標 '+ti.g+'分</b>'+jf+'<br><small>すぎたら、ペンの色をかえて続ける</small></div>'
+            +'<div class="big"><b>のびても '+ti.m+'分</b>'+jf+'<br><small>ここで終わり（とちゅうでもやめる）</small></div>'
+            +'<div>おわった時刻<br>'+jf+'</div></div>');
         root.appendChild(pg);pages.push(pg);
       }
       box=document.createElement('div');box.className='yd';pages[pages.length-1].appendChild(box);nb++;
