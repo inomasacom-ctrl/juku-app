@@ -4,13 +4,14 @@
    ・印刷：本文＋設問＋下書きらん＋問いかけ。A4たて・縦書き・2段。答えは印刷しない。始めと終わりの時刻を書くらんつき
    ・答えを入れる：SE.qs にその長文の設問を入れて始める。SE.qs._yomi={id,t,say} が目印
      紙で解くので、この間は tmMode() が 'off' を返す（時間オーバーにしない）
+   ・記述の設問には「紙に書いた → 答え合わせへ」ボタンを出す（打ち直さずに、模範解答とチェック項目へ進む。v2）
    ・最後の設問のあと、shR の前に「まとめタイム」（◎／△／今日はとばす）
    ・保存キー jym3_{学習者}：{v:1, d:{passage_id:[日付, 正解数, 問数, '◎'|'△'|'']}}（同期に自動で入る）
    ・使っている本体の関数・変数：SE・shP・rnQ・shR・tmMode・stpT・SERNM・AQ・PROF・ge
    ・長文の設問は、画面で選択肢を並べかえない（本体 chPrep の passage_id の条件）。この条件をなくすと、紙と画面の記号がずれる */
 (function(){
   'use strict';
-  var VER='1';
+  var VER='2';
   /* 1段の大きさ（mm）。端末の余白が大きくても入るよう、A4より小さめ */
   var W=158,H=110,HEAD=12,GAP=6,FS=12,LH=1.75;
   function g(i){return document.getElementById(i);}
@@ -89,6 +90,28 @@
   if(typeof window.tmMode==='function'){
     var tm0=window.tmMode;
     window.tmMode=function(){try{if(isY()&&g('PG1')&&g('PG1').classList.contains('on'))return 'off';}catch(e){}return tm0.apply(this,arguments);};
+  }
+
+  /* ---------- 記述：打ち直さずに答え合わせへ ---------- */
+  function paperBtn(){
+    var S=window.SE,q=isY()&&S.qs[S.idx],qi=g('QI');
+    if(!q||!qi||g('YPAPER')||q.fmt==='choice'||q.nuki)return;
+    if(!(q.rubric&&q.rubric.length)&&!(typeof window.isDesc==='function'&&window.isDesc(q.answer)))return;
+    var b=document.createElement('button');b.type='button';b.id='YPAPER';
+    b.style.cssText='display:block;width:100%;margin-top:10px;padding:13px 10px;border-radius:10px;border:none;background:#2bb673;color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer';
+    b.innerHTML='&#9999;&#65039; 紙に書いた → 答え合わせへ';
+    b.onclick=function(){
+      if(S.done)return;
+      var t=qi.querySelectorAll('textarea');
+      for(var i=0;i<t.length;i++)if(!t[i].value.replace(/\s/g,''))t[i].value='（紙に書きました）';
+      b.style.display='none';
+      window.chkA();
+    };
+    qi.appendChild(b);
+  }
+  if(typeof window.rnQ==='function'){
+    var rnQ0=window.rnQ;
+    window.rnQ=function(){var r=rnQ0.apply(this,arguments);try{paperBtn();}catch(e){}return r;};
   }
 
   /* ---------- まとめタイム（shR の前） ---------- */
