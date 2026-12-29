@@ -15,9 +15,12 @@
   'use strict';
   /* ===== 設定（GAS をデプロイしたら書きかえる） ===== */
   var SLOG_URL  = 'https://script.google.com/macros/s/AKfycbxx5tzk4-OxMRn0CrmcDDCrgaE5zI8azRFCUI9P2XUGgtb_xU3OoHZachU5QGA_CynWyg/exec';   // 例：'https://script.google.com/macros/s/xxxxxxxx/exec'
-  var SLOG_PASS = 'ino-family0702';   // GAS の PASSCODE と同じ文字列
+  /* 合言葉（GAS の PASSCODE と同じ文字列）は、このファイルには書かない。GitHub はだれでも見られるため。
+     端末ごとに1回、画面で入れて localStorage の slog_pass に保存する（study_sync.js も同じものを使う。同期はされない） */
+  var PKEY='slog_pass';
+  function passGet(){try{return localStorage.getItem(PKEY)||'';}catch(e){return '';}}
 
-  var VER='8', QKEY='slog_q', LKEY='slog_last', MAXW=30, MAXURL=7000;
+  var VER='9', QKEY='slog_q', LKEY='slog_last', MAXW=30, MAXURL=7000;
   var APP=(/zukei\.html/i.test(location.pathname)||!!document.getElementById('KZAPP'))?'かんがえるパズル':(/kids_en\.html/i.test(location.pathname)||!!document.getElementById('KIDSAPP'))?'こども英語':(/eiken\.html/i.test(location.pathname)||!!document.getElementById('OM'))?'英検':'中学受験';
   var CUR=null;          // いまのセッション
 
@@ -45,7 +48,7 @@
     var tot=0,ok=0,w=[];
     for(var i=0;i<s.order.length;i++){var it=s.items[s.order[i]];tot++;if(it.ok)ok++;else if(w.length<MAXW)w.push(it.w);}
     var now=new Date();
-    return {passcode:SLOG_PASS,sid:s.sid,ts:Date.now(),prof:s.prof,app:APP,
+    return {sid:s.sid,ts:Date.now(),prof:s.prof,app:APP,
       mode:modeOf(s),diff:diffOf(s),status:status,total:tot,correct:ok,wrongs:w,
       date:stamp(s.start).slice(0,10),start:stamp(s.start),sec:Math.max(0,Math.round((now-s.start)/1000))};
   }
@@ -94,6 +97,7 @@
   // URL が長くなりすぎないように、まちがいの文を短くしたり数を減らしたりする
   function packed(p){
     var q={};for(var k in p)q[k]=p[k];
+    q.passcode=passGet();
     q.wrongs=(p.wrongs||[]).map(function(w){return cut(w,70);});
     var d=JSON.stringify(q);
     while(encodeURIComponent(d).length>MAXURL&&q.wrongs.length){q.wrongs.pop();d=JSON.stringify(q);}
@@ -101,45 +105,93 @@
   }
   var BUSY={};
   function sendJsonp(p,done){
+    if(!passGet()){needPass('nopass');if(done)done(false);return;}
     if(BUSY[p.sid]){if(done)done(false);return;}
     BUSY[p.sid]=1;
     call({action:'log',d:packed(p)},function(ok,data){
       delete BUSY[p.sid];
       if(ok){var q2=qLoad();if(q2[p.sid]&&q2[p.sid].ts<=p.ts){delete q2[p.sid];qSave(q2);}}
       lastSet({at:stamp(new Date()),mode:p.mode,status:p.status,total:p.total,how:'通常・'+HOW,ok:ok,err:ok?'':(data.error||'unknown')});
+      if(ok)okPass();else if(data.error==='auth')needPass('auth');
       if(done)done(ok);
     });
   }
   function send(p,beacon){
     var q=qLoad();q[p.sid]=p;qSave(q);       // 先に端末へ保存。GAS の返事が来たら消す
     if(!SLOG_URL)return;
+    if(!passGet()){needPass('nopass');return;}
     if(beacon){
       // ページを離れるときは JSONP の返事を待てないので sendBeacon。届いたかは次回 JSONP で確かめ直す
-      var okb=false;
-      try{if(navigator.sendBeacon)okb=navigator.sendBeacon(SLOG_URL,new Blob([JSON.stringify(p)],{type:'text/plain;charset=UTF-8'}));}catch(e){}
+      var okb=false,bp={};for(var bk in p)bp[bk]=p[bk];bp.passcode=passGet();
+      try{if(navigator.sendBeacon)okb=navigator.sendBeacon(SLOG_URL,new Blob([JSON.stringify(bp)],{type:'text/plain;charset=UTF-8'}));}catch(e){}
       lastSet({at:stamp(new Date()),mode:p.mode,status:p.status,total:p.total,how:'ページを離れるとき',ok:null,err:okb?'':'beacon'});
       return;
     }
     sendJsonp(p);
   }
-  // 端末に残っている分を送り直す。1週間より古いものは捨てる
+  // 端末に残っている分を送り直す。60日より古いものは捨てる
   function flush(){
-    var q=qLoad(),lim=Date.now()-7*864e5,ch=false;
-    for(var k in q){if(!q[k]||q[k].ts<lim){delete q[k];ch=true;}}
+    var q=qLoad(),lim=Date.now()-60*864e5,ch=false;   // 合言葉を入れるまで待てるように、60日のこす
+    for(var k in q){if(!q[k]||q[k].ts<lim){delete q[k];ch=true;}else if('passcode' in q[k]){delete q[k].passcode;ch=true;}}   // 古い版が残した合言葉も消す
     if(ch)qSave(q);
     renderDiag();
     if(!SLOG_URL)return;
+    if(!passGet()){needPass('nopass');return;}
     var keys=Object.keys(q).filter(function(k){return !(CUR&&CUR.sid===k);});
     (function next(i){
       if(i>=keys.length){renderDiag();return;}
-      var p=q[keys[i]];p.passcode=SLOG_PASS;
+      var p=q[keys[i]];
       sendJsonp(p,function(){next(i+1);});
     })(0);
+  }
+
+  /* ---------- 合言葉を入れる画面（保護者用） ---------- */
+  var NB=null;
+  function okPass(){if(NB)NB.style.display='none';}
+  function needPass(why){   // 合言葉がない・ちがうときだけ、画面の上に小さく出す
+    try{
+      if(!document.body)return;
+      if(!NB){
+        NB=document.createElement('button');NB.type='button';NB.id='SLOGNEED';
+        NB.style.cssText='position:fixed;top:30px;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:9997;white-space:nowrap;font-size:12px;line-height:1.4;padding:5px 12px;border-radius:14px;border:1px solid #d9a0a0;background:#fff1f1;color:#8a2a2a;font-weight:700;font-family:inherit;cursor:pointer';
+        NB.onclick=function(){passForm();};document.body.appendChild(NB);
+      }
+      NB.textContent='🔑 おうちの人へ：学習ログの合言葉'+(why==='auth'?'がちがいます':'を入れてください');NB.style.display='block';
+    }catch(e){}
+  }
+  function passForm(){
+    if(g('SLOGPF'))return;
+    var o=document.createElement('div');o.id='SLOGPF';
+    o.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.45);overflow:auto;padding:12vh 16px 16px';
+    o.innerHTML='<div style="max-width:420px;margin:0 auto;background:#fff;color:#222;border-radius:14px;padding:18px 16px;font-size:14px;line-height:1.7">'
+      +'<div style="font-size:17px;font-weight:700">🔑 学習ログの合言葉</div>'
+      +'<div style="margin:4px 0 10px">おうちの人が入れてください。この端末では1回だけで、ほかのアプリ（英検など）にも使われます。</div>'
+      +'<input id="SLOGPI" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="合言葉" style="width:100%;box-sizing:border-box;font-size:17px;padding:11px;border:1.5px solid #bbb;border-radius:9px;font-family:inherit">'
+      +'<div id="SLOGPM" style="min-height:22px;margin:6px 0;font-weight:700"></div>'
+      +'<div style="display:flex;gap:8px"><button type="button" id="SLOGPC" style="flex:1;padding:12px;border-radius:9px;border:1.5px solid #bbb;background:#fff;color:#444;font-size:15px;font-weight:700;font-family:inherit">とじる</button>'
+      +'<button type="button" id="SLOGPO" style="flex:2;padding:12px;border-radius:9px;border:none;background:#2558c8;color:#fff;font-size:15px;font-weight:700;font-family:inherit">たしかめて保存</button></div></div>';
+    document.body.appendChild(o);
+    function shut(){if(o.parentNode)o.parentNode.removeChild(o);}
+    g('SLOGPC').onclick=shut;
+    g('SLOGPO').onclick=function(){
+      var v=g('SLOGPI').value.replace(/[\s\u3000]/g,''),m=g('SLOGPM'),b=this;if(!v){m.textContent='合言葉を入れてください';return;}
+      b.disabled=true;m.style.color='#555';m.textContent='確認中…';
+      call({action:'ping',pass:v},function(ok,data){
+        b.disabled=false;m.style.color='#b03030';
+        if(!ok){m.textContent='確かめられませんでした。ネットにつながっているか見て、もう一度押してください。';return;}
+        if(!data.auth){m.textContent='合言葉がちがいます';return;}
+        try{localStorage.setItem(PKEY,v);}catch(e){}
+        if(passGet()!==v){m.textContent='この端末に保存できませんでした';return;}
+        m.style.color='#1d7a4a';m.textContent='✓ 保存しました';okPass();
+        setTimeout(function(){shut();flush();try{if(window.SSYNC)window.SSYNC.pull();}catch(e){}},900);
+      });
+    };
+    setTimeout(function(){try{g('SLOGPI').focus();}catch(e){}},50);
   }
   function qCount(){var n=0,q=qLoad();for(var k in q)if(!(CUR&&CUR.sid===k))n++;return n;}
 
   /* ---------- 診断カード（設定画面） ---------- */
-  var ERR={nourl:'送信先URLが入っていません',network:'GASに届きません（ネット接続・URL・デプロイを確認）',timeout:'時間切れ（電波が弱い・GASが混んでいる）',auth:'合言葉がちがいます',beacon:'sendBeaconが使えませんでした',unknown:'原因不明のエラー'};
+  var ERR={nourl:'送信先URLが入っていません',network:'GASに届きません（ネット接続・URL・デプロイを確認）',timeout:'時間切れ（電波が弱い・GASが混んでいる）',auth:'合言葉がちがいます',nopass:'合言葉がまだ入っていません',beacon:'sendBeaconが使えませんでした',unknown:'原因不明のエラー'};
   function diagHtml(){
     var l=lastGet(),n=qCount(),res;
     if(!l.at)res='まだ送っていません';
@@ -150,22 +202,25 @@
       +'<div style="font-size:13px;line-height:1.9">'
       +'バージョン：v'+VER+'（'+APP+'）<br>'
       +'送信先：'+(SLOG_URL?'設定ずみ（…'+SLOG_URL.slice(-12)+'）':'<span style="color:var(--rd)">未設定</span>')+'<br>'
+      +'合言葉：'+(passGet()?'設定ずみ':'<span style="color:var(--rd)">まだ入っていません</span>')+'<br>'
       +'未送信：<b>'+n+'</b>件<br>'
       +'最後の送信：'+(l.at?l.at.slice(5,16)+'　'+(l.mode||'')+'（'+(l.status||'')+'・'+(l.total||0)+'問・'+(l.how||'')+'）':'－')+'<br>'
       +'結果：'+res+'</div>'
       +'<div id="SLOGT" style="font-size:13px;margin-top:6px;min-height:18px"></div>'
       +'<div style="display:flex;gap:8px;margin-top:8px">'
       +'<button type="button" id="SLOGPING" style="flex:1;padding:10px;border-radius:8px;border:1.5px solid var(--bl,#2558c8);background:#fff;color:var(--bl,#2558c8);font-weight:700;font-family:inherit">接続テスト</button>'
-      +'<button type="button" id="SLOGFL" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--bl,#2558c8);color:#fff;font-weight:700;font-family:inherit">未送信を今すぐ送る</button></div>';
+      +'<button type="button" id="SLOGFL" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--bl,#2558c8);color:#fff;font-weight:700;font-family:inherit">未送信を今すぐ送る</button></div>'
+      +'<button type="button" id="SLOGPB" style="width:100%;margin-top:8px;padding:10px;border-radius:8px;border:1.5px solid #bbb;background:#fff;color:#444;font-weight:700;font-family:inherit">🔑 合言葉を'+(passGet()?'入れなおす':'入れる')+'</button>';
   }
   function renderDiag(){
     var pg=g(APP==='かんがえるパズル'?'PG2':'PG4');if(!pg)return;
     var c=g('SLOGCARD');
     if(!c){c=document.createElement('div');c.className='card';c.id='SLOGCARD';pg.appendChild(c);}
     c.innerHTML=diagHtml();
+    g('SLOGPB').onclick=passForm;
     g('SLOGPING').onclick=function(){
-      var t=g('SLOGT');t.textContent='確認中…';
-      call({action:'ping',pass:SLOG_PASS},function(ok,data){
+      var t=g('SLOGT');if(!passGet()){t.textContent='先に合言葉を入れてください';return;}t.textContent='確認中…';
+      call({action:'ping',pass:passGet()},function(ok,data){
         if(!g('SLOGT'))return;
         if(ok&&data.auth)g('SLOGT').innerHTML='<span style="color:var(--gn)">✓ GASとつながりました（合言葉もOK・'+HOW+'）</span>';
         else if(ok)g('SLOGT').innerHTML='<span style="color:var(--rd)">✗ つながりましたが、合言葉がちがいます</span>';
@@ -347,5 +402,5 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderDiag);else renderDiag();
 
   // テスト・確認用（本番の動きには使わない）
-  window.SLOG={ver:VER,_cur:function(){return CUR;},_queue:qLoad,_last:lastGet,_flush:flush,_set:function(u,p){SLOG_URL=u;SLOG_PASS=p||'';}};
+  window.SLOG={ver:VER,_cur:function(){return CUR;},_queue:qLoad,_last:lastGet,_flush:flush,_need:needPass,_ok:okPass,_pass:passForm,_set:function(u,p){SLOG_URL=u;try{localStorage.setItem(PKEY,p||'');}catch(e){}}};
 })();

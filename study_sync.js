@@ -20,10 +20,11 @@
    ・v3：クラウドの記録で置きかえるときは、いつも置きかえ前の記録を予備に残す */
 (function(){
   'use strict';
-  /* ===== 設定（study_logger.js と同じ値） ===== */
+  /* ===== 設定（URL は study_logger.js と同じ値） ===== */
   var URL_ = 'https://script.google.com/macros/s/AKfycbxx5tzk4-OxMRn0CrmcDDCrgaE5zI8azRFCUI9P2XUGgtb_xU3OoHZachU5QGA_CynWyg/exec';
-  var PASS = 'ino-family0702';
-  var VER = '3', DEBOUNCE = 15000, DEBOUNCE_GET = 60000, PULL_TIMEOUT = 20000, PART = 5000;
+  /* 合言葉はここには書かない（GitHub はだれでも見られるため）。端末に保存した slog_pass を使う（入れる画面は study_logger.js） */
+  function pass(){return rd('slog_pass')||'';}
+  var VER = '4', DEBOUNCE = 15000, DEBOUNCE_GET = 60000, PULL_TIMEOUT = 20000, PART = 5000;
 
   var LS = window.localStorage;
   var _set = Storage.prototype.setItem, _rem = Storage.prototype.removeItem, _get = Storage.prototype.getItem;
@@ -212,9 +213,9 @@
     var z=LZS.enc(body.data),n=Math.max(1,Math.ceil(z.length/PART)),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),i=0;
     DIAG.parts=n;
     var nx=function(){
-      if(i>=n){getJSON({action:'sync_commit',pass:PASS,key:body.key,id:id,n:n,ts:body.ts,device:body.device,len:body.data.length},function(r){
+      if(i>=n){getJSON({action:'sync_commit',pass:pass(),key:body.key,id:id,n:n,ts:body.ts,device:body.device,len:body.data.length},function(r){
         if(!(r&&r.ok))DIAG.err='GET分割：まとめで失敗（'+((r&&r.error)||'?')+'）';cb(r||{ok:false});});return;}
-      getJSON({action:'sync_part',pass:PASS,key:body.key,id:id,i:i,n:n,part:z.slice(i*PART,(i+1)*PART)},function(r){
+      getJSON({action:'sync_part',pass:pass(),key:body.key,id:id,i:i,n:n,part:z.slice(i*PART,(i+1)*PART)},function(r){
         if(!(r&&r.ok)){DIAG.err='GET分割：'+(i+1)+'/'+n+'回目で失敗（'+((r&&r.error)||'?')+'）';cb({ok:false,error:'part'});return;}
         i++;nx();});
     };
@@ -278,13 +279,19 @@
   function pull(cb){
     var key=cloudKey();
     if(!URL_){ST.state='off';card();return;}
+    if(!pass()){   // 合言葉がまだ：オフラインと同じあつかい（記録は端末に残り、入れたあとに同期する）
+      ST.first=true;ST.state='offline';ST.msg='合言葉がまだ入っていません（上のカードの「🔑 合言葉を入れる」から）';card();
+      try{if(window.SLOG&&window.SLOG._need)window.SLOG._need('nopass');}catch(e){}
+      if(cb)cb(false);return;
+    }
     if(ST.busy){if(cb)setTimeout(function(){pull(cb);},1500);return;}
     ST.busy=true;ST.state='sync';card();toast('☁ 同期中…',true);
-    getJSON({action:'sync_get',pass:PASS,key:key},function(res){
+    getJSON({action:'sync_get',pass:pass(),key:key},function(res){
       ST.busy=false;ST.first=true;
       if(key!==cloudKey()){pull(cb);return;}   // 読み込み中に学習者が変わった
       if(!res||!res.ok){
         ST.state='offline';ST.msg=res&&res.error==='auth'?'合言葉がちがいます':'オフライン（つながったら同期します）';card();toast('☁ オフライン');
+        try{if(res&&res.error==='auth'&&window.SLOG&&window.SLOG._need)window.SLOG._need('auth');}catch(e){}
         if(cb)cb(false);return;
       }
       ST.pullOk=true;ST.pullKey=key;ST.last=Date.now();ST.state='ok';ST.msg='';
@@ -301,7 +308,8 @@
       }
       // ここから：クラウドのほうが新しい
       if(!hasProgress(cur)){apply(key,res,'クラウドの記録を読み込みました');return;}
-      if(!m.ts){   // この端末ではじめての同期で、両方に記録がある
+      // zukei.html は 12/26〜29 に同期の行がぬけていて、そのあいだの記録に印（mt）がない。黙って置きかえず、確認する
+      if(!m.ts||(GROUP==='zukei'&&!dirty&&m.h&&curH!==m.h)){   // この端末ではじめての同期で、両方に記録がある
         var useCloud=window.confirm('【学習データの同期】\n'+label(key)+'の記録が、この端末とクラウド（'+(res.device||'別の端末')+'・'+tstr(+res.ts)+' 更新）の両方にあります。\n\nOK：クラウドの記録を使う（この端末の記録は予備として残します）\nキャンセル：この端末の記録をクラウドに保存する');
         if(useCloud){backup(key,curS,0,'この端末');apply(key,res,'クラウドの記録を使いました（この端末の記録は予備に保存）');}
         else{backup(key,res.data,+res.ts,res.device||'クラウド');setMeta(key,{ts:+res.ts,h:'',mt:Date.now(),dev:''});card();push('choose');if(cb)cb(true);}
@@ -318,12 +326,12 @@
   var PT=null,pushing=false;
   function push(why,beacon,P){
     var key=cloudKey(P);
-    if(!URL_||!ST.pullOk||ST.pullKey!==key)return;      // ① 読み込みが終わるまでは保存しない
+    if(!URL_||!pass()||!ST.pullOk||ST.pullKey!==key)return;      // ① 読み込みが終わるまでは保存しない
     var o=collect(P);if(!hasProgress(o,P))return;       // ② 初期状態なら保存しない
     var s=blobStr(o),h=hash(s),m=meta(key);
     if(h===m.h&&!(m.mt>0)){return;}
     if(h===m.h){setMeta(key,{ts:m.ts,h:h,mt:0,dev:m.dev});return;}
-    var ts=Math.max(Date.now(),(+m.ts||0)+1),body={action:'sync_put',pass:PASS,key:key,ts:ts,device:device(),data:s};
+    var ts=Math.max(Date.now(),(+m.ts||0)+1),body={action:'sync_put',pass:pass(),key:key,ts:ts,device:device(),data:s};
     if(beacon&&navigator.sendBeacon&&!trGet()){   // ページを離れるとき：届いたかは次に開いたときに確かめる（mt は残す）
       try{navigator.sendBeacon(URL_,new Blob([JSON.stringify(body)],{type:'text/plain;charset=UTF-8'}));}catch(e){}
       return;
