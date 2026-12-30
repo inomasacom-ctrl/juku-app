@@ -291,12 +291,47 @@ var DT={'基本':{'choice':60,'text':90},'標準':{'choice':90,'text':150},'S入
 var PRESET={
   '算数':{min:40,mix:{'基本':4,'標準':8,'S入門':3,'S中堅':3,'S上位':2},memo:'大問1・2（計算・一行問題）→大問3以降の順'},
   '国語':{min:40,mix:{'基本':6,'標準':6},psg:2,memo:'漢字・知識12問＋長文2題'},
-  '理科':{min:20,mix:{'基本':8,'標準':8,'S入門':2,'S中堅':2},memo:''},
-  '社会':{min:20,mix:{'基本':12,'標準':10,'S入門':3},memo:''}
+  '理科':{min:20,typ:{ch:9,ds:4,sh:2,cz:5},memo:''},
+  '社会':{min:20,typ:{ch:12,ds:4,sh:2,cz:7},memo:''}
 };
+/* 理科・社会は形で選ぶ：ch=選ぶ ds=説明する sh=みじかく答える cz=穴うめ */
+var TYN={ch:'選ぶ',ds:'説明する',sh:'みじかく答える',cz:'穴うめ'};
+function qTy(q){
+  if(q.cloze)return 'cz';
+  if(q.fmt==='choice')return 'ch';
+  if(Array.isArray(q.rubric)&&q.rubric.length)return 'ds';
+  var sb=gSubs(q.answer||'');
+  if(sb)return sb.some(function(x){return isDesc(x.a);})?'ds':'sh';
+  return isDesc(q.answer||'')?'ds':'sh';
+}
+function typNeed(T,sz){var o={};for(var k in T)o[k]=Math.max(1,Math.round(T[k]*sz));return o;}
+function buildTyp(np,T,sz){
+  var by={ch:[],ds:[],sh:[],cz:[]},need=typNeed(T,sz),out=[],used={},short=0;
+  np.forEach(function(q){
+    if(DR.indexOf(q.diff)>3)return;                              // S上位・S最難は出さない
+    var t=qTy(q);
+    if(t==='ds'&&((q.time||0)>300||String(q.answer).length>130))return; // 長すぎる説明は20分に入らない
+    by[t].push(q);
+  });
+  function take(t,n){
+    // やさしい方（基本・標準）を先に、足りなければS入門・S中堅。説明する問題は全部から
+    var a=by[t].filter(function(q){return !used[q.id];}),lo=t==='ds'?a:a.filter(function(q){return DR.indexOf(q.diff)<=1;});
+    var g=pickSpread(lo,n);
+    if(g.length<n)g=g.concat(pickSpread(a.filter(function(q){return g.indexOf(q)<0;}),n-g.length));
+    g.forEach(function(q){used[q.id]=1;out.push(q);});
+    return n-g.length;
+  }
+  ['ch','ds','sh','cz'].forEach(function(t){short+=take(t,need[t]);});
+  if(short>0)short=take('ch',short);
+  if(short>0)short=take('sh',short);
+  if(short>0){var x=Math.min(short,Math.max(1,Math.round(2*sz)));short=short-x+take('ds',x);} // 説明はふやしすぎない
+  if(short>0)take('cz',short);
+  return out;
+}
 /* 1問にかけてよい時間（これを超えたら「印をつけて次へ」の合図） */
 function stuckSec(q){
   if(Array.isArray(q.rubric)&&q.rubric.length)return 240;
+  if((q.subject==='理科'||q.subject==='社会')&&qTy(q)==='ds')return 180;
   return {'基本':60,'標準':90,'S入門':150,'S中堅':150,'S上位':180,'S最難':180}[q.diff]||120;
 }
 function wSec(q){var fk=q.fmt==='choice'?'choice':'text';return q.time&&!(q.passage_id&&q.qno===1)?q.time:((DT[q.diff]||{})[fk]||120);}
@@ -353,7 +388,8 @@ function build(){
   var s=ge('FS').value,P=PRESET[s],sz=+ge('FSZ').value,p=pool(),out=[];
   var np=p.filter(function(q){return !q.passage_id;});
   var need={},short=0;
-  DR.forEach(function(d){if(P.mix[d])need[d]=Math.max(1,Math.round(P.mix[d]*sz));});
+  if(P.typ)out=buildTyp(np,P.typ,sz);
+  DR.forEach(function(d){if(P.mix&&P.mix[d])need[d]=Math.max(1,Math.round(P.mix[d]*sz));});
   DR.forEach(function(d){if(!need[d])return;var got=pickSpread(np.filter(function(q){return q.diff===d;}),need[d]);short+=need[d]-got.length;out=out.concat(got);});
   if(short>0){ // 足りない分はほかの難易度でうめる（やさしい方から）
     var used={};out.forEach(function(q){used[q.id]=1;});
@@ -374,8 +410,11 @@ function build(){
 function plan(){
   var s=ge('FS').value,P=PRESET[s],sz=+ge('FSZ').value,p=pool();
   var txt='制限時間 <b>'+Math.round(P.min*sz)+'分</b>／';
-  var n=0;for(var d in P.mix)n+=Math.max(1,Math.round(P.mix[d]*sz));
+  var n=0,TT=[];
+  if(P.typ){var tn=typNeed(P.typ,sz);for(var k in tn){n+=tn[k];TT.push(TYN[k]+tn[k]);}}
+  else for(var d in P.mix)n+=Math.max(1,Math.round(P.mix[d]*sz));
   txt+='問題 約'+n+'問'+(P.psg?'＋長文'+Math.max(1,Math.round(P.psg*sz))+'題':'')+'（範囲の問題数 '+p.length+'）';
+  if(TT.length)txt+='<br>内わけのめやす：'+TT.join('・')+'（範囲に足りない形は、ほかの形でうめます）';
   if(P.memo)txt+='<br>'+P.memo;
   ge('PLAN').innerHTML=txt;
 }
