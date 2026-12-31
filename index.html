@@ -1420,10 +1420,10 @@ function trC(c){
   if(c.length>2&&LBS.indexOf(c[0])>=0){var c2=c.charCodeAt(1);if(c2===46||c2===65294)return c.slice(2).trim();}return c;
 }
 /* ===== ランダム性（覚えてしまうのを防ぐ） ===== */
-var LBS=['ア','イ','ウ','エ','オ','カ','キ','ク','ケ','コ'];
-var RX_LB=/(^|[^\u30a1-\u30f6\u30fc])([アイウエオカキクケコ])(?=$|[^\u30a1-\u30f6\u30fc])/g;
+var LBS=['ア','イ','ウ','エ','オ','カ','キ','ク','ケ','コ','サ','シ','ス','セ','ソ'];
+var RX_LB=/(^|[^\u30a1-\u30f6\u30fc])([アイウエオカキクケコサシスセソ])(?=$|[^\u30a1-\u30f6\u30fc])/g;
 function lbOf(c,i){if(c&&c.length>2&&LBS.indexOf(c[0])>=0){var c2=c.charCodeAt(1);if(c2===46||c2===65294)return c[0];}return LBS[i];}
-function hasLbRef(t){t=String(t||'').replace(/[アイウエオカキクケコ][〜～\-－][アイウエオカキクケコ]/g,'');RX_LB.lastIndex=0;return RX_LB.test(t);}
+function hasLbRef(t){t=String(t||'').replace(/[アイウエオカキクケコサシスセソ][〜～\-－][アイウエオカキクケコサシスセソ]/g,'');RX_LB.lastIndex=0;return RX_LB.test(t);}
 function lbMap(t,mp){if(!t||!mp)return t;return String(t).replace(RX_LB,function(m,p,l){return p+(mp[l]||l);});}
 /* 選択肢の順番を入れかえる。ラベル付きの項目を問題文が参照している場合は入れかえない */
 function chPrep(q){
