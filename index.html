@@ -196,7 +196,7 @@ select:disabled{opacity:.4}
           <select id="SRN" style="width:auto;padding:4px 24px 4px 8px;font-size:13px"><option value="20">20問</option><option value="30" selected>30問</option><option value="50">50問</option></select></label>
         <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="SRNEW" style="width:16px;height:16px"> 下の出題設定の回から、新しい問題も10問まぜる</label>
       </div>
-      <div class="srsm" style="margin-top:8px">「すぐ言えた」問題ほど、出てくる間がのびます（1日→2日→4日→1週間→2週間→1か月）。「考えて言えた」は明日、「言えなかった」は今日の最後と明日にもう一度出ます。<br>
+      <div class="srsm" style="margin-top:8px">「すぐ言えた」問題ほど、出てくる間がのびます（1日→2日→4日→1週間→2週間→1か月）。「考えて言えた」は明日、「言えなかった」は今日の最後と明日にもう一度出ます。1日60問までで、あふれた分は大事な順に明日以降へ自動でくり越します。<br>
       <details id="FXBOX" style="margin:8px 0;border:1px dashed var(--rd);border-radius:8px;padding:6px 10px;background:#fff">
         <summary style="cursor:pointer;font-weight:700;color:var(--rd)">&#9999;&#65039; テストでまちがえた問題を入れる（おうちの人用）</summary>
         <div style="display:grid;gap:6px;margin-top:8px">
@@ -1805,9 +1805,35 @@ function rT(){
 /* ===== 今日の復習（間をあけてくり返す：すぐ言えた問題ほど次に出るまでの間をのばす） ===== */
 var SR={},AQID={};
 var SR_INT=[1,2,4,7,14,30,60];  /* 段階ごとの「次に出すまでの日数」 */
+var SR_DAILY_CAP=60;  /* 1日の上限（あふれた分は大事な順に翌日以降へ） */
 function srLoad(){try{SR=JSON.parse(localStorage.getItem('jsr3_'+PROF)||'{}')||{};}catch(e){SR={};}}
 function srSave(){try{localStorage.setItem('jsr3_'+PROF,JSON.stringify(SR));}catch(e){}}
 function srDay(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function srDoneToday(){
+  var td=todayStr(),n=0;
+  for(var id in SR){var s=SR[id],q=AQID[id];if(!q||!s||s.last!==td)continue;if(!srGroup(q,''))continue;n++;}
+  return n;
+}
+function srPrio(a,b){
+  var fa=a.fix?0:1,fb=b.fix?0:1;if(fa!==fb)return fa-fb;  /* テスト直しを最優先 */
+  var x=SR[a.id],y=SR[b.id];
+  var ba=x.b||0,bb=y.b||0;if(ba!==bb)return ba-bb;        /* 定着が浅い段階を優先 */
+  var la=x.l||0,lb=y.l||0;if(la!==lb)return lb-la;        /* よく忘れる問題を優先 */
+  return x.due<y.due?-1:x.due>y.due?1:0;                  /* 期限が古い順 */
+}
+function srCapToday(noSave){
+  if(!AQ.length)return 0;
+  var td=todayStr(),done=srDoneToday(),rem=Math.max(0,SR_DAILY_CAP-done),all=[];
+  for(var id in SR){var s=SR[id],q=AQID[id];if(!q||!s||!s.due||s.due>td)continue;if(!srGroup(q,''))continue;all.push(q);}
+  if(all.length<=rem)return 0;
+  all.sort(srPrio);
+  var over=all.slice(rem);
+  for(var i=0;i<over.length;i++){
+    SR[over[i].id].due=srDay(Math.floor(i/SR_DAILY_CAP)+1);
+  }
+  if(!noSave)srSave();
+  return over.length;
+}
 function srRate(id,r){
   if(!id)return;
   var s=SR[id]||{b:0,n:0,l:0};
@@ -1823,17 +1849,18 @@ function srKj(q){return !!q&&q.subject==='国語'&&/^漢字・書き/.test(q.uni
 function srDueList(g){
   var td=todayStr(),out=[],wk=(g==='漢字');
   for(var id in SR){var s=SR[id],q=AQID[id];if(!q||!s.due||s.due>td)continue;if(!srGroup(q,wk?'国語':g))continue;if(srKj(q)!==wk)continue;out.push(q);}
-  out.sort(function(a,b){var x=SR[a.id],y=SR[b.id];return x.due<y.due?-1:x.due>y.due?1:(x.b||0)-(y.b||0);});
+  out.sort(srPrio);
   return out;
 }
 function srCard(){
   var info=ge('SRINFO'),bx=ge('SRBTNS');if(!info||!bx||!AQ.length)return;
+  srCapToday();
   var gs=[['漢字','漢字（手で書く）'],['国語','国語（ことば）'],['社会','社会'],['理科','理科'],['','ぜんぶ（漢字以外）']],h='';
-  var tot=srDueList('').length+srDueList('漢字').length,reg=0;for(var id in SR)if(AQID[id])reg++;
+  var tot=srDueList('').length+srDueList('漢字').length,done=srDoneToday(),reg=0;for(var id in SR)if(AQID[id])reg++;
   for(var i=0;i<gs.length;i++){var n=srDueList(gs[i][0]).length;
     h+='<button class="srbtn" data-g="'+gs[i][0]+'"'+(n?'':' disabled')+'><b>'+n+'</b>'+gs[i][1]+'</button>';}
   bx.innerHTML=h;
-  info.innerHTML=reg?('今日やる問題：<b>'+tot+'問</b>（覚えている途中の問題 '+reg+'問）'):'まだ復習に入っている問題はありません。一問一答をすると自動で入ります。いままで習った回は、下の「まとめて復習に入れる」で入れられます。';
+  info.innerHTML=reg?(tot?('今日やる問題：<b>'+tot+'問</b>（今日おわった '+done+'問・1日'+SR_DAILY_CAP+'問まで／覚えている途中の問題 '+reg+'問）'):('今日の復習はおわり！（今日 <b>'+done+'問</b>・1日'+SR_DAILY_CAP+'問まで／覚えている途中の問題 '+reg+'問）')):'まだ復習に入っている問題はありません。一問一答をすると自動で入ります。いままで習った回は、下の「まとめて復習に入れる」で入れられます。';
   var bs=bx.querySelectorAll('.srbtn');for(var j=0;j<bs.length;j++)bs[j].onclick=function(){srStart(this.getAttribute('data-g'));};
 }
 function srStart(g){
@@ -1862,6 +1889,7 @@ function fxMerge(){
   for(var j=0;j<AQ.length;j++){var x=AQ[j];if(!x.fix)continue;if(x.prof&&x.prof!==PROF)continue;if(!SR[x.id]){SR[x.id]={b:0,n:0,l:0,due:x.fixm?srDay(1):srDay(nf%3)};nf++;ch=true;}}
   if(srAutoSeed())ch=true;
   if(srClean())ch=true;
+  if(srCapToday(true)>0)ch=true;
   if(ch)srSave();
   fxList();
 }
@@ -2448,7 +2476,7 @@ function rstA(){
 </script>  
 <script src="ai_tutor.js"></script>
 <script src="study_logger.js?v=9"></script>
-<script src="study_coach.js?v=2"></script>
+<script src="study_coach.js?v=3"></script>
 <script src="miwake.js?v=1"></script>
 <script src="yomi.js?v=5"></script>
 <script src="study_sync.js?v=4"></script>

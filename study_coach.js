@@ -74,7 +74,7 @@ function coachAnalyze(L, nowSec, days) {
 /* === COACH_CORE ここまで === */
 (function(){
   'use strict';
-  var VER='2',MAXE=800,DAYS=28,LVL=['基本','標準','S入門','S中堅','S上位','S最難','特訓'],L=null,LP=0;
+  var VER='3',MAXE=800,DAYS=28,LVL=['基本','標準','S入門','S中堅','S上位','S最難','特訓'],L=null,LP=0;
   function g(i){return document.getElementById(i);}
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function cut(s,n){s=String(s==null?'':s).replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s;}
@@ -196,24 +196,136 @@ function coachAnalyze(L, nowSec, days) {
   }
   if(typeof window.rnW==='function')window.rnW=function(){try{rnW2();}catch(e){if(window.console)console.log('coach',e);}};
 
-  /* ---------- 今日気をつけること（ホーム）・分析（履歴） ---------- */
+  /* ---------- 今日気をつけること・優先メニュー（ホーム）・分析（履歴） ---------- */
   function today1(R){   // 上位3つから、日がわりで1つ
     var t=[],s={};R.items.forEach(function(x){if(t.length<3&&!s[x.child]){s[x.child]=1;t.push(x);}});
     return t.length?t[Math.floor((now()+32400)/86400)%t.length]:null;
   }
+  function jpJson(k,fb){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v!=null?v:fb;}catch(e){return fb;}}
+  function parseJaDate(s){
+    if(!s)return 0;
+    var m=/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/.exec(String(s));
+    if(!m)return 0;
+    return Math.floor(new Date(+m[1],+m[2]-1,+m[3]).getTime()/1000);
+  }
+  /* 直近の学習データ全体から、今やるべき優先順位と注意事項を自動更新する */
+  function buildPlan(R){
+    var tNow=now(),d7=tNow-7*86400,d14=tNow-14*86400,td=day(tNow),d7s=day(d7),p=P();
+    var jst=new Date((tNow+32400)*1000),dow=jst.getUTCDay(); // 0日..6土
+    var Lc=cur(),sub={'算数':0,'国語':0,'理科':0,'社会':0},main7=0,ic7=0,i,k,e;
+    for(i=0;i<Lc.e.length;i++){
+      e=Lc.e[i];if(e[0]<d7||e[0]>tNow+86400)continue;
+      var u=Lc.u[e[2]];if(!u)continue;
+      main7++;if(sub[u[0]]!=null)sub[u[0]]++;
+    }
+    var a=Lc.a||{};
+    for(k in a){
+      if(k<d7s)continue;
+      for(i in a[k]){
+        var uu=Lc.u[+i],cnt=a[k][i]?a[k][i][0]:0;
+        ic7+=cnt;if(uu&&sub[uu[0]]!=null)sub[uu[0]]+=cnt;
+      }
+    }
+    var mw=jpJson('jmw3_'+p,{e:[]}),mw7=0;
+    if(mw&&mw.e)for(i=0;i<mw.e.length;i++)if(mw.e[i][0]>=d7)mw7++;
+    var hb=jpJson('honban_hist_'+p,[]),hb14=0,hbLast=null;
+    if(hb&&hb.length){
+      hbLast=hb[hb.length-1];
+      for(i=0;i<hb.length;i++)if(parseJaDate(hb[i].d)>=d14)hb14++;
+    }
+    var wrMath=0,WRm=window.WR||{},AQm=window.AQID||{};
+    for(k in WRm){var q=AQm[k];if(q&&q.subject==='算数')wrMath++;}
+    var srDue=0,srDone=0,SRm=window.SR||{};
+    for(k in SRm){
+      var sr=SRm[k],sq=AQm[k];if(!sr||!sq)continue;
+      if(sq.subject==='算数'&&!sq.fixm)continue;
+      if(sr.last===td)srDone++;
+      if(sr.due&&sr.due<=td)srDue++;
+    }
+    var ym=jpJson('jym3_'+p,{d:{}}),ymLow=0;
+    if(ym&&ym.d)for(k in ym.d){var yv=ym.d[k];if(yv&&(yv[3]==='△'||(yv[2]>0&&yv[1]<yv[2])))ymLow++;}
+
+    var tasks=[],seenC={};
+    function addT(pr,tag,ch,pa){
+      if(seenC[tag])return;seenC[tag]=1;
+      tasks.push({prio:pr,tag:tag,child:ch,parent:pa});
+    }
+    if(wrMath>=5){
+      addT(95,'math_wr','算数の「まちがえた問題」が'+wrMath+'問あるよ。まずここから5問だけ解き直そう。',
+        '算数の未解消×が'+wrMath+'問あります。新しい問題より先に解き直しを優先すると得点に直結します。');
+    }else if(sub['算数']<15&&((main7+ic7)>=15||(srDone>0&&mw7<10))){
+      addT(90,'math_low','この1週間、算数がすくなめ（'+sub['算数']+'問）だよ。標準を5問か「解き方みわけ」をやろう。',
+        '直近7日の算数が'+sub['算数']+'問（解き方みわけ'+mw7+'問）と少なめです。組分けの安定のため算数を先に確保するのがおすすめです。');
+    }
+    if(srDue>0){
+      addT(srDone===0?86:70,'sr','「今日の復習」が のこり'+srDue+'問あるよ（1日60問まで）。まず1セット進めよう。',
+        '今日の復習が残り'+srDue+'問です（本日'+srDone+'問完了・1日60問上限）。ためずに毎日回すと定着します。');
+    }
+    if(R.items.length){
+      var top=R.items[0];
+      addT(top.score>=15?88:77,'coach_top',top.child,'【最優先の課題】'+top.parent);
+    }
+    if(hb14===0&&(main7+ic7>=20||srDone>0)){
+      addT(dow===4||dow===5?55:80,'honban','最近「本番練習」をやっていないよ。ハーフでいいから、時間をはかって挑戦しよう！',
+        '直近14日間で本番練習が0回です。時間配分と精度を安定させるため、週1〜2回のハーフ練習をおすすめします。');
+    }else if(hbLast&&((hbLast.eb||0)>=2||(hbLast.ov||0)>=3)){
+      addT(78,'honban_time','直前の本番練習で時間切れ・空欄があったよ。止まったら印をつけて次へ進む練習をしよう。',
+        '直近の本番練習で空欄（'+hbLast.b+'問・取れたはず'+hbLast.eb+'問）や時間超え（'+hbLast.ov+'問）が出ています。飛ばす判断の練習が有効です。');
+    }
+    var tot7=main7+ic7,icPct=tot7?Math.round(ic7*100/tot7):0;
+    if(tot7>=40&&icPct>=60&&sub['算数']<20){
+      addT(75,'balance','一問一答をたくさん頑張っているね！今日はふつうの出題（算数・理科など）もやろう。',
+        '直近7日のうち一問一答が'+icPct+'%を占めています。知識だけでなく考える問題（算数・長文・本番練習）に時間を回すのが効果的です。');
+    }
+    if(ymLow>=1){
+      addT(72,'yomi','長文でまちがえた設問は、答えを見る前に「線を引くところ」を確かめてから解き直そう。',
+        '長文で満点未満・△の題が'+ymLow+'題あります。同じ設問をくり返すより、線を引く箇所の確認を優先すると伸びます。');
+    }
+    tasks.sort(function(x,y){return y.prio-x.prio;});
+    var dayNote='';
+    if(dow===4||dow===5)dayNote='木・金は塾の日！無理せず、できたら「今日の復習」を少しだけでOK。';
+    else if(dow===6)dayNote='土曜は週テストの日！終わったら、まちがえた知識だけ「テスト直し」に入れよう。';
+    return {
+      w7:{sub:sub,main:main7,ic:ic7,tot:tot7,icPct:icPct,mw:mw7,hb14:hb14,wrMath:wrMath,srDue:srDue,srDone:srDone,ymLow:ymLow},
+      tasks:tasks,dayNote:dayNote
+    };
+  }
   function homeCard(){
     var sr=g('SRCARD');if(!sr)return;var c=g('COHOME');
-    if(!c){c=document.createElement('div');c.id='COHOME';c.style.cssText='background:#fffbea;border:1.5px solid #f3d36b;border-radius:12px;padding:11px 14px;margin-bottom:12px;font-size:15px;line-height:1.6';sr.parentNode.insertBefore(c,sr);}
-    var x=today1(coachAnalyze(cur(),now(),DAYS));
-    c.style.display=x?'':'none';
-    if(x)c.innerHTML='<div style="font-size:12px;font-weight:700;color:#8a6a00">&#128161; 今日 気をつけること</div>'+esc(x.child);
+    if(!c){c=document.createElement('div');c.id='COHOME';c.style.cssText='background:#fffbea;border:1.5px solid #f3d36b;border-radius:12px;padding:11px 14px;margin-bottom:12px;font-size:14px;line-height:1.6';sr.parentNode.insertBefore(c,sr);}
+    var R=coachAnalyze(cur(),now(),DAYS),P2=buildPlan(R),x=today1(R);
+    var top=P2.tasks.slice(0,3);
+    if(!top.length&&!x&&!P2.dayNote){c.style.display='none';return;}
+    c.style.display='';
+    var h='<div style="font-size:12px;font-weight:700;color:#8a6a00;margin-bottom:4px">&#129517; 今日の優先メニュー（記録に合わせて自動更新）</div>';
+    if(P2.dayNote)h+='<div style="font-size:13px;color:#7a5b00;margin-bottom:4px">'+esc(P2.dayNote)+'</div>';
+    if(top.length){
+      var nums=['①','②','③'];
+      for(var i=0;i<top.length;i++)h+='<div style="margin:2px 0"><b>'+nums[i]+'</b> '+esc(top[i].child)+'</div>';
+    }
+    if(x&&(!top.length||top[0].child!==x.child)){
+      h+='<div style="font-size:13px;color:#6b5200;margin-top:6px;padding-top:6px;border-top:1px dashed #eed585"><b>&#128161; 気をつけること：</b>'+esc(x.child)+'</div>';
+    }
+    c.innerHTML=h;
   }
   function histCard(){
     var hl=g('HL');if(!hl)return;var c=g('COHIST');
     if(!c){c=document.createElement('div');c.id='COHIST';c.className='card';c.style.marginBottom='12px';hl.parentNode.insertBefore(c,hl);}
-    var R=coachAnalyze(cur(),now(),DAYS),h='<div class="lbl">学習の分析（この4週間・おうちの人用）</div>';
-    if(!R.n){c.innerHTML=h+'<div style="font-size:13px;color:var(--mt)">問題を解くと、時間とまちがえた理由の記録がたまり、ここに分析が出ます。</div>';return;}
-    h+='<div style="font-size:14px;margin-bottom:8px">'+R.n+'問中 '+R.ok+'問正解（'+Math.round(R.ok/R.n*100)+'%）'+(R.blank?'・本番練習の空欄 '+R.blank+'問':'')+'</div>';
+    var R=coachAnalyze(cur(),now(),DAYS),P2=buildPlan(R),w=P2.w7;
+    var h='<div class="lbl">学習の分析と今週の優先順位（自動更新・おうちの人用）</div>';
+    h+='<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:13px;line-height:1.65">'
+      +'<b>直近7日間のバランス</b>：算数 '+w.sub['算数']+'問／国語 '+w.sub['国語']+'問／理科 '+w.sub['理科']+'問／社会 '+w.sub['社会']+'問'
+      +(w.tot?'（一問一答 '+w.icPct+'%）':'')
+      +'<br>解き方みわけ '+w.mw+'問（7日）・本番練習 '+w.hb14+'回（14日）・算数×残り '+w.wrMath+'問・今日の復習 '+w.srDone+'済／のこり'+w.srDue+'問'
+      +'</div>';
+    if(P2.tasks.length){
+      h+='<div style="font-size:13px;font-weight:700;margin-bottom:4px">今週の優先アクション（自動判定）</div>';
+      P2.tasks.slice(0,4).forEach(function(t,idx){
+        h+='<div style="border-left:3px solid '+(idx===0?'#e5534b':'#f5a623')+';padding:4px 10px;margin:6px 0;font-size:14px;line-height:1.6"><b>'+(idx+1)+'.</b> '+esc(t.parent)+'</div>';
+      });
+    }
+    if(!R.n){c.innerHTML=h+'<div style="font-size:13px;color:var(--mt);margin-top:6px">問題を解くと、時間とまちがえた理由の記録がたまり、ここに4週間の分析が出ます。</div>';return;}
+    h+='<div style="font-size:14px;margin:10px 0 8px"><b>直近4週間</b>：'+R.n+'問中 '+R.ok+'問正解（'+Math.round(R.ok/R.n*100)+'%）'+(R.blank?'・本番練習の空欄 '+R.blank+'問':'')+'</div>';
     if(R.items.length)R.items.slice(0,5).forEach(function(x){
       h+='<div style="border-left:3px solid '+(COL[x.sub]||'#999')+';padding:4px 10px;margin:8px 0;font-size:14px;line-height:1.65">'+esc(x.parent)
         +(x.pts.length?'<div style="font-size:13px;color:var(--mt);margin-top:3px">'+x.pts.map(function(p){return '&#128204; '+esc(p);}).join('<br>')+'</div>':'')+'</div>';});
@@ -227,16 +339,19 @@ function coachAnalyze(L, nowSec, days) {
   function refresh(){safe(homeCard);if(window.AQ&&AQ.length)safe(rnW2);}
   if(g('PG0')&&typeof window.shP==='function'&&typeof window.renderRes==='function'){
     wrap('shP',function(o){return function(n){var r=o.apply(this,arguments);if(n===0)refresh();if(n===3)safe(histCard);return r;};});
+    wrap('srCard',function(o){return function(){var r=o.apply(this,arguments);safe(homeCard);return r;};});
     wrap('setProf',function(o){return function(){var r=o.apply(this,arguments);L=null;refresh();if(g('PG3').classList.contains('on'))safe(histCard);return r;};});
     wrap('rstA',function(o){return function(){var r=o.apply(this,arguments);if(window.ST2&&!ST2.total){try{localStorage.removeItem('jcl3_'+P());}catch(e){}L=null;refresh();}return r;};});
     document.addEventListener('DOMContentLoaded',function(){setTimeout(refresh,0);});
   }
   /* AI先生の保護者レポートに渡す文 */
   function text(){
-    var R=coachAnalyze(cur(),now(),DAYS);
-    return '直近4週間 '+R.n+'問中'+R.ok+'問正解。\n'+R.items.slice(0,6).map(function(x){return '・'+x.parent;}).join('\n')
+    var R=coachAnalyze(cur(),now(),DAYS),P2=buildPlan(R),w=P2.w7;
+    return '直近7日：算数'+w.sub['算数']+'／国語'+w.sub['国語']+'／理科'+w.sub['理科']+'／社会'+w.sub['社会']+'（一問一答'+w.icPct+'%・みわけ'+w.mw+'・本番14日'+w.hb14+'回）。\n'
+      +(P2.tasks.length?'優先事項：\n'+P2.tasks.slice(0,4).map(function(t,i){return (i+1)+'. '+t.parent;}).join('\n')+'\n':'')
+      +'直近4週間 '+R.n+'問中'+R.ok+'問正解。\n'+R.items.slice(0,6).map(function(x){return '・'+x.parent;}).join('\n')
       +(R.good.length?'\n・よくなった単元：'+R.good.map(function(x){return x.sub+x.unit;}).join('、'):'')
       +'\n最近のまちがい：'+cur().e.filter(function(e){return !e[4];}).slice(-12).map(function(e){var u=L.u[e[2]]||[];return u[0]+'「'+u[3]+'」答え='+(e[8]||'なし')+' '+e[5]+'秒/目安'+e[6]+'秒';}).join('／');
   }
-  window.COACH={ver:VER,data:cur,analyze:function(){return coachAnalyze(cur(),now(),DAYS);},weak:weak,text:text,refresh:refresh};
+  window.COACH={ver:VER,data:cur,analyze:function(){return coachAnalyze(cur(),now(),DAYS);},plan:function(){return buildPlan(coachAnalyze(cur(),now(),DAYS));},weak:weak,text:text,refresh:refresh};
 })();
