@@ -187,6 +187,12 @@ function gSubs(ans){
 function qVar(q){
   if(!q||!q.vars||!q.vars.length||q._var!==undefined)return q;
   var k=Math.floor(Math.random()*(q.vars.length+1));
+  try{   /* まだ使っていない数値ちがいを先に出す（ぜんぶ使ったら、直前のものだけさける） */
+    var us=window.COACH&&COACH.vars?COACH.vars(q.id):[],cn=[];
+    for(var vi=0;vi<=q.vars.length;vi++)if(us.indexOf(vi)<0)cn.push(vi);
+    if(!cn.length)for(vi=0;vi<=q.vars.length;vi++)if(vi!==us[0])cn.push(vi);
+    if(us.length&&cn.length)k=cn[Math.floor(Math.random()*cn.length)];
+  }catch(e){}
   var r={};for(var key in q)r[key]=q[key];
   r._var=k;
   if(k===0)return r;
@@ -283,7 +289,7 @@ function isDesc(ans){
 function ge(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function shArr(a){var s=a.slice();for(var i=s.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=s[i];s[i]=s[j];s[j]=t;}return s;}
-var AQ=[],PROF=1;
+var AQ=[],AQID={},PROF=1;
 try{var pp=localStorage.getItem('jprof');PROF=pp?parseInt(pp,10):1;}catch(e){}
 var DR=['基本','標準','S入門','S中堅','S上位','S最難'];
 var DT={'基本':{'choice':60,'text':90},'標準':{'choice':90,'text':150},'S入門':{'choice':120,'text':210},'S中堅':{'choice':150,'text':270},'S上位':{'choice':180,'text':360},'S最難':{'choice':240,'text':480}};
@@ -348,6 +354,10 @@ fetch('questions.json').then(function(r){return r.json();}).then(function(d){
     }
   }
   ge('LD').classList.add('hide');ge('SET').classList.remove('hide');
+  /* ホームの「今日の優先メニュー」から来たとき：科目と大きさを合わせる */
+  AQID={};for(var ai=0;ai<AQ.length;ai++)AQID[AQ[ai].id]=AQ[ai];
+  try{var ms=/[?&]s=([^&]+)/.exec(location.search),mz=/[?&]z=([\d.]+)/.exec(location.search);
+    if(ms&&PRESET[decodeURIComponent(ms[1])])ge('FS').value=decodeURIComponent(ms[1]);if(mz&&(mz[1]==='0.5'||mz[1]==='1'))ge('FSZ').value=mz[1];}catch(e){}
   bindSet();fillKai();showHist();
 }).catch(function(e){ge('LD').textContent='読み込みエラー: '+e.message;});
 
@@ -376,8 +386,15 @@ function pool(){
   var s=ge('FS').value,sr=ge('FSER').value,a=+ge('FK1').value,b=+ge('FK2').value;if(a>b){var t=a;a=b;b=t;}
   return AQ.filter(function(q){return q.subject===s&&q.series===sr&&q.kai>=a&&q.kai<=b&&q.answer&&String(q.answer).trim();});
 }
+/* 最近正解した問題は後ろへ：まだ→7日以内に正解→今日正解・合格ずみ、の順に使う（記録は study_coach.js） */
+var RM={};
+function restGo(f,arr,n){
+  var out=[];[[0],[2],[1,3]].forEach(function(g){if(out.length<n)out=out.concat(f(arr.filter(function(q){return g.indexOf(RM[q.id]||0)>=0;}),n-out.length));});
+  return out;
+}
+function pickSpread(arr,n){return restGo(pickSpread0,arr,n);}
 /* 回がかたよらないように取る */
-function pickSpread(arr,n){
+function pickSpread0(arr,n){
   var by={},ks=[];arr.forEach(function(q){if(!by[q.kai]){by[q.kai]=[];ks.push(q.kai);}by[q.kai].push(q);});
   ks=shArr(ks);ks.forEach(function(k){by[k]=shArr(by[k]);});
   var out=[],r=0;
@@ -385,6 +402,7 @@ function pickSpread(arr,n){
   return out;
 }
 function build(){
+  try{RM=window.COACH&&COACH.rest?COACH.rest():{};}catch(e){RM={};}
   var s=ge('FS').value,P=PRESET[s],sz=+ge('FSZ').value,p=pool(),out=[];
   var np=p.filter(function(q){return !q.passage_id;});
   var need={},short=0;
@@ -400,9 +418,10 @@ function build(){
   if(P.psg){
     var g={},ids=[];p.forEach(function(q){if(q.passage_id){if(!g[q.passage_id]){g[q.passage_id]=[];ids.push(q.passage_id);}g[q.passage_id].push(q);}});
     var np2=Math.max(1,Math.round(P.psg*sz));
-    var std=shArr(ids.filter(function(id){return g[id][0].diff==='標準';})),hi=shArr(ids.filter(function(id){return g[id][0].diff!=='標準';}));
+    var rk=function(a){return shArr(a).sort(function(a1,b1){var r=function(id){var v=RM[g[id][0].id]||0;return v===0?0:v===2?1:2;};return r(a1)-r(b1);});};
+    var std=rk(ids.filter(function(id){return g[id][0].diff==='標準';})),hi=rk(ids.filter(function(id){return g[id][0].diff!=='標準';}));
     var chosen=[];if(std.length)chosen.push(std[0]);if(chosen.length<np2&&hi.length)chosen.push(hi[0]);
-    shArr(ids).forEach(function(id){if(chosen.length<np2&&chosen.indexOf(id)<0)chosen.push(id);});
+    rk(ids).forEach(function(id){if(chosen.length<np2&&chosen.indexOf(id)<0)chosen.push(id);});
     chosen.forEach(function(id){out=out.concat(g[id].sort(function(a,b){return (a.qno||0)-(b.qno||0);}));});
   }
   return {qs:out.map(function(q){return qVar(q);}),min:Math.round(P.min*sz)};
@@ -635,7 +654,7 @@ var LBS=['ア','イ','ウ','エ','オ','カ','キ','ク','ケ','コ','サ','シ'
 function lbOf(c,i){if(c&&c.length>2&&LBS.indexOf(c[0])>=0){var c2=c.charCodeAt(1);if(c2===46||c2===65294)return c[0];}return LBS[i];}
 function trC(c){if(c.length>2&&LBS.indexOf(c[0])>=0){var c2=c.charCodeAt(1);if(c2===46||c2===65294)return c.slice(2).trim();}return c;}
 </script>
-<script src="study_coach.js?v=3"></script>
+<script src="study_coach.js?v=4"></script>
 <script src="study_sync.js?v=4"></script>
 <script src="pwa.js"></script>
 </body>

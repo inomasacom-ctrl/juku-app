@@ -168,6 +168,7 @@ textarea{width:100%;height:70px;font-size:11px;border:1px solid var(--b2);border
           <button data-v="grad">卒業チャレンジ<small>一度まちがえた問題</small></button>
         </div>
         <div class="mc" id="MC">---</div>
+        <div id="EKGT" style="font-size:14px;text-align:center;margin:0 0 10px;line-height:1.6"></div>
         <div id="LVT" style="font-size:12px;color:var(--mt);text-align:center;margin:-4px 0 10px;line-height:1.6"></div>
         <button class="stbtn" id="STBTN">スタート &#9654;</button>
       </div>
@@ -383,10 +384,15 @@ function rvPick(p){
 function rvCount(p){return rvPick(p).length;}
 function pick(p){
   var rv=rvPick(p),used={};for(var i=0;i<rv.length;i++)used[rv[i].id]=1;
-  var rest=p.filter(function(q){return !used[q.id];});
+  /* 「新しい5問」には、×のままの問題を入れない（復習2問のほうで出す。10問コースは今までどおり） */
+  var rest=p.filter(function(q){return !used[q.id]&&!(CNT==='5'&&WR[q.id]);});
   var main;LV_IDS={};
   if(CNT==='5'){
     var ba=rest.filter(function(q){return !isStd(q);}),sd=rest.filter(isStd);
+    if(window.EKG&&EKG.on()){   /* 今日の形3問＋ほか2問（eiken_grammar.js） */
+      main=EKG.pick(rest,rv,p);
+      if(main.length>=3){main.forEach(function(q){if(!WR[q.id])LV_IDS[q.id]=1;});SE_RV=used;return main.concat(shArr(rv));}
+    }
     main=LV.up?pick0(ba,nOf()-LV_STD).concat(pick0(sd,LV_STD)):pick0(ba,nOf());
     if(main.length<nOf())main=pick0(rest.length>=nOf()?rest:p);
     main.forEach(function(q){LV_IDS[q.id]=1;});
@@ -429,6 +435,7 @@ function upMC(){
   el.textContent=lbl+'：'+n+'問'+(rvn?'＋復習'+rvn+'問':'')+'（該当 '+p.length+'問）　×リスト '+wr+'問';
   el.style.color=n?'var(--mt)':'var(--rd)';
   ge('STBTN').disabled=!n;
+  if(window.EKG){ge('EKGT').innerHTML=EKG.home();if(ge('EKGH'))ge('EKGH').onclick=function(){EKG.page(EKG.now(),'ホームへ',gH);};}
   ge('LVT').textContent=CNT!=='5'?'':(LV.up?'レベル2：基本3問＋標準2問':'レベル1：基本だけ（最近'+LV_N+'問で'+LV_OK+'問正解するとレベル2　いま '+lvSum()+'/'+LV.r.length+'）');
 }
 function bindOpt(id,setter){
@@ -504,13 +511,15 @@ function rnReorder(q){
   var idx=[];for(var i=0;i<q.tokens.length;i++)idx.push(i);
   var sh=shArr(idx),same=true;for(var k=0;k<sh.length;k++)if(sh[k]!==k){same=false;break;}
   if(same&&sh.length>1){var t=sh[0];sh[0]=sh[1];sh[1]=t;}   /* 最初から正解の並びにならないように */
-  SE.ro={pool:sh,ans:[]};
+  SE.ro={pool:sh,ans:[],fix:0};
+  if(!LV.up&&q.tokens.length>3){SE.ro.fix=1;SE.ro.ans=[0];SE.ro.pool=sh.filter(function(i){return i!==0;});
+    var so=true;for(var m=0;m<SE.ro.pool.length;m++)if(SE.ro.pool[m]!==m+1)so=false;if(so)SE.ro.pool.reverse();}   /* レベル1：最初の1つは置いておく */
   ge('QB').innerHTML='<div class="qja" style="font-size:15px;color:var(--tx);font-weight:600">'+escH(q.ja)+'</div>'
     +'<div class="ro">'+(q.prefix?'<span class="fx">'+escH(q.prefix)+'</span>':'')+'<span class="slot" id="SLOT"></span><span class="fx">'+escH(q.suffix||'')+'</span></div>'
-    +'<div style="font-size:11px;color:var(--ht)">↓ 語句をタップして上にならべよう（上の語句をタップすると戻せます）</div>'
+    +'<div style="font-size:11px;color:var(--ht)">↓ 語句をタップして上にならべよう（上の語句をタップすると戻せます）'+(SE.ro.fix?'。最初の1つは置いてあるよ':'')+'</div>'
     +'<div class="pool" id="POOL"></div>'
     +'<div class="ar"><button class="sbtn" id="ROCLR" type="button">ぜんぶ戻す</button><button class="ckbtn" id="ROCK" type="button" disabled>答え合わせ</button></div>';
-  ge('ROCLR').addEventListener('click',function(){if(SE.done)return;SE.ro.pool=SE.ro.pool.concat(SE.ro.ans);SE.ro.ans=[];roDraw(q);});
+  ge('ROCLR').addEventListener('click',function(){if(SE.done)return;SE.ro.pool=SE.ro.pool.concat(SE.ro.ans.slice(SE.ro.fix));SE.ro.ans=SE.ro.ans.slice(0,SE.ro.fix);roDraw(q);});
   ge('ROCK').addEventListener('click',function(){roCheck(q);});
   roDraw(q);
 }
@@ -519,7 +528,8 @@ function roDraw(q){
   SE.ro.ans.forEach(function(ti,pos){
     var b=document.createElement('button');b.type='button';b.className='chip';
     b.innerHTML='<span class="no">'+(pos+1)+'</span>'+escH(q.tokens[ti]);
-    b.addEventListener('click',function(){if(SE.done)return;SE.ro.ans.splice(pos,1);SE.ro.pool.push(ti);roDraw(q);});
+    if(pos<SE.ro.fix)b.style.opacity='.7';
+    b.addEventListener('click',function(){if(SE.done||pos<SE.ro.fix)return;SE.ro.ans.splice(pos,1);SE.ro.pool.push(ti);roDraw(q);});
     sl.appendChild(b);
   });
   SE.ro.pool.forEach(function(ti,pos){
@@ -551,10 +561,12 @@ function finish(q,ok,userAns){
   var td=todayStr();if(DAY.d!==td)DAY={d:td,n:0};DAY.n++;
   SE.res[SE.idx]=ok;svAll();
   if(lvAdd(q,ok))SE.lvup=true;
+  if(window.EKG){var gn=EKG.judged(q,ok);if(gn)SE.gnx=gn;}
   var full=q.tts||'',h='<div class="exp '+(ok?'ok':'ng')+'">';
   h+='<div class="exh">'+(ok?'&#9989; 正解！':'&#10060; ざんねん')+'</div>';
   if(q.fmt==='reorder'){
-    h+='<div class="en">'+escH(full)+'</div>';
+    var pa=window.EKG?EKG.parts(q):'';
+    h+=pa?EKG.boxes(pa):'<div class="en">'+escH(full)+'</div>';
     if(!ok)h+='<div style="font-size:12px;color:var(--rdtx)">あなた：'+escH((q.prefix?q.prefix+' ':'')+userAns+' '+(q.suffix||''))+'</div>';
   }else if(q.fmt==='dialogue'){
     h+='<div class="en">'+q.lines.map(function(l){return escH(l[0])+': '+escH(l[1].replace(/\(\s*\)/,q.answer));}).join('<br>')+'</div>';
@@ -565,6 +577,7 @@ function finish(q,ok,userAns){
   if(full)h+='<div>'+ttsBtn(full,'英文を聞く')+spdHtml()+'</div>';
   h+='<div style="margin-top:8px">'+escH(q.explanation||'')+'</div>';
   if(q.point)h+='<div class="pt">&#128204; '+escH(q.point)+'</div>';
+  if(!ok&&window.EKG)h+=EKG.again(q);
   if(q.fmt==='reorder'&&q.tokens.length===5)h+='<div class="exam">&#128221; 本番の形式では「2番目（'+escH(q.tokens[1])+'）」と「4番目（'+escH(q.tokens[3])+'）」の組み合わせを選びます。</div>';
   if(ok&&ews&&ews!=='none'){
     var cc=ewCnt(EW[q.id]);
@@ -586,7 +599,7 @@ function showResult(){
   ge('RL').textContent='問正解（'+p+'%）';
   ge('RM').textContent=p===100?'🎉 パーフェクト！':p>=80?'🌟 すばらしい！':p>=60?'👍 よくできました':'💪 まちがえた問題をもう一度見ておこう';
   var n=(DAY.d===todayStr())?DAY.n:0;
-  ge('RT').textContent=(SE.lvup?'🎉 レベル2になりました！次から標準の問題も出ます。　':'')+(n>=5?'今日は '+n+'問。英語は今日はここまででOK！':'今日は '+n+'問。');
+  ge('RT').textContent=(SE.gnx?SE.gnx+'　':'')+(SE.lvup?'🎉 レベル2になりました！次から標準の問題も出ます。　':'')+(n>=5?'今日は '+n+'問。英語は今日はここまででOK！':'今日は '+n+'問。');
   var rb='';
   if(SE.wrong.length)rb+='<button class="rpb" id="RETRY" type="button">まちがえた'+SE.wrong.length+'問をもう一度</button>';
   rb+='<button class="rpb'+(SE.wrong.length?' sub':'')+'" id="HBTN" type="button">ホームへ</button>';
@@ -616,7 +629,7 @@ function upCfg(){
   ge('THI').textContent='卒業のルールは中学受験アプリの設定と共通です（いま：'+(DD?'別の日に':'')+'連続'+TH+'回正解で卒業）。';
 }
 function bkExport(){
-  var data={app:'eiken',v:1,p:PROF,st:ST,wr:WR,ew:EW,hi:HS,day:DAY,ls:LSD,full:FULL,lv:LV},code='';
+  var data={app:'eiken',v:1,p:PROF,st:ST,wr:WR,ew:EW,hi:HS,day:DAY,ls:LSD,full:FULL,lv:LV,gr:window.EKG?EKG.data():null},code='';
   try{code=btoa(unescape(encodeURIComponent(JSON.stringify(data))));}catch(e){}
   var ta=ge('BKTA');ta.value=code;ta.focus();ta.select();
   alert('このコードをコピーして、新しい端末の英検アプリの設定画面に貼り付け、「読み込み」を押してください。');
@@ -626,12 +639,12 @@ function bkImport(){
   var d;try{d=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));}catch(e){alert('コードが正しくありません');return;}
   if(d.app!=='eiken'){alert('これは英検アプリのコードではありません（中学受験アプリのコードは、中学受験アプリの設定画面で読み込んでください）');return;}
   if(!confirm('学習者'+PROF+'の英検データに読み込みます。今のデータは上書きされます。よろしいですか？'))return;
-  ST=d.st||freshST();if(!ST.cat)ST.cat={};WR=d.wr||{};EW=d.ew||{};HS=d.hi||[];DAY=d.day||{d:'',n:0};LSD=lsFresh(d.ls);lsSave();FULL=d.full||{days:{}};if(!FULL.days)FULL.days={};lsSet(K('full'),FULL);LV=lvFresh(d.lv);lsSet(K('lv'),LV);
+  ST=d.st||freshST();if(!ST.cat)ST.cat={};WR=d.wr||{};EW=d.ew||{};HS=d.hi||[];DAY=d.day||{d:'',n:0};LSD=lsFresh(d.ls);lsSave();FULL=d.full||{days:{}};if(!FULL.days)FULL.days={};lsSet(K('full'),FULL);LV=lvFresh(d.lv);lsSet(K('lv'),LV);if(window.EKG)EKG.set(d.gr);
   svAll();upHome();alert('読み込みました');
 }
 function rstA(){
   if(!confirm('学習者'+PROF+'の英検の成績・×リスト・卒業カウントをリセットしますか？（中学受験アプリの成績には影響しません）'))return;
-  ST=freshST();WR={};EW={};HS=[];DAY={d:'',n:0};LSD=lsFresh();lsSave();FULL={days:{}};lsSet(K('full'),FULL);LV=lvFresh();lsSet(K('lv'),LV);svAll();upHome();alert('リセットしました');
+  ST=freshST();WR={};EW={};HS=[];DAY={d:'',n:0};LSD=lsFresh();lsSave();FULL={days:{}};lsSet(K('full'),FULL);LV=lvFresh();lsSet(K('lv'),LV);if(window.EKG)EKG.set(null);svAll();upHome();alert('リセットしました');
 }
 
 
@@ -652,6 +665,7 @@ function lsPool(){
     var L=q.lines,ok=/\(\s*\)/.test(L[L.length-1][1]);
     for(var j=0;j<L.length-1;j++)if(/\(\s*\)/.test(L[j][1]))ok=false;
     if(ok)r.push(q);}
+  if(!LV.up){var ba=r.filter(function(q){return !isStd(q);});if(ba.length>=8)return ba;}   /* レベル1の間は基本だけ */
   return r;
 }
 // 出題：半分の確率で前にまちがえた問題、それ以外はいちばん聞いた回数が少ない問題から
@@ -779,7 +793,7 @@ document.addEventListener('DOMContentLoaded',function(){
   ge('PRF2').addEventListener('click',function(){setProf(2);});
   bindOpt('OM',function(v){MODE=v;});
   bindOpt('OC',function(v){CNT=v;});
-  ge('STBTN').addEventListener('click',function(){var p=pool();if(!p.length){alert('条件に合う問題がありません');return;}start(pick(p));});
+  ge('STBTN').addEventListener('click',function(){var p=pool();if(!p.length){alert('条件に合う問題がありません');return;}var qs=pick(p);if(window.EKG&&EKG.on())EKG.intro(function(){start(qs);});else start(qs);});
   ge('TTSTEST').addEventListener('click',function(){speak('Hello! Let\'s study English together.');});
   ge('BKEXP').addEventListener('click',bkExport);
   ge('BKIMP').addEventListener('click',bkImport);
@@ -791,6 +805,7 @@ document.addEventListener('DOMContentLoaded',function(){
   }).catch(function(e){ge('LOADING').textContent='読み込みエラー: '+e.message;});
 });
 </script>
+<script src="eiken_grammar.js?v=1"></script>
 <script src="eiken_words.js"></script>
 <script src="study_logger.js?v=9"></script>
 <script src="study_sync.js?v=4"></script>
